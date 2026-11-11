@@ -114,6 +114,9 @@ def entity_from_pdb_string(pdb_str: str, chain_id: Optional[str] = None) -> Enti
                 continue
             last_ca = None
             for res in chain:
+                # Do not interpret a calcium ion named CA as a protein C-alpha.
+                if res.resname not in ec.token_type_order or res.id[0] != " ":
+                    continue
                 residue_count += 1
                 token_type_idx = ec.token_type_order.get(
                     res.resname, ec.token_type_order["UNK"]
@@ -173,6 +176,13 @@ def entity_from_pdb_string(pdb_str: str, chain_id: Optional[str] = None) -> Enti
 
         edges = np.zeros((entity_token_num, entity_token_num, ec.edge_type_num), dtype=np.float32)
         for i in range(entity_token_num - 1):
+            if chain_ids[i] != chain_ids[i+1] or token_index[i+1] != token_index[i] + 1:
+                continue
+            c_idx, n_idx = ec.atom_order["C"], ec.atom_order["N"]
+            if not (atom_mask[i][c_idx] and atom_mask[i+1][n_idx]):
+                continue
+            if np.linalg.norm(atom_positions[i][c_idx] - atom_positions[i+1][n_idx]) > 1.8:
+                continue
             edges[i, i + 1, ec.edge_type_order["prot_adjacent"]] = 1
             edges[i + 1, i, ec.edge_type_order["prot_adjacent"]] = 1
 
@@ -197,6 +207,12 @@ def entity_from_pdb_string(pdb_str: str, chain_id: Optional[str] = None) -> Enti
 
 def entity_from_mol_file(file_name: str) -> Entity:
     mol = molecule_processing.mol_from_file(file_name)
+    return entity_from_mol(mol)
+
+
+def entity_from_mol(mol):
+    if mol is None or mol.GetNumConformers() == 0:
+        raise ValueError("Molecule parsing/3D coordinate preparation failed.")
     mol_atom_coords = mol.GetConformer().GetPositions()
     atom_positions = []
     token_type = []

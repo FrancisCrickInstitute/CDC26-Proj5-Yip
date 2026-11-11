@@ -23,13 +23,6 @@ import string
 from openfold.np import residue_constants
 from Bio.PDB import PDBParser
 import numpy as np
-import modelcif
-import modelcif.model
-import modelcif.dumper
-import modelcif.reference
-import modelcif.protocol
-import modelcif.alignment
-import modelcif.qa_metric
 
 
 FeatureDict = Mapping[str, np.ndarray]
@@ -403,6 +396,15 @@ def to_modelcif(prot: Protein) -> str:
     Returns:
       ModelCIF string.
     """
+
+    # ModelCIF export is optional; PDB inference does not require this package.
+    import modelcif
+    import modelcif.model
+    import modelcif.dumper
+    import modelcif.reference
+    import modelcif.protocol
+    import modelcif.alignment
+    import modelcif.qa_metric
 
     restypes = residue_constants.restypes + ["X"]
     atom_types = residue_constants.atom_types

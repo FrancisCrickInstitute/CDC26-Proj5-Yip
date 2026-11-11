@@ -447,6 +447,11 @@ class IPAStructure(nn.Module):
 class Denoise(nn.Module):
     def __init__(self, cfg):
         super().__init__()
+        self.enable_metal = bool(cfg.model.get("enable_metal", False))
+        if self.enable_metal:
+            from model.metal_adapter import MetalAdapter
+            with torch.random.fork_rng(devices=[]):
+                self.metal_adapter = MetalAdapter(cfg.model.c_m, cfg.model.c_z)
         self.feature_embedder = FeatureEmbedder(
             **cfg.model.feature_embedder
         )
@@ -499,6 +504,11 @@ class Denoise(nn.Module):
             pair_feat=batch["pair_feat"],
             entity_type=batch["entity_type"]
         )
+        if self.enable_metal:
+            if "metal_atom_feat" not in batch or "metal_pair_feat" not in batch:
+                raise ValueError("Metal model requires metal features; configure the feature pipeline.")
+            ms, mz = self.metal_adapter(batch["metal_atom_feat"], batch["metal_pair_feat"])
+            s, z = s + ms, z + mz
         pair_mask = batch["seq_mask"][..., :, None] * batch["seq_mask"][..., None, :]
 
         input_pos = batch["input_pos"]

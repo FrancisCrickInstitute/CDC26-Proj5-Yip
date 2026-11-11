@@ -2,6 +2,11 @@
 
 This file contains the steps to run AtomFlow.
 
+For the experimental metal extension, CPU-capable CLI, adapter training and
+validation instructions, see [README_METAL_EXTENSION.md](README_METAL_EXTENSION.md).
+The proposed binder-design dataset is described in [DATA_REQUIREMENTS.md](DATA_REQUIREMENTS.md).
+The original app instructions below remain separate from the extension CLI.
+
 ## Environment
 
 AtomFlow requires at least one cuda GPU to execute on, and uses `cuda:0` as the default device.

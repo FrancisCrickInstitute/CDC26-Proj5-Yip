@@ -1,0 +1,17 @@
+# Generated data and local validation artifacts; source and example schemas remain trackable.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+test_outputs/
+datasets/
+training/
+results/
+baseline/
+validation/
+.metal_extension_backups/
+*.log
+# Never add new model weights through this extension. Existing tracked files are unaffected.
+*.pt
+*.pth
+*.ckpt
+*.npz

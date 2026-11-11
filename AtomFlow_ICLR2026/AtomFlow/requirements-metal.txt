@@ -1,0 +1,13 @@
+# Extension CLI dependencies. Install the appropriate PyTorch build separately.
+# Reuse the existing AtomFlow environment when available.
+numpy
+omegaconf
+biopython
+scipy
+dm-tree
+rdkit
+plotly
+pandas
+ml-collections
+einops
+networkx

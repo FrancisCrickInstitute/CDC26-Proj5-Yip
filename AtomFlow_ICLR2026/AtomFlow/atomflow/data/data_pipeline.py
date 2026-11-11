@@ -143,6 +143,10 @@ def make_complex_feature(
             "type": np.int32
         },
     }
+    from entity.metal_features import ATOM_FEATURE_DIM
+    from entity.coordination_features import PAIR_FEATURE_DIM
+    all_entity_feats["metal_atom_feat"] = {"shape": (token_num, ATOM_FEATURE_DIM), "type": np.float32}
+    all_entity_feats["metal_pair_feat"] = {"shape": (token_num, token_num, PAIR_FEATURE_DIM), "type": np.float32}
     for feat, feat_info in all_entity_feats.items():
         feature[feat] = np.zeros(feat_info["shape"], dtype=feat_info["type"])
     pos = 0
@@ -150,10 +154,11 @@ def make_complex_feature(
     for entity_feat in current_feat:
         entity_length = len(entity_feat["target_feat"])
         for feat, feat_info in all_entity_feats.items():
-            # convert to use config
-            if feat not in ["pair_feat", "token_index", "fape_frame_idx", "edges"]:
+            if feat not in entity_feat and feat.startswith("metal_"):
+                continue
+            if feat not in ["pair_feat", "metal_pair_feat", "token_index", "fape_frame_idx", "edges"]:
                 feature[feat][pos : pos + entity_length] = entity_feat[feat]
-            elif feat in ["pair_feat", "edges"]:
+            elif feat in ["pair_feat", "metal_pair_feat", "edges"]:
                 feature[feat][pos : pos + entity_length, pos : pos + entity_length] = entity_feat[feat]
             elif feat == "token_index":
                 feature[feat][pos : pos + entity_length] = entity_feat[feat] + token_index_offset
@@ -243,17 +248,20 @@ class AllAtomDataPipeline:
     def process_mol(
         self,
         mol_path: str,
-        is_distillation=False
+        is_distillation=False,
+        annotations=None,
     ):
         """
             Assembles features for a molecule in a SDF/MOL2 file.
         """
-        mol_object = entity.entity_from_mol_file(mol_path)
+        mol = molecule_processing.mol_from_file(mol_path)
+        mol_object = entity.entity_from_mol(mol)
         mol_feats = make_entity_features(
             mol_object,
             is_distillation=is_distillation
         )
-        return {**mol_feats}
+        from metal_support import annotate_molecule_features
+        return annotate_molecule_features(mol, mol_feats, annotations)
     
     def process_data(self, name, current_data, data_dir, mode):
         entity_feat_list = []
@@ -282,6 +290,7 @@ class AllAtomDataPipeline:
                     try:
                         entity_feat = self.process_mol(
                             os.path.join(data_dir, possible_path),
+                            annotations=entity.get("annotations"),
                         )
                         success = True
                         break
@@ -295,6 +304,10 @@ class AllAtomDataPipeline:
             if not success:
                 filtered = True
                 break
+            if isinstance(entity_feat, list):
+                if len(entity_feat) != 1 and "model_index" not in entity:
+                    raise ValueError("Multiple PDB MODELs: select model_index explicitly.")
+                entity_feat = entity_feat[entity.get("model_index", 0)]
             entity_feat_list.append(entity_feat)
             if type(entity_feat) == list:
                 entity["length"] = 0

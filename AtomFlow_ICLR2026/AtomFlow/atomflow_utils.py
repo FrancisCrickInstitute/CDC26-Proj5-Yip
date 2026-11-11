@@ -2,7 +2,6 @@ import os, sys
 from typing import Dict, Any
 from argparse import ArgumentParser
 from datetime import datetime
-import pytorch_lightning as pl
 import ml_collections as mlc
 from types import ModuleType
 import pickle
@@ -250,7 +249,7 @@ def write_lig_to_pdb(
             altloc=" ",
             fullname=atom_type+str(i),
             serial_number=i,
-            element=atom_type
+            element=atom_type.upper()
         )
         residue.add(atom)
     chain.add(residue)
@@ -296,7 +295,7 @@ def lig_to_pdb_block(
             altloc=" ",
             fullname=atom_type+str(i),
             serial_number=serial_offset+i+1,
-            element=atom_type
+            element=atom_type.upper()
         )
         residue.add(atom)
     chain.add(residue)

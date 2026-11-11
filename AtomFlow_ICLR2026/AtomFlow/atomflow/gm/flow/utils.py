@@ -773,6 +773,11 @@ def make_mol_rigid(rigids: Rigid, fape_frame_idx: torch.tensor, mol_mask: torch.
     
     # print("pseudo_rigid7", pseudo_rigid7)
     # print("mol_mask", mol_mask)
+    v1, v2 = frame_points[0] - frame_points[1], frame_points[2] - frame_points[1]
+    degenerate = torch.linalg.vector_norm(torch.cross(v1, v2, dim=-1), dim=-1) < 1e-8
+    fallback = torch.eye(4, dtype=rigids4x4.dtype, device=rigids4x4.device).expand_as(rigids4x4).clone()
+    fallback[..., :3, 3] = rigids4x4[..., :3, 3]
+    pseudo_rigid4x4 = torch.where(degenerate[..., None, None], fallback, pseudo_rigid4x4)
     final_rigid4x4 = rigids4x4 * (1 - mol_mask[..., None, None]) + pseudo_rigid4x4 * mol_mask[..., None, None]
     # print("final_rigid_7", final_rigid7)
     return Rigid.from_tensor_4x4(final_rigid4x4)

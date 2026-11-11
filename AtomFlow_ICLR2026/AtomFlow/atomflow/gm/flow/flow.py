@@ -99,17 +99,19 @@ class FlowMatching(torch.nn.Module):
         batch["hint_mask"] = hint_mask
         return batch
 
-    def sample(self, batch):
+    def sample(self, batch, steps=100, max_attempts=3, fixed_ligand=False):
+        if steps < 2 or max_attempts < 1:
+            raise ValueError("Sampling needs at least 2 time points and 1 attempt.")
         violation = 100
         cnt = 0
-        while violation > 20 and cnt < 3:
+        while violation > 20 and cnt < max_attempts:
             cnt += 1
             batch_type = batch['seq_mask'].dtype
 
             device = batch['token_type'].device
             noisy = self.harmonic_prior.sample(edges=batch['edges'], device=device)
             batch["input_pos"] = noisy.to(batch_type)
-            schedule = np.linspace(1, 0, 100)
+            schedule = np.linspace(1, 0, steps)
             
             entity_type = batch["entity_type"].argmax(dim=-1)
             batch["t"] = torch.ones(1, device=device).to(batch_type)
@@ -117,6 +119,10 @@ class FlowMatching(torch.nn.Module):
             diffused_mask = batch['seq_mask'].clone()
 
             is_mol = batch["entity_type"][..., ec.entity_type_order["molecule"]] == 1
+            if fixed_ligand:
+                diffused_mask = diffused_mask * (~is_mol).to(diffused_mask.dtype)
+                noisy = torch.where(is_mol[..., None], batch["pseudo_beta"], noisy)
+                batch["input_pos"] = noisy.to(batch_type)
             
             batch["diffused_mask"] = diffused_mask.to(batch_type)
             batch["fixed_mask"] = ((1 - diffused_mask) * batch["seq_mask"]).to(batch_type)
@@ -170,6 +176,8 @@ class FlowMatching(torch.nn.Module):
                 noisy = (s / t) * noisy + (1 - s / t) * pseudo_beta
 
                 batch['input_pos'] = noisy.to(batch_type)
+                if fixed_ligand:
+                    batch['input_pos'] = torch.where(is_mol[..., None], batch['pseudo_beta'], batch['input_pos'])
                 batch['t'] = (torch.ones(1, device=noisy.device) * s).to(batch_type)
                 batch["sc_cb_pos"] = pseudo_beta.to(batch_type)
 

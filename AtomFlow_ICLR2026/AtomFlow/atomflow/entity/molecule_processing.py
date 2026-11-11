@@ -27,13 +27,32 @@ def mol_from_file(input_file: str, sanitize=True, calc_charges=True, remove_hs=T
         mol = Chem.MolFromMol2File(input_file, sanitize=sanitize, removeHs=remove_hs)
     elif input_file.endswith('.sdf'):
         supplier = Chem.SDMolSupplier(input_file, sanitize=sanitize, removeHs=remove_hs)
-        mol = supplier[0]
+        molecules = list(supplier)
+        if len(molecules) != 1:
+            raise ValueError('Supply exactly one molecule per ligand SDF.')
+        mol = molecules[0]
     elif input_file.endswith('.smiles'):
         smiles = input_file.replace('.smiles', '')
         mol = Chem.MolFromSmiles(smiles)
-        mol = Chem.AddHs(mol)
-        AllChem.EmbedMolecule(mol, randomSeed=42)
-        AllChem.UFFOptimizeMolecule(mol)
+        if mol is None:
+            raise ValueError("Invalid SMILES")
+        from entity.metal_features import is_metal
+        has_metal = any(is_metal(a.GetAtomicNum()) for a in mol.GetAtoms())
+        if mol.GetNumAtoms() == 1:
+            mol.AddConformer(Chem.Conformer(1))
+        else:
+            mol = Chem.AddHs(mol)
+            if AllChem.EmbedMolecule(mol, randomSeed=42) != 0:
+                raise ValueError("3D embedding failed; provide a prepared SDF.")
+            if has_metal:
+                logger.warning("Metal SMILES conformer is provisional; skipping UFF. "
+                               "Use a mapped experimental SDF for training.")
+            else:
+                if not AllChem.UFFHasAllMoleculeParams(mol):
+                    raise ValueError("UFF parameters unavailable; provide a prepared SDF.")
+                status = AllChem.UFFOptimizeMolecule(mol)
+                if status != 0:
+                    logger.warning("UFF did not converge (status %s).", status)
     elif input_file.endswith('.pdbqt'):
         with open(input_file) as file:
             pdbqt_data = file.readlines()
@@ -47,6 +66,11 @@ def mol_from_file(input_file: str, sanitize=True, calc_charges=True, remove_hs=T
         raise ValueError('Expect the format of the molecule_file to be '
                          'one of .mol2, .sdf, .pdbqt, .smiles, and .pdb, got {}'.format(input_file))
 
+    if mol is None:
+        raise ValueError(f"Could not parse molecule: {input_file}")
+    from entity.metal_features import is_metal
+    if any(is_metal(a.GetAtomicNum()) for a in mol.GetAtoms()):
+        calc_charges = False  # unsupported Gasteiger estimates are not metal charges
     try:
         if sanitize or calc_charges:
             Chem.SanitizeMol(mol)
@@ -99,7 +123,16 @@ def mol_pair_featurizer(mol):
     edges = np.zeros((mol_num_atoms, mol_num_atoms, ec.edge_type_num), dtype=np.float32)
     for bond in mol.GetBonds():
         start, end = bond.GetBeginAtomIdx(), bond.GetEndAtomIdx()
-        edge_type = bond_types[bond.GetBondType()]
+        from entity.coordination_features import DATIVE_TYPES
+        bt = bond.GetBondType()
+        if bt in DATIVE_TYPES:
+            # Dedicated directed channels are carried in metal_pair_feat.
+            # Keep the original 5-channel checkpoint input shape unchanged.
+            edge_type = bond_types[BT.UNSPECIFIED]
+        elif bt in bond_types:
+            edge_type = bond_types[bt]
+        else:
+            raise ValueError(f"Unsupported bond type: {bt}")
         pair_feat[start, end, edge_type] = 1
         pair_feat[end, start, edge_type] = 1
         edges[start, end, ec.edge_type_order["lig_bond"]] = 1
@@ -139,6 +172,7 @@ def mol_make_fape_frame_idx(mol):
     for idx in range(len(canonical_rank)):
         paths = find_possible_frames(G, canonical_rank[idx])
         paths.sort()
-        fape_frame_idx.append(list(rank2id[x] for x in paths[0]))
+        # Self triplets mark an unavailable frame, not an invented orientation.
+        fape_frame_idx.append(list(rank2id[x] for x in paths[0]) if paths else [idx, idx, idx])
         # print(idx, list(rank2id[x] for x in paths[0]))
     return np.array(fape_frame_idx, dtype=np.int32)
