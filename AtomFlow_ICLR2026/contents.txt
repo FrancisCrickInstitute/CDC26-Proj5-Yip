@@ -1,0 +1,3 @@
+This folder contains the source code of AtomFlow, with an interactive web interface for running inference.
+
+AtomFlow/README.md provides details on how to set up the environment and start the web interface.

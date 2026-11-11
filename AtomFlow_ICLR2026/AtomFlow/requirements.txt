@@ -1,0 +1,10 @@
+gradio
+omegaconf
+biopython
+scipy
+dm-tree
+rdkit
+plotly
+modelcif
+ml_collections
+pytorch_lightning

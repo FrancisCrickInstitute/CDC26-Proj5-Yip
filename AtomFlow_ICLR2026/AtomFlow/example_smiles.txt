@@ -1,0 +1,7 @@
+OQO,_,Cc1c(ccc(n1)N)c2cnn(c2)[C@H](CC3CC3)c4ccc(c[n+]4[O-])c5c(ccc(c5F)Cl)n6cnnn6
+IAI,_,Cn1c(c(cn1)C(=O)NCc2cocn2)C(=O)Nc3ccn4cc(nc4n3)c5ccccc5
+SAM,_,C[S@@+](CC[C@@H](C(=O)[O-])N)C[C@@H]1[C@H]([C@H]([C@@H](O1)n2cnc3c2ncnc3N)O)O
+FAD,_,Cc1cc2c(cc1C)N(C3=NC(=O)NC(=O)C3=N2)C[C@@H]([C@@H]([C@@H](CO[P@@](=O)(O)O[P@](=O)(O)OC[C@@H]4[C@H]([C@H]([C@@H](O4)n5cnc6c5ncnc6N)O)O)O)O)O
+2GJ,_,CCNC(=O)c1c(c(on1)c2cc(c(cc2O)O)C(C)C)c3ccc(cc3)CN4CCOCC4
+ATP,Adenosine triphosphate,C1=NC(=C2C(=N1)N(C=N2)[C@H]3[C@@H]([C@@H]([C@H](O3)COP(=O)(O)OP(=O)(O)OP(=O)(O)O)O)O)N
+GTP,Guanosine-5'-triphosphate,C1=NC2=C(N1[C@H]3[C@@H]([C@@H]([C@H](O3)COP(=O)(O)OP(=O)(O)OP(=O)(O)O)O)O)N=C(NC2=O)N
