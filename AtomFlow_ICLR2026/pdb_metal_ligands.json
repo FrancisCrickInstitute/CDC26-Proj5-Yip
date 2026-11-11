@@ -1,0 +1,90 @@
+{
+ "ZN": {
+  "name": "ZINC ION",
+  "formula": "Zn",
+  "smiles": "[Zn+2]"
+ },
+ "MG": {
+  "name": "MAGNESIUM ION",
+  "formula": "Mg",
+  "smiles": "[Mg+2]"
+ },
+ "CA": {
+  "name": "CALCIUM ION",
+  "formula": "Ca",
+  "smiles": "[Ca+2]"
+ },
+ "FE": {
+  "name": "FE (III) ION",
+  "formula": "Fe",
+  "smiles": "[Fe+3]"
+ },
+ "FE2": {
+  "name": "FE (II) ION",
+  "formula": "Fe",
+  "smiles": "[Fe+2]"
+ },
+ "HEM": {
+  "name": "PROTOPORPHYRIN IX CONTAINING FE",
+  "formula": "C34 H32 Fe N4 O4",
+  "smiles": "Cc1c2n3c(c1CCC(=O)O)C=C4C(=C(C5=[N]4[Fe]36[N]7=C(C=C8N6C(=C5)C(=C8C)C=C)C(=C(C7=C2)C)C=C)C)CCC(=O)O"
+ },
+ "SF4": {
+  "name": "IRON/SULFUR CLUSTER",
+  "formula": "Fe4 S4",
+  "smiles": "[S]12[Fe]3[S]4[Fe]1[S]5[Fe]2[S]3[Fe]45"
+ },
+ "FES": {
+  "name": "FE2/S2 (INORGANIC) CLUSTER",
+  "formula": "Fe2 S2",
+  "smiles": "S1[Fe]S[Fe]1"
+ },
+ "CLA": {
+  "name": "CHLOROPHYLL A",
+  "formula": "C55 H72 Mg N4 O5",
+  "smiles": "CCC1=C(C2=Cc3c(c(c4n3[Mg]56[N]2=C1C=C7N5C8=C([C@H](C(=O)C8=C7C)C(=O)OC)C9=[N]6C(=C4)[C@H]([C@@H]9CCC(=O)OC/C=C(\\C)/CCC[C@H](C)CCC[C@H](C)CCCC(C)C)C)C)C=C)C"
+ },
+ "B12": {
+  "name": "COBALAMIN",
+  "formula": "C62 H89 Co N13 O14 P",
+  "smiles": "Cc1cc2c(cc1C)n(cn2)C3C(C(C(O3)CO)OP(=O)(O)OC(C)CNC(=O)CCC4(C(C5C6(C(C(C7=[N]6[Co+2]89[N]5=C4C(=C1[NH]8C(=CC2=[N]9C(=C7C)C(C2CCC(=O)N)(C)CC(=O)N)C(C1CCC(=O)N)(C)C)C)CCC(=O)N)(C)CC(=O)N)C)CC(=O)N)C)O"
+ },
+ "NFU": {
+  "error": "<HTTPError 404: 'Not Found'>"
+ },
+ "MN": {
+  "name": "MANGANESE (II) ION",
+  "formula": "Mn",
+  "smiles": "[Mn+2]"
+ },
+ "CU": {
+  "name": "COPPER (II) ION",
+  "formula": "Cu",
+  "smiles": "[Cu+2]"
+ },
+ "NI": {
+  "name": "NICKEL (II) ION",
+  "formula": "Ni",
+  "smiles": "[Ni+2]"
+ },
+ "MOS": {
+  "name": "DIOXOTHIOMOLYBDENUM(VI) ION",
+  "formula": "H Mo O2 S",
+  "smiles": "O=[Mo](=O)S"
+ },
+ "HEC": {
+  "name": "HEME C",
+  "formula": "C34 H36 Fe N4 O4",
+  "smiles": "CCc1c(c2n3c1C=C4C(=C(C5=[N]4[Fe]36[N]7=C(C=C8N6C(=C5)C(=C8C)CCC(=O)O)C(=C(C7=C2)CC)C)CCC(=O)O)C)C"
+ },
+ "PLP": {
+  "name": "PYRIDOXAL-5'-PHOSPHATE",
+  "formula": "C8 H10 N O6 P",
+  "smiles": "Cc1c(c(c(cn1)COP(=O)(O)O)C=O)O"
+ },
+ "ATP": {
+  "name": "ADENOSINE-5'-TRIPHOSPHATE",
+  "formula": "C10 H16 N5 O13 P3",
+  "smiles": "c1nc(c2c(n1)n(cn2)[C@H]3[C@@H]([C@@H]([C@H](O3)CO[P@@](=O)(O)O[P@](=O)(O)OP(=O)(O)O)O)O)N"
+ }
+}
