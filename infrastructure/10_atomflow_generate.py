@@ -30,7 +30,7 @@ def load_shipped_cfg(app_path='app.py'):
     raise RuntimeError(f'no `cfg = DictConfig(...)` assignment found in {app_path}')
 
 
-def build_batch(smiles, length, cfg, fm):
+def build_batch(ligand_spec, length, cfg, fm):
     """Identical to app.py:load_data."""
     from data.data_pipeline import AllAtomDataPipeline, make_complex_feature
     from data.feature_pipeline import AllAtomFeaturePipeline
@@ -41,7 +41,7 @@ def build_batch(smiles, length, cfg, fm):
         current_data={
             'entities': [
                 {'is_target': True, 'length': length, 'type': 'protein'},
-                {'path': [f'{smiles}.smiles'], 'type': 'molecule'},
+                {'path': [ligand_spec], 'type': 'molecule'},
             ],
             'is_distillation': False,
             'resolution': 1.0,
@@ -67,7 +67,9 @@ def git_rev(path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--smiles', required=True)
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument('--smiles', help='ligand as SMILES (organics only)')
+    g.add_argument('--ligand-file', help='ligand as .sdf/.mol2/.pdb -- required for metals, since SMILES cannot express dative or haptic metal-ligand bonds')
     ap.add_argument('--name', required=True, help='short label used in output filenames')
     ap.add_argument('--length', type=int, required=True, help='residue count of the designed binder')
     ap.add_argument('--seed', type=int, default=2026)
@@ -80,7 +82,8 @@ def main():
     os.makedirs(args.outdir, exist_ok=True)
     stem = f'{args.name}_L{args.length}_s{args.seed}'
     rec = {
-        'name': args.name, 'smiles': args.smiles, 'length': args.length,
+        'name': args.name, 'smiles': args.smiles,
+        'ligand_file': args.ligand_file, 'length': args.length,
         'seed': args.seed, 'device': args.device,
         'checkpoint': os.path.abspath(args.checkpoint),
         'slurm_job_id': os.environ.get('SLURM_JOB_ID'),
@@ -122,7 +125,9 @@ def main():
         return m, fm
     model, fm = stage('load_model', _model)
 
-    batch = stage('featurize', lambda: build_batch(args.smiles, args.length, cfg, fm))
+    ligand_spec = args.ligand_file or (args.smiles + '.smiles')
+    rec['ligand_spec'] = ligand_spec
+    batch = stage('featurize', lambda: build_batch(ligand_spec, args.length, cfg, fm))
     rec['n_tokens'] = int(batch['token_type'].shape[0])
 
     def _sample():

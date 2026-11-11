@@ -75,9 +75,13 @@ class Critique:
     checks: list = field(default_factory=list)   # [{name, status, value, expected, detail}]
     verdict: str = "unknown"                      # pass | warn | fail | error
 
-    def add(self, name, status, value=None, expected=None, detail=None):
+    def add(self, name, status, value=None, expected=None, detail=None, why=None,
+            group=None):
+        # `why` is a plain-English explanation of what the check means, so a reader
+        # is never shown a bare variable name. `group` buckets related checks.
         self.checks.append({"name": name, "status": status, "value": value,
-                            "expected": expected, "detail": detail})
+                            "expected": expected, "detail": detail,
+                            "why": why, "group": group})
 
     def finalise(self):
         st = {c["status"] for c in self.checks}
