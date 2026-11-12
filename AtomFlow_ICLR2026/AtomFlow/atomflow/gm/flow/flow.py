@@ -118,6 +118,12 @@ class FlowMatching(torch.nn.Module):
 
             is_mol = batch["entity_type"][..., ec.entity_type_order["molecule"]] == 1
             
+            # PATCHED-LIGAND-MODE: hold the supplied ligand conformer rigid when asked.
+            # The frame update below substitutes rigids_0 wherever fixed_mask is 1, so marking
+            # molecule tokens fixed keeps the ligand exactly as supplied and generates the
+            # protein around it. Default is unchanged (nothing fixed, ligand co-generated).
+            if getattr(self, "ligand_mode", "diffuse") == "fixed":
+                diffused_mask = diffused_mask * (~is_mol).to(diffused_mask.dtype)
             batch["diffused_mask"] = diffused_mask.to(batch_type)
             batch["fixed_mask"] = ((1 - diffused_mask) * batch["seq_mask"]).to(batch_type)
             batch["sc_cb_pos"] = torch.zeros_like(batch["pseudo_beta"]).to(batch_type)
