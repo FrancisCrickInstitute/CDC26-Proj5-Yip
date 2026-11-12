@@ -105,6 +105,10 @@ def main():
     ap.add_argument("--fape-weight", type=float, default=0.0,
                     help="weight on each FAPE term (eq. 9); 0 isolates the position loss")
     ap.add_argument("--aux-weight", type=float, default=0.3)
+    ap.add_argument("--coord-weight", type=float, default=0.0,
+                    help="weight on the metal-protein coordination loss")
+    ap.add_argument("--tiers", default=None,
+                    help="finetune tiers to draw from, e.g. C or B,C,D")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
 
@@ -115,6 +119,7 @@ def main():
     # Smallest real complexes, so the test is fast and the capacity question is unambiguous.
     ds = ComplexDataset(args.source, "train", split_col="split",
                         max_tokens=args.max_tokens, protein_only=False,
+                        tiers=args.tiers.split(",") if args.tiers else None,
                         cache_dir=Path(__file__).resolve().parent / "cache")
     items, ids = [], []
     for i in range(len(ds)):
@@ -125,7 +130,12 @@ def main():
         ids.append(str(ds.df.iloc[i][ds.src.id_col]))
         if len(items) >= args.n_items:
             break
+    n_metal = sum(int(b["is_metal"].sum().item()) for b in items)
+    n_sup = sum(int(b["coord_mask"].sum().item()) for b in items)
+    n_true = sum(int(((b["coord_dist"] <= 3.0) * b["coord_mask"]).sum().item()) for b in items)
     sizes = [int(b["mask"].sum().item()) for b in items]
+    print(f"metal atoms: {n_metal}; supervised (metal,residue) pairs: {n_sup}; "
+          f"true contacts <=3 A: {n_true}")
     print(f"device {device}; {len(items)} items from {args.source}: {ids}")
     print(f"tokens per item: {sizes} (total {sum(sizes)})", flush=True)
 
@@ -135,7 +145,7 @@ def main():
     print(f"parameters: {sum(p.numel() for p in model.parameters())/1e6:.1f}M", flush=True)
     opt = torch.optim.Adam(model.parameters(), lr=args.lr)
     alphas = dict(pos=args.pos_weight, pp=args.fape_weight, pl=args.fape_weight,
-                  ll=args.fape_weight, aux=args.aux_weight)
+                  ll=args.fape_weight, aux=args.aux_weight, coord=args.coord_weight)
     print(f"objective: {alphas}", flush=True)
 
     draws = make_eval_draws(items, device)
@@ -158,7 +168,13 @@ def main():
             opt.step()
         if step % 250 == 0 or step == args.steps:
             ev = evaluate(model, items, draws, device)
-            rec = dict(step=step, rmsd={str(k): v for k, v in ev.items()},
+            co = {k: v for k, v in logs.items() if k.startswith("coord_")}
+            if co:
+                print(f"            coord: recall {co.get('coord_recall', 0):.2f} "
+                      f"precision {co.get('coord_precision', 0):.2f} "
+                      f"dist-err {co.get('coord_dist', float('nan')):.2f} A "
+                      f"(n_pos {co.get('coord_n_pos', 0)})", flush=True)
+            rec = dict(step=step, rmsd={str(k): v for k, v in ev.items()}, **co,
                        loss=logs["loss"], err_pos=logs["err_pos"],
                        err_pp=logs["err_pp"], err_ll=logs["err_ll"],
                        grad_norm=float(gn), sec=time.time() - t0)

@@ -16,7 +16,7 @@ loss:
   # L_CFM present -- overfitting 10 real complexes goes flat at ~10-12 A at every t,
   # worse than copying the input. L_CFM alone reaches 1.43 A at t=0.9. FAPE is therefore
   # OFF by default; see pg/README.md. Paper values were pp/pl/ll = 0.5 (App. A.4).
-  alphas: {pos: 1.0, pp: 0.0, pl: 0.0, ll: 0.0, aux: 0.3}
+  alphas: {pos: 1.0, pp: 0.0, pl: 0.0, ll: 0.0, aux: 0.3, coord: 0.0}
 train:
   out_dir: /nemo/project/proj-datachallenge/2026/proj5-yip/pg/runs/stage2_complex
   init_from: /nemo/project/proj-datachallenge/2026/proj5-yip/pg/runs/stage1_protein/final.pt

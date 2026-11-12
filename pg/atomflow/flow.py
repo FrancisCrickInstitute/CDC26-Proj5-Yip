@@ -120,6 +120,51 @@ def position_loss(pred, x1, xt, mask, z_pos: float = 10.0, eps: float = 1e-4):
     return raw / z_pos, raw.detach()
 
 
+def coordination_loss(coord_logits, coord_dist_pred, batch, contact_cutoff: float = 3.0,
+                      max_dist: float = 12.0, max_pos_weight: float = 15.0):
+    """Supervise metal-protein coordination: which residue coordinates, and how closely.
+
+    Two terms over the supervised (metal, residue) pairs:
+      * binary cross-entropy on "is this residue within `contact_cutoff` of the metal",
+        which is the thing a designed metal site has to get right;
+      * smooth L1 on the distance, clipped at `max_dist`, so the model learns the geometry
+        and not just a yes/no flag.
+
+    Positives are rare -- a metal touches a handful of residues out of hundreds -- so the
+    BCE is positive-weighted by the observed ratio, otherwise predicting "never" scores well.
+    The weight is capped at `max_pos_weight` (15): uncapped it reached ~88 on Tier C heme
+    sites and the classifier over-predicted (recall ~1.0, precision 0.07-0.22).
+    """
+    m = batch["coord_mask"]
+    if m.sum() == 0:
+        zero = coord_logits.sum() * 0.0
+        return zero, zero, {}
+    target_d = batch["coord_dist"].clamp(max=max_dist)
+    target_c = (batch["coord_dist"] <= contact_cutoff).to(coord_logits.dtype)
+
+    n_pos = (target_c * m).sum()
+    n_neg = m.sum() - n_pos
+    pos_weight = (n_neg / n_pos.clamp(min=1.0)).clamp(1.0, max_pos_weight)
+    bce = torch.nn.functional.binary_cross_entropy_with_logits(
+        coord_logits, target_c, reduction="none", pos_weight=pos_weight)
+    bce = (bce * m).sum() / m.sum()
+
+    dist_err = torch.nn.functional.smooth_l1_loss(
+        coord_dist_pred.clamp(max=max_dist), target_d, reduction="none")
+    dist_err = (dist_err * m).sum() / m.sum()
+
+    with torch.no_grad():
+        pred_c = (torch.sigmoid(coord_logits) > 0.5).to(m.dtype)
+        tp = ((pred_c * target_c) * m).sum()
+        logs = dict(
+            coord_bce=bce.item(), coord_dist=dist_err.item(),
+            coord_recall=(tp / n_pos.clamp(min=1.0)).item(),
+            coord_precision=(tp / (pred_c * m).sum().clamp(min=1.0)).item(),
+            coord_n_pos=int(n_pos.item()),
+        )
+    return bce, dist_err, logs
+
+
 def distogram_loss(logits, true_pos, bins, mask):
     """Cross-entropy on the binned true pairwise distances (auxiliary head)."""
     d = torch.cdist(true_pos, true_pos)
@@ -186,14 +231,21 @@ def compute_loss(model, batch: dict, alphas: dict, clamp: float = 10.0,
         pos_term, pos_raw = position_loss(out["positions"].float(), x1, xt, mask)
 
         aux = distogram_loss(out["aux_logits"].float(), x1, model.dist_bins.float(), mask)
+        coord_bce = coord_dist = torch.zeros((), device=mask.device)
+        coord_logs = {}
+        if alphas.get("coord", 0.0) and "coord_mask" in batch:
+            coord_bce, coord_dist, coord_logs = coordination_loss(
+                out["coord_logits"].float(), out["coord_dist"].float(), batch)
         structural = (alphas.get("pos", 0.0) * pos_term
                       + alphas["pp"] * terms["pp"] + alphas["pl"] * terms["pl"]
                       + alphas["ll"] * terms["ll"])
-        loss = (weight * structural).mean() + alphas["aux"] * aux.mean()
+        loss = ((weight * structural).mean() + alphas["aux"] * aux.mean()
+                + alphas.get("coord", 0.0) * (coord_bce + coord_dist))
     logs = {f"fape_{k}": v.mean().item() for k, v in terms.items()}
     logs.update({f"err_{k}": v.mean().item() for k, v in raw.items()})   # Angstrom
     logs.update(aux=aux.mean().item(), t=t.mean().item(), loss=loss.item(),
                 clamped=int(use_clamp), err_pos=pos_raw.mean().item())
+    logs.update(coord_logs)
     return loss, logs
 
 

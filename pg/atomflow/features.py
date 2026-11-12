@@ -50,15 +50,61 @@ BOND_TYPES = [Chem.BondType.SINGLE, Chem.BondType.DOUBLE, Chem.BondType.TRIPLE,
               Chem.BondType.AROMATIC, Chem.BondType.DATIVE]
 N_BOND = len(BOND_TYPES) + 1                  # + "no bond"
 
+# --------------------------------------------------------------------- coordination
+# Metal-ligand bonds are not covalent, but the CCD writes them as ordinary SINGLE bonds
+# (measured: haem Fe-N arrives as SINGLE, 1.93-2.06 A, with the Fe at formal charge 0).
+# Feeding that through the covalent channel tells the model a 1.9 A dative interaction is
+# the same kind of object as a C-C bond. Coordination therefore gets its own channels,
+# typed by the donor element, and the covalent block is left as "no bond" for those pairs.
+METALS = {
+    "Li", "Na", "K", "Rb", "Cs", "Be", "Mg", "Ca", "Sr", "Ba", "Al", "Ga", "In", "Tl",
+    "Sn", "Pb", "Bi", "Sc", "Ti", "V", "Cr", "Mn", "Fe", "Co", "Ni", "Cu", "Zn",
+    "Y", "Zr", "Nb", "Mo", "Tc", "Ru", "Rh", "Pd", "Ag", "Cd", "La", "Ce", "Pr", "Nd",
+    "Sm", "Eu", "Gd", "Tb", "Dy", "Ho", "Er", "Tm", "Yb", "Lu", "Hf", "Ta", "W", "Re",
+    "Os", "Ir", "Pt", "Au", "Hg", "Th", "U",
+}
+TRANSITION_METALS = {
+    "Sc", "Ti", "V", "Cr", "Mn", "Fe", "Co", "Ni", "Cu", "Zn",
+    "Y", "Zr", "Nb", "Mo", "Tc", "Ru", "Rh", "Pd", "Ag", "Cd",
+    "Hf", "Ta", "W", "Re", "Os", "Ir", "Pt", "Au", "Hg",
+}
+HALIDES = {"F", "Cl", "Br", "I"}
+
+#: donor classes for a coordination bond. "C" is kept deliberately separate: a metal-carbon
+#: bond is what defines Tier A, and the model must never be taught that it cannot happen.
+DONOR_CLASSES = ["N", "O", "S", "P", "halide", "C", "other"]
+N_COORD = len(DONOR_CLASSES) + 1              # + metal-metal (clusters: Fe-S, Fe-Fe)
+
+
+def is_metal(symbol: str) -> bool:
+    return symbol in METALS
+
+
+def donor_class(symbol: str) -> str:
+    if symbol in ("N", "O", "S", "P", "C"):
+        return symbol
+    if symbol in HALIDES:
+        return "halide"
+    return "other"
+
 # Relative-position bins for residue pairs, |i - j| clipped to +-32 (Shaw et al. / AF2).
 REL_POS_CLIP = 32
 N_REL_POS = 2 * REL_POS_CLIP + 2              # + "different chain"
 
-#: token-level feature width (ligand block + 2 type flags)
+#: token-level feature width (ligand block + metal flags + 2 type flags)
+#: metal flags: is_metal, is_transition_metal, coordination number one-hot.
+#: The element one-hot already identifies the metal; these make "this token is a metal
+#: centre with n donors" linearly available instead of something the network must infer.
+N_METAL_FEAT = 2 + len(DEGREES)
 LIG_FEAT_DIM = (N_ELEM + len(CHIRALITY) + 1 + len(DEGREES) + len(CHARGES) + len(VALENCES)
-                + len(NUM_HS) + len(RADICALS) + len(HYBRID) + 1 + len(RING_SIZES))
+                + len(NUM_HS) + len(RADICALS) + len(HYBRID) + 1 + len(RING_SIZES)
+                + N_METAL_FEAT)
 TOKEN_FEAT_DIM = LIG_FEAT_DIM + 2
-PAIR_FEAT_DIM = N_BOND + N_REL_POS + 1
+PAIR_FEAT_DIM = N_BOND + N_COORD + N_REL_POS + 1
+
+#: bump when the feature layout changes, so stale .npz caches are never silently reused
+#: with the wrong dimensions.
+FEATURE_VERSION = 2
 
 
 def _onehot(value, choices) -> np.ndarray:
@@ -92,6 +138,9 @@ def ligand_token_features(mol: Chem.Mol) -> np.ndarray:
             if ri.IsAtomInRingOfSize(a.GetIdx(), s):
                 size = s
                 break
+        # coordination number = bonds to this atom that are metal-ligand bonds
+        n_coord = sum(1 for b in a.GetBonds()
+                      if is_metal(sym) or is_metal(b.GetOtherAtom(a).GetSymbol()))
         rows.append(np.concatenate([
             el,
             _onehot(a.GetChiralTag(), CHIRALITY),
@@ -104,6 +153,9 @@ def ligand_token_features(mol: Chem.Mol) -> np.ndarray:
             _onehot(a.GetHybridization(), HYBRID),
             np.array([float(a.IsInRing())], dtype=np.float32),
             _onehot(size, RING_SIZES),
+            np.array([float(is_metal(sym)),
+                      float(sym in TRANSITION_METALS)], dtype=np.float32),
+            _onehot(min(n_coord, DEGREES[-1]), DEGREES),
             np.array([1.0, 0.0], dtype=np.float32),   # type flag: ligand
         ]))
     if not rows:
@@ -118,17 +170,38 @@ def residue_token_features(n_res: int) -> np.ndarray:
     return f
 
 
-def ligand_bond_features(mol: Chem.Mol) -> np.ndarray:
-    """(n_atoms, n_atoms, N_BOND) one-hot bond-type adjacency ('no bond' channel last)."""
+def ligand_bond_features(mol: Chem.Mol) -> tuple[np.ndarray, np.ndarray]:
+    """Covalent and coordination adjacencies, kept in separate blocks.
+
+    Returns
+      bond_feat  (n, n, N_BOND)   one-hot covalent bond type, 'no bond' channel last
+      coord_feat (n, n, N_COORD)  one-hot coordination, typed by the DONOR element, plus a
+                                  metal-metal channel; all zero where there is no metal bond
+
+    A bond involving a metal is routed to `coord_feat` and left as "no bond" in `bond_feat`,
+    because the CCD's SINGLE label on an Fe-N dative interaction is not chemically true and
+    the two should not share a representation.
+    """
     n = mol.GetNumAtoms()
-    f = np.zeros((n, n, N_BOND), dtype=np.float32)
-    f[:, :, -1] = 1.0
+    bond = np.zeros((n, n, N_BOND), dtype=np.float32)
+    coord = np.zeros((n, n, N_COORD), dtype=np.float32)
+    bond[:, :, -1] = 1.0
     for b in mol.GetBonds():
         i, j = b.GetBeginAtomIdx(), b.GetEndAtomIdx()
+        si = mol.GetAtomWithIdx(i).GetSymbol()
+        sj = mol.GetAtomWithIdx(j).GetSymbol()
+        mi, mj = is_metal(si), is_metal(sj)
+        if mi or mj:
+            if mi and mj:                       # metal-metal, e.g. an Fe-S cluster core
+                k = len(DONOR_CLASSES)
+            else:                               # type by the donor, the non-metal partner
+                k = DONOR_CLASSES.index(donor_class(sj if mi else si))
+            coord[i, j, k] = coord[j, i, k] = 1.0
+            continue                            # stays "no bond" in the covalent block
         k = BOND_TYPES.index(b.GetBondType()) if b.GetBondType() in BOND_TYPES else 0
-        f[i, j, -1] = f[j, i, -1] = 0.0
-        f[i, j, k] = f[j, i, k] = 1.0
-    return f
+        bond[i, j, -1] = bond[j, i, -1] = 0.0
+        bond[i, j, k] = bond[j, i, k] = 1.0
+    return bond, coord
 
 
 def relative_position_features(res_index: np.ndarray, chain_index: np.ndarray) -> np.ndarray:
@@ -144,19 +217,27 @@ def relative_position_features(res_index: np.ndarray, chain_index: np.ndarray) -
 
 
 def assemble_pair_features(n_lig: int, bond_feat: np.ndarray | None,
+                           coord_feat: np.ndarray | None,
                            rel_pos: np.ndarray | None) -> np.ndarray:
     """Build the (N, N, PAIR_FEAT_DIM) pair tensor for a complex of N = n_lig + n_res tokens.
 
-    Channel layout: [bond one-hot | relative position one-hot | cross-entity flag].
-    Ligand-residue pairs get only the cross flag.
+    Channel layout:
+      [covalent bond | coordination (donor-typed) | relative position | cross-entity flag]
+
+    Ligand-residue pairs still get only the cross flag: metal-protein coordination is NOT a
+    known input, because the protein is what we are designing. It is supervised as an output
+    instead -- see `model.AtomFlow.coord_head` and `flow.coordination_loss`.
     """
     n_res = 0 if rel_pos is None else rel_pos.shape[0]
     n = n_lig + n_res
     f = np.zeros((n, n, PAIR_FEAT_DIM), dtype=np.float32)
+    off = 0
     if n_lig:
-        f[:n_lig, :n_lig, :N_BOND] = bond_feat
+        f[:n_lig, :n_lig, off:off + N_BOND] = bond_feat
+        f[:n_lig, :n_lig, off + N_BOND:off + N_BOND + N_COORD] = coord_feat
+    off += N_BOND + N_COORD
     if n_res:
-        f[n_lig:, n_lig:, N_BOND:N_BOND + N_REL_POS] = rel_pos
+        f[n_lig:, n_lig:, off:off + N_REL_POS] = rel_pos
     if n_lig and n_res:
         f[:n_lig, n_lig:, -1] = 1.0
         f[n_lig:, :n_lig, -1] = 1.0

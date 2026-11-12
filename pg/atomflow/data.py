@@ -50,11 +50,21 @@ def resolve_path(rel: str) -> Path:
 
 
 # --------------------------------------------------------------------------- parsing
+DONOR_ELEMENTS = {"N", "O", "S", "P"}
+
+
 def _protein_from_structure(st: gemmi.Structure, keep_chains: set[str] | None):
-    """Backbone coordinates of complete residues. Returns (xyz (R,3,3), res_idx, chain_idx)."""
+    """Backbone coordinates of complete residues, plus each residue's donor atoms.
+
+    Returns (xyz (R,3,3), res_idx, chain_idx, donors) where `donors` is a ragged list of
+    (k, 3) arrays holding every N/O/S/P atom of that residue -- side chains included. Those
+    are the atoms that actually coordinate a metal: in myoglobin the Fe-NE2 distance is
+    2.20 A while the same residue's CA is 6.49 A away, so a CA-only representation cannot
+    express coordination at all.
+    """
     st.remove_alternative_conformations()
     st.remove_hydrogens()
-    xyz, res_idx, chain_idx = [], [], []
+    xyz, res_idx, chain_idx, donors = [], [], [], []
     for ci, chain in enumerate(st[0]):
         if keep_chains is not None and chain.name not in keep_chains:
             continue
@@ -72,10 +82,13 @@ def _protein_from_structure(st: gemmi.Structure, keep_chains: set[str] | None):
             xyz.append([atoms[n] for n in BACKBONE])
             res_idx.append(res.seqid.num)
             chain_idx.append(ci)
+            d = [[a.pos.x, a.pos.y, a.pos.z] for a in res
+                 if a.element.name in DONOR_ELEMENTS]
+            donors.append(np.asarray(d, dtype=np.float32).reshape(-1, 3))
     if not xyz:
         return None
     return (np.asarray(xyz, dtype=np.float32), np.asarray(res_idx, dtype=np.int64),
-            np.asarray(chain_idx, dtype=np.int64))
+            np.asarray(chain_idx, dtype=np.int64), donors)
 
 
 def load_protein(path: Path, keep_chains: set[str] | None = None):
@@ -109,31 +122,47 @@ def build_item(protein_path: Path | None, ligand_path: Path | None,
     lig_feat = np.zeros((0, F.TOKEN_FEAT_DIM), dtype=np.float32)
     lig_pos = np.zeros((0, 3), dtype=np.float32)
     triplets = np.zeros((0, 3), dtype=np.int64)
-    bond_feat = None
+    bond_feat = coord_feat = None
+    metal_idx = np.zeros((0,), dtype=np.int64)
     if ligand_path is not None:
         got = load_ligand(ligand_path)
         if got is None:
             return None
         mol, lig_pos = got
         lig_feat = F.ligand_token_features(mol)
-        bond_feat = F.ligand_bond_features(mol)
+        bond_feat, coord_feat = F.ligand_bond_features(mol)
         triplets = F.atom_frame_triplets(mol)
+        metal_idx = np.asarray(
+            [a.GetIdx() for a in mol.GetAtoms() if F.is_metal(a.GetSymbol())],
+            dtype=np.int64)
     n_lig = len(lig_pos)
 
     bb = np.zeros((0, 3, 3), dtype=np.float32)
-    rel_pos = None
+    rel_pos, donors = None, []
     if protein_path is not None:
         got = load_protein(protein_path, keep_chains)
         if got is None:
             return None
-        bb, res_idx, chain_idx = got
+        bb, res_idx, chain_idx, donors = got
         rel_pos = F.relative_position_features(res_idx, chain_idx)
     n_res = len(bb)
     if n_lig + n_res == 0:
         return None
 
     token_feat = np.concatenate([lig_feat, F.residue_token_features(n_res)], axis=0)
-    pair_feat = F.assemble_pair_features(n_lig, bond_feat, rel_pos)
+    pair_feat = F.assemble_pair_features(n_lig, bond_feat, coord_feat, rel_pos)
+
+    # Ground-truth metal-protein coordination: for every metal atom, the distance to the
+    # CLOSEST donor atom (N/O/S/P, side chains included) of each residue. This is a training
+    # TARGET, never an input feature -- the protein is being designed, so at generation time
+    # there is no residue whose identity or rotamer we could condition on.
+    metal_res_dist = np.full((len(metal_idx), n_res), np.inf, dtype=np.float32)
+    for a, mi in enumerate(metal_idx):
+        m = lig_pos[mi]
+        for r, dn in enumerate(donors):
+            if len(dn):
+                metal_res_dist[a, r] = float(np.sqrt(((dn - m) ** 2).sum(-1).min()))
+    metal_res_dist[~np.isfinite(metal_res_dist)] = 99.0
     pos = np.concatenate([lig_pos, bb[:, 1, :]], axis=0)        # CA for residues
     if not np.isfinite(pos).all():
         return None
@@ -145,6 +174,8 @@ def build_item(protein_path: Path | None, ligand_path: Path | None,
         triplets=triplets.astype(np.int64),                      # (n_lig, 3)
         is_ligand=np.concatenate([np.ones(n_lig), np.zeros(n_res)]).astype(np.float32),
         n_lig=np.int64(n_lig), n_res=np.int64(n_res),
+        metal_idx=metal_idx,
+        metal_res_dist=metal_res_dist,
     )
 
 
@@ -200,7 +231,10 @@ class ComplexDataset(Dataset):
         self.src, self.df, self.protein_only = src, df, protein_only
         self.weights = (df["sample_weight"].to_numpy(dtype=np.float64)
                         if "sample_weight" in df else np.ones(len(df)))
-        self.cache_dir = Path(cache_dir) / source if cache_dir else None
+        # Versioned by the feature layout: a stale .npz from an older layout would load
+        # with the wrong channel count and train on silently wrong features.
+        self.cache_dir = (Path(cache_dir) / f"v{F.FEATURE_VERSION}" / source
+                          if cache_dir else None)
         if self.cache_dir:
             self.cache_dir.mkdir(parents=True, exist_ok=True)
 
@@ -279,6 +313,9 @@ def collate(batch: list[dict | None]) -> dict | None:
         triplets=torch.zeros(bsz, n, 3, dtype=torch.long),
         is_ligand=torch.zeros(bsz, n),
         mask=torch.zeros(bsz, n),
+        is_metal=torch.zeros(bsz, n),
+        coord_dist=torch.zeros(bsz, n, n),      # metal -> residue donor distance (A)
+        coord_mask=torch.zeros(bsz, n, n),      # which (metal, residue) pairs are supervised
     )
     for i, b in enumerate(batch):
         m, n_lig, n_res = len(b["pos"]), int(b["n_lig"]), int(b["n_res"])
@@ -294,4 +331,18 @@ def collate(batch: list[dict | None]) -> dict | None:
         if n_lig:
             tri[:n_lig] = torch.from_numpy(b["triplets"])
         out["triplets"][i] = tri
+
+        # Scatter the (n_metal, n_res) target into the (N, N) token grid, symmetrically.
+        midx = b.get("metal_idx")
+        if midx is not None and len(midx) and n_res:
+            d = torch.from_numpy(np.asarray(b["metal_res_dist"], dtype=np.float32))
+            rows = torch.from_numpy(np.asarray(midx, dtype=np.int64))
+            cols = torch.arange(n_lig, m, dtype=torch.long)
+            out["is_metal"][i, rows] = 1.0
+            grid_r = rows[:, None].expand(-1, len(cols))
+            grid_c = cols[None, :].expand(len(rows), -1)
+            out["coord_dist"][i, grid_r, grid_c] = d
+            out["coord_dist"][i, grid_c, grid_r] = d
+            out["coord_mask"][i, grid_r, grid_c] = 1.0
+            out["coord_mask"][i, grid_c, grid_r] = 1.0
     return out

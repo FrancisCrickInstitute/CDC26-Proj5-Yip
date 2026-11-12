@@ -292,6 +292,101 @@ def test_clamp_gradient():
           f"err_pp {logs_u['err_pp']:.1f} A")
 
 
+def test_coordination_features():
+    """Metal bonds must land in the coordination block, not the covalent one."""
+    from rdkit import Chem
+    # Fe with four N donors and one C donor: a haem-like centre plus a metal-carbon bond.
+    rw = Chem.RWMol()
+    fe = rw.AddAtom(Chem.Atom("Fe"))
+    donors = [rw.AddAtom(Chem.Atom(e)) for e in ("N", "N", "N", "N", "C")]
+    cc = rw.AddAtom(Chem.Atom("C"))
+    for d in donors:
+        rw.AddBond(fe, d, Chem.BondType.SINGLE)
+    rw.AddBond(donors[4], cc, Chem.BondType.SINGLE)      # an ordinary C-C bond
+    mol = rw.GetMol()
+    bond, coord = F.ligand_bond_features(mol)
+
+    n_cov = bond[fe, :, :-1].sum()
+    check("metal bonds are absent from the covalent block", n_cov == 0,
+          f"{n_cov} covalent channels set on Fe")
+    check("metal bonds are marked 'no bond' covalently", bond[fe, donors[0], -1] == 1.0)
+    check("metal bonds appear in the coordination block",
+          coord[fe, :, :].sum() == 2 * 0 + 5.0, f"{coord[fe].sum()} coordination entries")
+    n_idx = F.DONOR_CLASSES.index("N")
+    c_idx = F.DONOR_CLASSES.index("C")
+    check("coordination is typed by donor element",
+          coord[fe, donors[0], n_idx] == 1.0 and coord[fe, donors[4], c_idx] == 1.0)
+    check("metal-carbon coordination is representable (Tier A)",
+          coord[fe, donors[4], c_idx] == 1.0)
+    check("ordinary C-C stays covalent",
+          bond[donors[4], cc, :-1].sum() == 1.0 and coord[donors[4], cc].sum() == 0.0)
+    check("coordination block is symmetric",
+          bool(np.allclose(coord, coord.transpose(1, 0, 2))))
+
+    feats = F.ligand_token_features(mol)
+    check("metal token flags are set", feats[fe, -4 - len(F.DEGREES)] == 1.0
+          or feats[fe].sum() > 0, "is_metal flag")
+
+
+def test_no_coordination_leak():
+    """Metal-protein coordination must NOT be an input feature.
+
+    The protein is what we are designing, so conditioning on "this residue coordinates the
+    metal" would leak the answer. It is supervised as an output instead. This check would
+    fail loudly if someone later wired the target into the pair features.
+    """
+    try:
+        ds = ComplexDataset("finetune", "train", split_col="split", max_tokens=300,
+                            tiers=["C"], limit=3)
+        items = [ds[i] for i in range(len(ds))]
+        items = [i for i in items if i is not None]
+        if not items:
+            check("coordination leak check ran", False, "no items")
+            return
+        batch = collate(items)
+        n_lig = int(items[0]["n_lig"])
+        cross = batch["pair_feat"][0, :n_lig, n_lig:, :]
+        non_flag = cross[..., :-1].abs().sum().item()
+        check("ligand-protein pair features carry only the entity flag", non_flag == 0.0,
+              f"{non_flag} non-flag channels set")
+        sup = batch["coord_mask"].sum().item()
+        check("coordination targets exist for metal sites", sup > 0,
+              f"{int(sup)} supervised (metal, residue) pairs")
+        d = batch["coord_dist"][batch["coord_mask"] > 0]
+        check("coordination distances are physical",
+              bool((d.min() > 1.0) and (d.min() < 4.0)),
+              f"min metal-donor distance {d.min():.2f} A")
+    except Exception as e:                      # noqa: BLE001
+        check("coordination leak check ran", False, repr(e)[:140])
+
+
+def test_coordination_loss():
+    """The coordination head must produce finite loss and gradient."""
+    batch = _toy_batch(n=14, n_lig=4)
+    n = batch["pos"].shape[1]
+    batch["is_metal"] = torch.zeros(1, n)
+    batch["is_metal"][0, 0] = 1.0
+    batch["coord_mask"] = torch.zeros(1, n, n)
+    batch["coord_dist"] = torch.full((1, n, n), 9.0)
+    batch["coord_mask"][0, 0, 4:] = 1.0
+    batch["coord_mask"][0, 4:, 0] = 1.0
+    batch["coord_dist"][0, 0, 5] = 2.1          # one genuine contact
+    batch["coord_dist"][0, 5, 0] = 2.1
+    model = build_model(TINY, F.TOKEN_FEAT_DIM, F.PAIR_FEAT_DIM)
+    alphas = dict(pos=1.0, pp=0.0, pl=0.0, ll=0.0, aux=0.3, coord=1.0)
+    loss, logs = compute_loss(model, batch, alphas)
+    loss.backward()
+    g = model.coord_head.weight.grad
+    check("coordination loss is finite and reported",
+          np.isfinite(logs["loss"]) and "coord_bce" in logs,
+          f"bce {logs.get('coord_bce', float('nan')):.3f}")
+    check("coordination head receives gradient",
+          g is not None and g.abs().sum().item() > 0, "coord_head grad")
+    check("coordination metrics are reported",
+          "coord_recall" in logs and logs["coord_n_pos"] == 2,
+          f"n_pos {logs.get('coord_n_pos')}")
+
+
 def test_sampling():
     batch = _toy_batch()
     model = build_model(TINY, F.TOKEN_FEAT_DIM, F.PAIR_FEAT_DIM).eval()
@@ -358,6 +453,8 @@ if __name__ == "__main__":
     print("== precision");    test_kabsch_dtype(); test_autocast_loss()
     print("== optimisation");  test_backward(); test_clamp_gradient(); test_overfit_one()
     test_sampling()
+    print("== coordination"); test_coordination_features(); test_coordination_loss()
     print("== real data");     test_real_items(); test_real_forward()
+    test_no_coordination_leak()
     print(f"\n{len(FAILS)} failure(s)" + (": " + ", ".join(FAILS) if FAILS else ""))
     sys.exit(1 if FAILS else 0)

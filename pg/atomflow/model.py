@@ -251,6 +251,11 @@ class AtomFlow(nn.Module):
         self.ipa_transition = Transition(c_s)
         self.bb_update = BackboneUpdate(c_s)
         self.aux_head = nn.Linear(c_z, n_bin)
+        # Metal-protein coordination head. The protein is being designed, so coordination
+        # cannot be given as an input; the model has to decide which residue coordinates the
+        # metal and how far away it sits. Two outputs per pair: a contact logit and a
+        # distance in Angstrom.
+        self.coord_head = nn.Linear(c_z, 2)
 
     def encode_distances(self, pos, mask):
         d = torch.cdist(pos, pos)
@@ -275,6 +280,8 @@ class AtomFlow(nn.Module):
             s, z = block(s, z, mask)
         aux_logits = self.aux_head(z)
         aux_logits = 0.5 * (aux_logits + aux_logits.transpose(1, 2))   # symmetric distogram
+        coord_out = self.coord_head(z)
+        coord_out = 0.5 * (coord_out + coord_out.transpose(1, 2))      # symmetric in (i, j)
 
         # IPA stack: start from identity rotations at the current (noisy) positions.
         rot = torch.eye(3, device=pos.device, dtype=pos.dtype)
@@ -292,7 +299,8 @@ class AtomFlow(nn.Module):
         # the atom triplet of the predicted positions (paper sec. 4.3 / App. A.2). That
         # substitution is done in flow.resolve_frames, in float32, because normalising a
         # frame in bfloat16 costs more precision than an Angstrom-scale loss can afford.
-        return dict(frames=frames, positions=frames[-1][1], aux_logits=aux_logits)
+        return dict(frames=frames, positions=frames[-1][1], aux_logits=aux_logits,
+                    coord_logits=coord_out[..., 0], coord_dist=coord_out[..., 1])
 
 
 def build_model(cfg: dict, token_feat_dim: int, pair_feat_dim: int) -> AtomFlow:
