@@ -69,7 +69,12 @@ def _to_item(row, source, split_col):
             metal_protein_contacts=_i(row.get("metal_protein_contacts")),
             min_metal_protein_dist=_f(row.get("min_metal_protein_dist")),
             n_tokens=_i(row.get("n_tokens")), resolution=_f(row.get("resolution")),
-            sample_weight=_f(row.get("sample_weight")), cluster=row.get("cluster"))
+            sample_weight=_f(row.get("sample_weight")), cluster=row.get("cluster"),
+            contract_path=row.get("contract_path") or None,
+            protein_pdb_path=row.get("protein_pdb_path") or None,
+            metadata_path=row.get("metadata_path") or None,
+            requires_charge_mask=_truthy(row.get("requires_charge_mask")),
+            requires_donor_mask=_truthy(row.get("requires_donor_mask")))
     if source == "pdbbind":
         return Item(
             item_id=f"pdbbind__{row['pdb']}", source=source, split=row.get(split_col, ""),
@@ -137,9 +142,20 @@ def run(cfg, run_path):
     os.makedirs(d, exist_ok=True)
     for it in items:
         it.ligand_format = fmt
+        if it.contract_path or curation_required(cfg):
+            from .curation_contract import load_for_item
+            if fmt != "sdf":
+                raise ValueError("Curated SDF inputs require format=sdf; m1 does not convert chemistry formats")
+            contract = load_for_item(it, cfg["paths"]["data"])
+            it.curation_schema = contract["schema"]
+            it.curation_contract = contract
+            it.notes.append("Curation masks preserved; downstream feature/loss consumption not yet implemented")
         it.to_json(os.path.join(d, f"{it.item_id}.json"))
     summary = {
         "n_items": len(items), "format": fmt,
+        "curation_contracts_validated": sum(i.curation_contract is not None for i in items),
+        "requires_charge_mask": sum(i.requires_charge_mask for i in items),
+        "requires_donor_mask": sum(i.requires_donor_mask for i in items),
         "with_metal": sum(1 for i in items if i.has_metal),
         "by_source": {s: sum(1 for i in items if i.source == s)
                       for s in {i.source for i in items}},
@@ -147,3 +163,7 @@ def run(cfg, run_path):
                     for t in {i.tier for i in items if i.tier}},
     }
     return summary
+
+
+def curation_required(cfg):
+    return bool(cfg["m1_preprocess"].get("require_curation_contract", False))

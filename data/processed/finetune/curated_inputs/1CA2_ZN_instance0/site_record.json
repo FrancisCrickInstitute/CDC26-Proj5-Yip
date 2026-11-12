@@ -1,0 +1,185 @@
+{
+  "schema_version": "SiteRecord/2",
+  "record_id": "1CA2_ZN_instance0",
+  "status": "curated_unreviewed",
+  "pdb_id": "1CA2",
+  "comp_id": "ZN",
+  "assembly": 1,
+  "altloc": "A",
+  "metal_index": 0,
+  "atoms": [
+    {
+      "chain": "A",
+      "resname": "ZN",
+      "resid": 262,
+      "icode": "",
+      "atom": "ZN",
+      "element": "ZN",
+      "is_metal": true,
+      "xyz": [
+        -6.788,
+        -1.621,
+        15.381
+      ],
+      "occupancy": 1.0,
+      "b_iso": 8.220000267028809,
+      "donor_role": "not_donor",
+      "formal_charge": 2,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:ZN:ZN:_chem_comp_atom.charge"
+    }
+  ],
+  "edges": [],
+  "geometry": null,
+  "geometry_full_shell": {
+    "coordination_number": 4,
+    "best_shape": "tetrahedral",
+    "best_cshm": 0.326,
+    "cshm_scores": {
+      "tetrahedral": 0.326,
+      "square_planar": 32.803,
+      "seesaw": 18.154
+    },
+    "angles_deg": [
+      101.6,
+      107.5,
+      107.9,
+      112.7,
+      113.5,
+      113.5
+    ],
+    "donors": [
+      {
+        "label": "HIS119.ND1",
+        "element": "N",
+        "source": "protein",
+        "distance_A": 1.91
+      },
+      {
+        "label": "HIS94.NE2",
+        "element": "N",
+        "source": "protein",
+        "distance_A": 1.995
+      },
+      {
+        "label": "HOH263.O",
+        "element": "O",
+        "source": "water",
+        "distance_A": 2.087
+      },
+      {
+        "label": "HIS96.NE2",
+        "element": "N",
+        "source": "protein",
+        "distance_A": 2.103
+      }
+    ],
+    "basis": "all donors within 2.8 A, ligand + protein + water",
+    "provisional": true,
+    "note": "protein donors here are still candidate_only; this geometry is a measurement for review, never a training target."
+  },
+  "protein_candidates": [
+    {
+      "chain": "A",
+      "resname": "HIS",
+      "resid": 119,
+      "icode": "",
+      "atom": "ND1",
+      "xyz": [
+        -8.127,
+        -2.175,
+        16.625
+      ],
+      "element": "N",
+      "residue_class": "polymer",
+      "is_water": false,
+      "distance_A": 1.91,
+      "status": "candidate_only"
+    },
+    {
+      "chain": "A",
+      "resname": "HIS",
+      "resid": 94,
+      "icode": "",
+      "atom": "NE2",
+      "xyz": [
+        -7.528,
+        -0.707,
+        13.77
+      ],
+      "element": "N",
+      "residue_class": "polymer",
+      "is_water": false,
+      "distance_A": 1.995,
+      "status": "candidate_only"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "resid": 263,
+      "icode": "",
+      "atom": "O",
+      "xyz": [
+        -5.366,
+        -0.357,
+        16.238
+      ],
+      "element": "O",
+      "residue_class": "water",
+      "is_water": true,
+      "distance_A": 2.087,
+      "status": "candidate_only"
+    },
+    {
+      "chain": "A",
+      "resname": "HIS",
+      "resid": 96,
+      "icode": "",
+      "atom": "NE2",
+      "xyz": [
+        -6.001,
+        -3.468,
+        14.754
+      ],
+      "element": "N",
+      "residue_class": "polymer",
+      "is_water": false,
+      "distance_A": 2.103,
+      "status": "candidate_only"
+    }
+  ],
+  "counts": {
+    "atoms": 1,
+    "ligand_internal_donors": 0,
+    "protein_candidates": 3,
+    "water_candidates": 1
+  },
+  "cluster": null,
+  "qc_flags": [
+    "NO_LIGAND_INTERNAL_DONORS_geometry_undetermined"
+  ],
+  "provenance": {
+    "structure": {
+      "url": "https://files.rcsb.org/download/1CA2-assembly1.cif",
+      "path": "/mnt/c/Users/ChenL/Documents/ChatGPT/Crick challenge/metalprep_recovery_20261112/Curation_Reproducible_20261112/raw_sources/1CA2-assembly1.cif",
+      "sha256": "aa65f8f8085a595cbc5eb11c4632d9247e401650bf364010677bfbacbcc30e4f",
+      "bytes": 251788,
+      "downloaded_utc": "2026-11-12T16:16:23.195905+00:00"
+    },
+    "ccd": {
+      "url": "https://files.rcsb.org/ligands/download/ZN.cif",
+      "path": "/mnt/c/Users/ChenL/Documents/ChatGPT/Crick challenge/metalprep_recovery_20261112/Curation_Reproducible_20261112/raw_sources/ZN.cif",
+      "sha256": "dfd90cb88732a63f688150e3768c67b26dc9e9dfcd43037e125781a7e9cd9667",
+      "bytes": 3409,
+      "downloaded_utc": "2026-11-12T16:16:23.258168+00:00"
+    },
+    "fragments": []
+  },
+  "review": {
+    "reviewed": false,
+    "reviewer": null,
+    "coordination_labels": [],
+    "note": "protein_candidates are distances only; a human must review before any becomes a coordination label."
+  }
+}

@@ -1,0 +1,2590 @@
+{
+  "schema": "pg-curation-contract/2",
+  "protein_sha256": "b950051bbcbbbc09068d961f2c3c9c997f3964312244abd385241f3fb98cee11",
+  "ligand_sha256": "6d1d3e27d8353c49a75388c9a4850c0b7e380043659539254db5453ca570564a",
+  "ligand_atoms": [
+    {
+      "index": 0,
+      "element": "ZN",
+      "atom": "ZN",
+      "chain": "A",
+      "resid": 262,
+      "resname": "ZN",
+      "icode": "",
+      "xyz": [
+        -6.788,
+        -1.621,
+        15.381
+      ],
+      "formal_charge": 2,
+      "formal_charge_known": true,
+      "formal_charge_source": "CCD:ZN:ZN:_chem_comp_atom.charge",
+      "oxidation_state": null
+    }
+  ],
+  "protein_residues": [
+    {
+      "chain": "A",
+      "resname": "HIS",
+      "resid": 4,
+      "icode": "",
+      "pg_residue_index": 0,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "TRP",
+      "resid": 5,
+      "icode": "",
+      "pg_residue_index": 1,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLY",
+      "resid": 6,
+      "icode": "",
+      "pg_residue_index": 2,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "TYR",
+      "resid": 7,
+      "icode": "",
+      "pg_residue_index": 3,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLY",
+      "resid": 8,
+      "icode": "",
+      "pg_residue_index": 4,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LYS",
+      "resid": 9,
+      "icode": "",
+      "pg_residue_index": 5,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "HIS",
+      "resid": 10,
+      "icode": "",
+      "pg_residue_index": 6,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ASN",
+      "resid": 11,
+      "icode": "",
+      "pg_residue_index": 7,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLY",
+      "resid": 12,
+      "icode": "",
+      "pg_residue_index": 8,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "PRO",
+      "resid": 13,
+      "icode": "",
+      "pg_residue_index": 9,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLU",
+      "resid": 14,
+      "icode": "",
+      "pg_residue_index": 10,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "HIS",
+      "resid": 15,
+      "icode": "",
+      "pg_residue_index": 11,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "TRP",
+      "resid": 16,
+      "icode": "",
+      "pg_residue_index": 12,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "HIS",
+      "resid": 17,
+      "icode": "",
+      "pg_residue_index": 13,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LYS",
+      "resid": 18,
+      "icode": "",
+      "pg_residue_index": 14,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ASP",
+      "resid": 19,
+      "icode": "",
+      "pg_residue_index": 15,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "PHE",
+      "resid": 20,
+      "icode": "",
+      "pg_residue_index": 16,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "PRO",
+      "resid": 21,
+      "icode": "",
+      "pg_residue_index": 17,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ILE",
+      "resid": 22,
+      "icode": "",
+      "pg_residue_index": 18,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ALA",
+      "resid": 23,
+      "icode": "",
+      "pg_residue_index": 19,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LYS",
+      "resid": 24,
+      "icode": "",
+      "pg_residue_index": 20,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLY",
+      "resid": 25,
+      "icode": "",
+      "pg_residue_index": 21,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLU",
+      "resid": 26,
+      "icode": "",
+      "pg_residue_index": 22,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ARG",
+      "resid": 27,
+      "icode": "",
+      "pg_residue_index": 23,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLN",
+      "resid": 28,
+      "icode": "",
+      "pg_residue_index": 24,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "SER",
+      "resid": 29,
+      "icode": "",
+      "pg_residue_index": 25,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "PRO",
+      "resid": 30,
+      "icode": "",
+      "pg_residue_index": 26,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "VAL",
+      "resid": 31,
+      "icode": "",
+      "pg_residue_index": 27,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ASP",
+      "resid": 32,
+      "icode": "",
+      "pg_residue_index": 28,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ILE",
+      "resid": 33,
+      "icode": "",
+      "pg_residue_index": 29,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ASP",
+      "resid": 34,
+      "icode": "",
+      "pg_residue_index": 30,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "THR",
+      "resid": 35,
+      "icode": "",
+      "pg_residue_index": 31,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "HIS",
+      "resid": 36,
+      "icode": "",
+      "pg_residue_index": 32,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "THR",
+      "resid": 37,
+      "icode": "",
+      "pg_residue_index": 33,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ALA",
+      "resid": 38,
+      "icode": "",
+      "pg_residue_index": 34,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LYS",
+      "resid": 39,
+      "icode": "",
+      "pg_residue_index": 35,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "TYR",
+      "resid": 40,
+      "icode": "",
+      "pg_residue_index": 36,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ASP",
+      "resid": 41,
+      "icode": "",
+      "pg_residue_index": 37,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "PRO",
+      "resid": 42,
+      "icode": "",
+      "pg_residue_index": 38,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "SER",
+      "resid": 43,
+      "icode": "",
+      "pg_residue_index": 39,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LEU",
+      "resid": 44,
+      "icode": "",
+      "pg_residue_index": 40,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LYS",
+      "resid": 45,
+      "icode": "",
+      "pg_residue_index": 41,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "PRO",
+      "resid": 46,
+      "icode": "",
+      "pg_residue_index": 42,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LEU",
+      "resid": 47,
+      "icode": "",
+      "pg_residue_index": 43,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "SER",
+      "resid": 48,
+      "icode": "",
+      "pg_residue_index": 44,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "VAL",
+      "resid": 49,
+      "icode": "",
+      "pg_residue_index": 45,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "SER",
+      "resid": 50,
+      "icode": "",
+      "pg_residue_index": 46,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "TYR",
+      "resid": 51,
+      "icode": "",
+      "pg_residue_index": 47,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ASP",
+      "resid": 52,
+      "icode": "",
+      "pg_residue_index": 48,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLN",
+      "resid": 53,
+      "icode": "",
+      "pg_residue_index": 49,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ALA",
+      "resid": 54,
+      "icode": "",
+      "pg_residue_index": 50,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "THR",
+      "resid": 55,
+      "icode": "",
+      "pg_residue_index": 51,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "SER",
+      "resid": 56,
+      "icode": "",
+      "pg_residue_index": 52,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LEU",
+      "resid": 57,
+      "icode": "",
+      "pg_residue_index": 53,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ARG",
+      "resid": 58,
+      "icode": "",
+      "pg_residue_index": 54,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ILE",
+      "resid": 59,
+      "icode": "",
+      "pg_residue_index": 55,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LEU",
+      "resid": 60,
+      "icode": "",
+      "pg_residue_index": 56,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ASN",
+      "resid": 61,
+      "icode": "",
+      "pg_residue_index": 57,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ASN",
+      "resid": 62,
+      "icode": "",
+      "pg_residue_index": 58,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLY",
+      "resid": 63,
+      "icode": "",
+      "pg_residue_index": 59,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "HIS",
+      "resid": 64,
+      "icode": "",
+      "pg_residue_index": 60,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ALA",
+      "resid": 65,
+      "icode": "",
+      "pg_residue_index": 61,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "PHE",
+      "resid": 66,
+      "icode": "",
+      "pg_residue_index": 62,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ASN",
+      "resid": 67,
+      "icode": "",
+      "pg_residue_index": 63,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "VAL",
+      "resid": 68,
+      "icode": "",
+      "pg_residue_index": 64,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLU",
+      "resid": 69,
+      "icode": "",
+      "pg_residue_index": 65,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "PHE",
+      "resid": 70,
+      "icode": "",
+      "pg_residue_index": 66,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ASP",
+      "resid": 71,
+      "icode": "",
+      "pg_residue_index": 67,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ASP",
+      "resid": 72,
+      "icode": "",
+      "pg_residue_index": 68,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "SER",
+      "resid": 73,
+      "icode": "",
+      "pg_residue_index": 69,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLN",
+      "resid": 74,
+      "icode": "",
+      "pg_residue_index": 70,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ASP",
+      "resid": 75,
+      "icode": "",
+      "pg_residue_index": 71,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LYS",
+      "resid": 76,
+      "icode": "",
+      "pg_residue_index": 72,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ALA",
+      "resid": 77,
+      "icode": "",
+      "pg_residue_index": 73,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "VAL",
+      "resid": 78,
+      "icode": "",
+      "pg_residue_index": 74,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LEU",
+      "resid": 79,
+      "icode": "",
+      "pg_residue_index": 75,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LYS",
+      "resid": 80,
+      "icode": "",
+      "pg_residue_index": 76,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLY",
+      "resid": 81,
+      "icode": "",
+      "pg_residue_index": 77,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLY",
+      "resid": 82,
+      "icode": "",
+      "pg_residue_index": 78,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "PRO",
+      "resid": 83,
+      "icode": "",
+      "pg_residue_index": 79,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LEU",
+      "resid": 84,
+      "icode": "",
+      "pg_residue_index": 80,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ASP",
+      "resid": 85,
+      "icode": "",
+      "pg_residue_index": 81,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLY",
+      "resid": 86,
+      "icode": "",
+      "pg_residue_index": 82,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "THR",
+      "resid": 87,
+      "icode": "",
+      "pg_residue_index": 83,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "TYR",
+      "resid": 88,
+      "icode": "",
+      "pg_residue_index": 84,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ARG",
+      "resid": 89,
+      "icode": "",
+      "pg_residue_index": 85,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LEU",
+      "resid": 90,
+      "icode": "",
+      "pg_residue_index": 86,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ILE",
+      "resid": 91,
+      "icode": "",
+      "pg_residue_index": 87,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLN",
+      "resid": 92,
+      "icode": "",
+      "pg_residue_index": 88,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "PHE",
+      "resid": 93,
+      "icode": "",
+      "pg_residue_index": 89,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "HIS",
+      "resid": 94,
+      "icode": "",
+      "pg_residue_index": 90,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "PHE",
+      "resid": 95,
+      "icode": "",
+      "pg_residue_index": 91,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "HIS",
+      "resid": 96,
+      "icode": "",
+      "pg_residue_index": 92,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "TRP",
+      "resid": 97,
+      "icode": "",
+      "pg_residue_index": 93,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLY",
+      "resid": 98,
+      "icode": "",
+      "pg_residue_index": 94,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "SER",
+      "resid": 99,
+      "icode": "",
+      "pg_residue_index": 95,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LEU",
+      "resid": 100,
+      "icode": "",
+      "pg_residue_index": 96,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ASP",
+      "resid": 101,
+      "icode": "",
+      "pg_residue_index": 97,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLY",
+      "resid": 102,
+      "icode": "",
+      "pg_residue_index": 98,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLN",
+      "resid": 103,
+      "icode": "",
+      "pg_residue_index": 99,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLY",
+      "resid": 104,
+      "icode": "",
+      "pg_residue_index": 100,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "SER",
+      "resid": 105,
+      "icode": "",
+      "pg_residue_index": 101,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLU",
+      "resid": 106,
+      "icode": "",
+      "pg_residue_index": 102,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "HIS",
+      "resid": 107,
+      "icode": "",
+      "pg_residue_index": 103,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "THR",
+      "resid": 108,
+      "icode": "",
+      "pg_residue_index": 104,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "VAL",
+      "resid": 109,
+      "icode": "",
+      "pg_residue_index": 105,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ASP",
+      "resid": 110,
+      "icode": "",
+      "pg_residue_index": 106,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LYS",
+      "resid": 111,
+      "icode": "",
+      "pg_residue_index": 107,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LYS",
+      "resid": 112,
+      "icode": "",
+      "pg_residue_index": 108,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LYS",
+      "resid": 113,
+      "icode": "",
+      "pg_residue_index": 109,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "TYR",
+      "resid": 114,
+      "icode": "",
+      "pg_residue_index": 110,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ALA",
+      "resid": 115,
+      "icode": "",
+      "pg_residue_index": 111,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ALA",
+      "resid": 116,
+      "icode": "",
+      "pg_residue_index": 112,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLU",
+      "resid": 117,
+      "icode": "",
+      "pg_residue_index": 113,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LEU",
+      "resid": 118,
+      "icode": "",
+      "pg_residue_index": 114,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "HIS",
+      "resid": 119,
+      "icode": "",
+      "pg_residue_index": 115,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LEU",
+      "resid": 120,
+      "icode": "",
+      "pg_residue_index": 116,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "VAL",
+      "resid": 121,
+      "icode": "",
+      "pg_residue_index": 117,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "HIS",
+      "resid": 122,
+      "icode": "",
+      "pg_residue_index": 118,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "TRP",
+      "resid": 123,
+      "icode": "",
+      "pg_residue_index": 119,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ASN",
+      "resid": 124,
+      "icode": "",
+      "pg_residue_index": 120,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "THR",
+      "resid": 125,
+      "icode": "",
+      "pg_residue_index": 121,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LYS",
+      "resid": 127,
+      "icode": "",
+      "pg_residue_index": 122,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "TYR",
+      "resid": 128,
+      "icode": "",
+      "pg_residue_index": 123,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLY",
+      "resid": 129,
+      "icode": "",
+      "pg_residue_index": 124,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ASP",
+      "resid": 130,
+      "icode": "",
+      "pg_residue_index": 125,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "PHE",
+      "resid": 131,
+      "icode": "",
+      "pg_residue_index": 126,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLY",
+      "resid": 132,
+      "icode": "",
+      "pg_residue_index": 127,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LYS",
+      "resid": 133,
+      "icode": "",
+      "pg_residue_index": 128,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ALA",
+      "resid": 134,
+      "icode": "",
+      "pg_residue_index": 129,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "VAL",
+      "resid": 135,
+      "icode": "",
+      "pg_residue_index": 130,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLN",
+      "resid": 136,
+      "icode": "",
+      "pg_residue_index": 131,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLN",
+      "resid": 137,
+      "icode": "",
+      "pg_residue_index": 132,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "PRO",
+      "resid": 138,
+      "icode": "",
+      "pg_residue_index": 133,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ASP",
+      "resid": 139,
+      "icode": "",
+      "pg_residue_index": 134,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLY",
+      "resid": 140,
+      "icode": "",
+      "pg_residue_index": 135,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LEU",
+      "resid": 141,
+      "icode": "",
+      "pg_residue_index": 136,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ALA",
+      "resid": 142,
+      "icode": "",
+      "pg_residue_index": 137,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "VAL",
+      "resid": 143,
+      "icode": "",
+      "pg_residue_index": 138,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LEU",
+      "resid": 144,
+      "icode": "",
+      "pg_residue_index": 139,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLY",
+      "resid": 145,
+      "icode": "",
+      "pg_residue_index": 140,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ILE",
+      "resid": 146,
+      "icode": "",
+      "pg_residue_index": 141,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "PHE",
+      "resid": 147,
+      "icode": "",
+      "pg_residue_index": 142,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LEU",
+      "resid": 148,
+      "icode": "",
+      "pg_residue_index": 143,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LYS",
+      "resid": 149,
+      "icode": "",
+      "pg_residue_index": 144,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "VAL",
+      "resid": 150,
+      "icode": "",
+      "pg_residue_index": 145,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLY",
+      "resid": 151,
+      "icode": "",
+      "pg_residue_index": 146,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "SER",
+      "resid": 152,
+      "icode": "",
+      "pg_residue_index": 147,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ALA",
+      "resid": 153,
+      "icode": "",
+      "pg_residue_index": 148,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LYS",
+      "resid": 154,
+      "icode": "",
+      "pg_residue_index": 149,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "PRO",
+      "resid": 155,
+      "icode": "",
+      "pg_residue_index": 150,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLY",
+      "resid": 156,
+      "icode": "",
+      "pg_residue_index": 151,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LEU",
+      "resid": 157,
+      "icode": "",
+      "pg_residue_index": 152,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLN",
+      "resid": 158,
+      "icode": "",
+      "pg_residue_index": 153,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LYS",
+      "resid": 159,
+      "icode": "",
+      "pg_residue_index": 154,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "VAL",
+      "resid": 160,
+      "icode": "",
+      "pg_residue_index": 155,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "VAL",
+      "resid": 161,
+      "icode": "",
+      "pg_residue_index": 156,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ASP",
+      "resid": 162,
+      "icode": "",
+      "pg_residue_index": 157,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "VAL",
+      "resid": 163,
+      "icode": "",
+      "pg_residue_index": 158,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LEU",
+      "resid": 164,
+      "icode": "",
+      "pg_residue_index": 159,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ASP",
+      "resid": 165,
+      "icode": "",
+      "pg_residue_index": 160,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "SER",
+      "resid": 166,
+      "icode": "",
+      "pg_residue_index": 161,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ILE",
+      "resid": 167,
+      "icode": "",
+      "pg_residue_index": 162,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LYS",
+      "resid": 168,
+      "icode": "",
+      "pg_residue_index": 163,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "THR",
+      "resid": 169,
+      "icode": "",
+      "pg_residue_index": 164,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LYS",
+      "resid": 170,
+      "icode": "",
+      "pg_residue_index": 165,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLY",
+      "resid": 171,
+      "icode": "",
+      "pg_residue_index": 166,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LYS",
+      "resid": 172,
+      "icode": "",
+      "pg_residue_index": 167,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "SER",
+      "resid": 173,
+      "icode": "",
+      "pg_residue_index": 168,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ALA",
+      "resid": 174,
+      "icode": "",
+      "pg_residue_index": 169,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ASP",
+      "resid": 175,
+      "icode": "",
+      "pg_residue_index": 170,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "PHE",
+      "resid": 176,
+      "icode": "",
+      "pg_residue_index": 171,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "THR",
+      "resid": 177,
+      "icode": "",
+      "pg_residue_index": 172,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ASN",
+      "resid": 178,
+      "icode": "",
+      "pg_residue_index": 173,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "PHE",
+      "resid": 179,
+      "icode": "",
+      "pg_residue_index": 174,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ASP",
+      "resid": 180,
+      "icode": "",
+      "pg_residue_index": 175,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "PRO",
+      "resid": 181,
+      "icode": "",
+      "pg_residue_index": 176,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ARG",
+      "resid": 182,
+      "icode": "",
+      "pg_residue_index": 177,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLY",
+      "resid": 183,
+      "icode": "",
+      "pg_residue_index": 178,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LEU",
+      "resid": 184,
+      "icode": "",
+      "pg_residue_index": 179,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LEU",
+      "resid": 185,
+      "icode": "",
+      "pg_residue_index": 180,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "PRO",
+      "resid": 186,
+      "icode": "",
+      "pg_residue_index": 181,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLU",
+      "resid": 187,
+      "icode": "",
+      "pg_residue_index": 182,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "SER",
+      "resid": 188,
+      "icode": "",
+      "pg_residue_index": 183,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LEU",
+      "resid": 189,
+      "icode": "",
+      "pg_residue_index": 184,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ASP",
+      "resid": 190,
+      "icode": "",
+      "pg_residue_index": 185,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "TYR",
+      "resid": 191,
+      "icode": "",
+      "pg_residue_index": 186,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "TRP",
+      "resid": 192,
+      "icode": "",
+      "pg_residue_index": 187,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "THR",
+      "resid": 193,
+      "icode": "",
+      "pg_residue_index": 188,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "TYR",
+      "resid": 194,
+      "icode": "",
+      "pg_residue_index": 189,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "PRO",
+      "resid": 195,
+      "icode": "",
+      "pg_residue_index": 190,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLY",
+      "resid": 196,
+      "icode": "",
+      "pg_residue_index": 191,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "SER",
+      "resid": 197,
+      "icode": "",
+      "pg_residue_index": 192,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LEU",
+      "resid": 198,
+      "icode": "",
+      "pg_residue_index": 193,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "THR",
+      "resid": 199,
+      "icode": "",
+      "pg_residue_index": 194,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "THR",
+      "resid": 200,
+      "icode": "",
+      "pg_residue_index": 195,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "PRO",
+      "resid": 201,
+      "icode": "",
+      "pg_residue_index": 196,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "PRO",
+      "resid": 202,
+      "icode": "",
+      "pg_residue_index": 197,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LEU",
+      "resid": 203,
+      "icode": "",
+      "pg_residue_index": 198,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LEU",
+      "resid": 204,
+      "icode": "",
+      "pg_residue_index": 199,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLU",
+      "resid": 205,
+      "icode": "",
+      "pg_residue_index": 200,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "CYS",
+      "resid": 206,
+      "icode": "",
+      "pg_residue_index": 201,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "VAL",
+      "resid": 207,
+      "icode": "",
+      "pg_residue_index": 202,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "THR",
+      "resid": 208,
+      "icode": "",
+      "pg_residue_index": 203,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "TRP",
+      "resid": 209,
+      "icode": "",
+      "pg_residue_index": 204,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ILE",
+      "resid": 210,
+      "icode": "",
+      "pg_residue_index": 205,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "VAL",
+      "resid": 211,
+      "icode": "",
+      "pg_residue_index": 206,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LEU",
+      "resid": 212,
+      "icode": "",
+      "pg_residue_index": 207,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LYS",
+      "resid": 213,
+      "icode": "",
+      "pg_residue_index": 208,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLU",
+      "resid": 214,
+      "icode": "",
+      "pg_residue_index": 209,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "PRO",
+      "resid": 215,
+      "icode": "",
+      "pg_residue_index": 210,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ILE",
+      "resid": 216,
+      "icode": "",
+      "pg_residue_index": 211,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "SER",
+      "resid": 217,
+      "icode": "",
+      "pg_residue_index": 212,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "VAL",
+      "resid": 218,
+      "icode": "",
+      "pg_residue_index": 213,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "SER",
+      "resid": 219,
+      "icode": "",
+      "pg_residue_index": 214,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "SER",
+      "resid": 220,
+      "icode": "",
+      "pg_residue_index": 215,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLU",
+      "resid": 221,
+      "icode": "",
+      "pg_residue_index": 216,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLN",
+      "resid": 222,
+      "icode": "",
+      "pg_residue_index": 217,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "VAL",
+      "resid": 223,
+      "icode": "",
+      "pg_residue_index": 218,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LEU",
+      "resid": 224,
+      "icode": "",
+      "pg_residue_index": 219,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LYS",
+      "resid": 225,
+      "icode": "",
+      "pg_residue_index": 220,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "PHE",
+      "resid": 226,
+      "icode": "",
+      "pg_residue_index": 221,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ARG",
+      "resid": 227,
+      "icode": "",
+      "pg_residue_index": 222,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LYS",
+      "resid": 228,
+      "icode": "",
+      "pg_residue_index": 223,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LEU",
+      "resid": 229,
+      "icode": "",
+      "pg_residue_index": 224,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ASN",
+      "resid": 230,
+      "icode": "",
+      "pg_residue_index": 225,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "PHE",
+      "resid": 231,
+      "icode": "",
+      "pg_residue_index": 226,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ASN",
+      "resid": 232,
+      "icode": "",
+      "pg_residue_index": 227,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLY",
+      "resid": 233,
+      "icode": "",
+      "pg_residue_index": 228,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLU",
+      "resid": 234,
+      "icode": "",
+      "pg_residue_index": 229,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLY",
+      "resid": 235,
+      "icode": "",
+      "pg_residue_index": 230,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLU",
+      "resid": 236,
+      "icode": "",
+      "pg_residue_index": 231,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "PRO",
+      "resid": 237,
+      "icode": "",
+      "pg_residue_index": 232,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLU",
+      "resid": 238,
+      "icode": "",
+      "pg_residue_index": 233,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLU",
+      "resid": 239,
+      "icode": "",
+      "pg_residue_index": 234,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LEU",
+      "resid": 240,
+      "icode": "",
+      "pg_residue_index": 235,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "MET",
+      "resid": 241,
+      "icode": "",
+      "pg_residue_index": 236,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "VAL",
+      "resid": 242,
+      "icode": "",
+      "pg_residue_index": 237,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ASP",
+      "resid": 243,
+      "icode": "",
+      "pg_residue_index": 238,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ASN",
+      "resid": 244,
+      "icode": "",
+      "pg_residue_index": 239,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "TRP",
+      "resid": 245,
+      "icode": "",
+      "pg_residue_index": 240,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ARG",
+      "resid": 246,
+      "icode": "",
+      "pg_residue_index": 241,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "PRO",
+      "resid": 247,
+      "icode": "",
+      "pg_residue_index": 242,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ALA",
+      "resid": 248,
+      "icode": "",
+      "pg_residue_index": 243,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLN",
+      "resid": 249,
+      "icode": "",
+      "pg_residue_index": 244,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "PRO",
+      "resid": 250,
+      "icode": "",
+      "pg_residue_index": 245,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LEU",
+      "resid": 251,
+      "icode": "",
+      "pg_residue_index": 246,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LYS",
+      "resid": 252,
+      "icode": "",
+      "pg_residue_index": 247,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ASN",
+      "resid": 253,
+      "icode": "",
+      "pg_residue_index": 248,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ARG",
+      "resid": 254,
+      "icode": "",
+      "pg_residue_index": 249,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "GLN",
+      "resid": 255,
+      "icode": "",
+      "pg_residue_index": 250,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ILE",
+      "resid": 256,
+      "icode": "",
+      "pg_residue_index": 251,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "LYS",
+      "resid": 257,
+      "icode": "",
+      "pg_residue_index": 252,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "ALA",
+      "resid": 258,
+      "icode": "",
+      "pg_residue_index": 253,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "SER",
+      "resid": 259,
+      "icode": "",
+      "pg_residue_index": 254,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    },
+    {
+      "chain": "A",
+      "resname": "PHE",
+      "resid": 260,
+      "icode": "",
+      "pg_residue_index": 255,
+      "donor_complete": true,
+      "missing_donor_atoms": [],
+      "residue_template_known": true
+    }
+  ],
+  "index_policy": "ligand index matches heavy-atom SDF order; protein index matches pg complete-backbone residue order",
+  "unknown_charge_policy": "null in JSON; zero in SDF is placeholder only; downstream must consume known mask",
+  "coordination_policy": "exclude donor_complete=false residues from donor-distance/contact supervision"
+}

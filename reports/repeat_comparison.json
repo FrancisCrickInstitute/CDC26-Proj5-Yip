@@ -1,0 +1,466 @@
+{
+  "passed": true,
+  "core_structure_equal": true,
+  "reference_only": [],
+  "candidate_only": [],
+  "samples": [
+    {
+      "reference_site_id": "1A6M_HEM_instance0",
+      "candidate_site_id": "1A6M_HEM_instance0",
+      "checks": {
+        "protein_atom_identity_order": true,
+        "protein_coordinates": true,
+        "protein_occupancy_bfactor": true,
+        "ligand_atom_properties": true,
+        "ligand_element_charge_chirality_isotope": true,
+        "ligand_hydrogen_counts": true,
+        "ligand_radical_electrons": true,
+        "ligand_bond_graph": true,
+        "ligand_coordinates": true,
+        "ligand_identity_and_charge_contract": true,
+        "protein_donor_contract": true,
+        "manifest_scientific_values": true,
+        "audited_removals": true
+      },
+      "passed": true,
+      "protein_atoms": 1204,
+      "ligand_atoms": 45,
+      "core_structure_equal": true,
+      "only_difference_is_undefined_stereo_representation": false,
+      "radical_changes": [],
+      "atom_property_changes": [],
+      "protein_max_coordinate_difference_A": 0.0,
+      "ligand_max_coordinate_difference_A": 0.0,
+      "ligand_bonds_removed": [],
+      "ligand_bonds_added": [],
+      "ligand_bond_list_order_equal": true,
+      "file_bytes_equal": {
+        "protein_path": true,
+        "ligand_path": true,
+        "contract_path": true,
+        "metadata_path": true,
+        "source_path": true
+      },
+      "qc_flags_removed": [],
+      "qc_flags_added": []
+    },
+    {
+      "reference_site_id": "1CA2_ZN_instance0",
+      "candidate_site_id": "1CA2_ZN_instance0",
+      "checks": {
+        "protein_atom_identity_order": true,
+        "protein_coordinates": true,
+        "protein_occupancy_bfactor": true,
+        "ligand_atom_properties": true,
+        "ligand_element_charge_chirality_isotope": true,
+        "ligand_hydrogen_counts": true,
+        "ligand_radical_electrons": true,
+        "ligand_bond_graph": true,
+        "ligand_coordinates": true,
+        "ligand_identity_and_charge_contract": true,
+        "protein_donor_contract": true,
+        "manifest_scientific_values": true,
+        "audited_removals": true
+      },
+      "passed": true,
+      "protein_atoms": 2039,
+      "ligand_atoms": 1,
+      "core_structure_equal": true,
+      "only_difference_is_undefined_stereo_representation": false,
+      "radical_changes": [],
+      "atom_property_changes": [],
+      "protein_max_coordinate_difference_A": 0.0,
+      "ligand_max_coordinate_difference_A": 0.0,
+      "ligand_bonds_removed": [],
+      "ligand_bonds_added": [],
+      "ligand_bond_list_order_equal": true,
+      "file_bytes_equal": {
+        "protein_path": true,
+        "ligand_path": true,
+        "contract_path": true,
+        "metadata_path": true,
+        "source_path": true
+      },
+      "qc_flags_removed": [],
+      "qc_flags_added": []
+    },
+    {
+      "reference_site_id": "1CYO_HEM_instance0",
+      "candidate_site_id": "1CYO_HEM_instance0",
+      "checks": {
+        "protein_atom_identity_order": true,
+        "protein_coordinates": true,
+        "protein_occupancy_bfactor": true,
+        "ligand_atom_properties": true,
+        "ligand_element_charge_chirality_isotope": true,
+        "ligand_hydrogen_counts": true,
+        "ligand_radical_electrons": true,
+        "ligand_bond_graph": true,
+        "ligand_coordinates": true,
+        "ligand_identity_and_charge_contract": true,
+        "protein_donor_contract": true,
+        "manifest_scientific_values": true,
+        "audited_removals": true
+      },
+      "passed": true,
+      "protein_atoms": 714,
+      "ligand_atoms": 43,
+      "core_structure_equal": true,
+      "only_difference_is_undefined_stereo_representation": false,
+      "radical_changes": [],
+      "atom_property_changes": [],
+      "protein_max_coordinate_difference_A": 0.0,
+      "ligand_max_coordinate_difference_A": 0.0,
+      "ligand_bonds_removed": [],
+      "ligand_bonds_added": [],
+      "ligand_bond_list_order_equal": true,
+      "file_bytes_equal": {
+        "protein_path": true,
+        "ligand_path": true,
+        "contract_path": true,
+        "metadata_path": true,
+        "source_path": true
+      },
+      "qc_flags_removed": [],
+      "qc_flags_added": []
+    },
+    {
+      "reference_site_id": "1HFE_SF4_FE1_instance0",
+      "candidate_site_id": "1HFE_SF4_FE1_instance0",
+      "checks": {
+        "protein_atom_identity_order": true,
+        "protein_coordinates": true,
+        "protein_occupancy_bfactor": true,
+        "ligand_atom_properties": true,
+        "ligand_element_charge_chirality_isotope": true,
+        "ligand_hydrogen_counts": true,
+        "ligand_radical_electrons": true,
+        "ligand_bond_graph": true,
+        "ligand_coordinates": true,
+        "ligand_identity_and_charge_contract": true,
+        "protein_donor_contract": true,
+        "manifest_scientific_values": true,
+        "audited_removals": true
+      },
+      "passed": true,
+      "protein_atoms": 3652,
+      "ligand_atoms": 8,
+      "core_structure_equal": true,
+      "only_difference_is_undefined_stereo_representation": false,
+      "radical_changes": [],
+      "atom_property_changes": [],
+      "protein_max_coordinate_difference_A": 0.0,
+      "ligand_max_coordinate_difference_A": 0.0,
+      "ligand_bonds_removed": [],
+      "ligand_bonds_added": [],
+      "ligand_bond_list_order_equal": true,
+      "file_bytes_equal": {
+        "protein_path": true,
+        "ligand_path": true,
+        "contract_path": true,
+        "metadata_path": true,
+        "source_path": true
+      },
+      "qc_flags_removed": [],
+      "qc_flags_added": []
+    },
+    {
+      "reference_site_id": "1HFE_ZN_instance0",
+      "candidate_site_id": "1HFE_ZN_instance0",
+      "checks": {
+        "protein_atom_identity_order": true,
+        "protein_coordinates": true,
+        "protein_occupancy_bfactor": true,
+        "ligand_atom_properties": true,
+        "ligand_element_charge_chirality_isotope": true,
+        "ligand_hydrogen_counts": true,
+        "ligand_radical_electrons": true,
+        "ligand_bond_graph": true,
+        "ligand_coordinates": true,
+        "ligand_identity_and_charge_contract": true,
+        "protein_donor_contract": true,
+        "manifest_scientific_values": true,
+        "audited_removals": true
+      },
+      "passed": true,
+      "protein_atoms": 3652,
+      "ligand_atoms": 1,
+      "core_structure_equal": true,
+      "only_difference_is_undefined_stereo_representation": false,
+      "radical_changes": [],
+      "atom_property_changes": [],
+      "protein_max_coordinate_difference_A": 0.0,
+      "ligand_max_coordinate_difference_A": 0.0,
+      "ligand_bonds_removed": [],
+      "ligand_bonds_added": [],
+      "ligand_bond_list_order_equal": true,
+      "file_bytes_equal": {
+        "protein_path": true,
+        "ligand_path": true,
+        "contract_path": true,
+        "metadata_path": true,
+        "source_path": true
+      },
+      "qc_flags_removed": [],
+      "qc_flags_added": []
+    },
+    {
+      "reference_site_id": "1MBN_HEM_instance0",
+      "candidate_site_id": "1MBN_HEM_instance0",
+      "checks": {
+        "protein_atom_identity_order": true,
+        "protein_coordinates": true,
+        "protein_occupancy_bfactor": true,
+        "ligand_atom_properties": true,
+        "ligand_element_charge_chirality_isotope": true,
+        "ligand_hydrogen_counts": true,
+        "ligand_radical_electrons": true,
+        "ligand_bond_graph": true,
+        "ligand_coordinates": true,
+        "ligand_identity_and_charge_contract": true,
+        "protein_donor_contract": true,
+        "manifest_scientific_values": true,
+        "audited_removals": true
+      },
+      "passed": true,
+      "protein_atoms": 1216,
+      "ligand_atoms": 44,
+      "core_structure_equal": true,
+      "only_difference_is_undefined_stereo_representation": false,
+      "radical_changes": [],
+      "atom_property_changes": [],
+      "protein_max_coordinate_difference_A": 0.0,
+      "ligand_max_coordinate_difference_A": 0.0,
+      "ligand_bonds_removed": [],
+      "ligand_bonds_added": [],
+      "ligand_bond_list_order_equal": true,
+      "file_bytes_equal": {
+        "protein_path": true,
+        "ligand_path": true,
+        "contract_path": true,
+        "metadata_path": true,
+        "source_path": true
+      },
+      "qc_flags_removed": [],
+      "qc_flags_added": []
+    },
+    {
+      "reference_site_id": "4INS_ZN_assembly3_instance0",
+      "candidate_site_id": "4INS_ZN_assembly3_instance0",
+      "checks": {
+        "protein_atom_identity_order": true,
+        "protein_coordinates": true,
+        "protein_occupancy_bfactor": true,
+        "ligand_atom_properties": true,
+        "ligand_element_charge_chirality_isotope": true,
+        "ligand_hydrogen_counts": true,
+        "ligand_radical_electrons": true,
+        "ligand_bond_graph": true,
+        "ligand_coordinates": true,
+        "ligand_identity_and_charge_contract": true,
+        "protein_donor_contract": true,
+        "manifest_scientific_values": true,
+        "audited_removals": true
+      },
+      "passed": true,
+      "protein_atoms": 2418,
+      "ligand_atoms": 1,
+      "core_structure_equal": true,
+      "only_difference_is_undefined_stereo_representation": false,
+      "radical_changes": [],
+      "atom_property_changes": [],
+      "protein_max_coordinate_difference_A": 0.0,
+      "ligand_max_coordinate_difference_A": 0.0,
+      "ligand_bonds_removed": [],
+      "ligand_bonds_added": [],
+      "ligand_bond_list_order_equal": true,
+      "file_bytes_equal": {
+        "protein_path": true,
+        "ligand_path": true,
+        "contract_path": true,
+        "metadata_path": false,
+        "source_path": true
+      },
+      "qc_flags_removed": [],
+      "qc_flags_added": []
+    }
+  ],
+  "comparison_policy": "Exact atom order/identity, coordinates, charges, directed bonds, donor masks and removal records; byte equality reported separately",
+  "m1_handoff_file_checks": [
+    {
+      "site_id": "1A6M_HEM_instance0",
+      "file_type": "protein_path",
+      "sha256_equal": true
+    },
+    {
+      "site_id": "1A6M_HEM_instance0",
+      "file_type": "protein_mmcif_path",
+      "sha256_equal": true
+    },
+    {
+      "site_id": "1A6M_HEM_instance0",
+      "file_type": "protein_pdb_path",
+      "sha256_equal": true
+    },
+    {
+      "site_id": "1A6M_HEM_instance0",
+      "file_type": "ligand_path",
+      "sha256_equal": true
+    },
+    {
+      "site_id": "1A6M_HEM_instance0",
+      "file_type": "contract_path",
+      "sha256_equal": true
+    },
+    {
+      "site_id": "1CA2_ZN_instance0",
+      "file_type": "protein_path",
+      "sha256_equal": true
+    },
+    {
+      "site_id": "1CA2_ZN_instance0",
+      "file_type": "protein_mmcif_path",
+      "sha256_equal": true
+    },
+    {
+      "site_id": "1CA2_ZN_instance0",
+      "file_type": "protein_pdb_path",
+      "sha256_equal": true
+    },
+    {
+      "site_id": "1CA2_ZN_instance0",
+      "file_type": "ligand_path",
+      "sha256_equal": true
+    },
+    {
+      "site_id": "1CA2_ZN_instance0",
+      "file_type": "contract_path",
+      "sha256_equal": true
+    },
+    {
+      "site_id": "1CYO_HEM_instance0",
+      "file_type": "protein_path",
+      "sha256_equal": true
+    },
+    {
+      "site_id": "1CYO_HEM_instance0",
+      "file_type": "protein_mmcif_path",
+      "sha256_equal": true
+    },
+    {
+      "site_id": "1CYO_HEM_instance0",
+      "file_type": "protein_pdb_path",
+      "sha256_equal": true
+    },
+    {
+      "site_id": "1CYO_HEM_instance0",
+      "file_type": "ligand_path",
+      "sha256_equal": true
+    },
+    {
+      "site_id": "1CYO_HEM_instance0",
+      "file_type": "contract_path",
+      "sha256_equal": true
+    },
+    {
+      "site_id": "1HFE_SF4_FE1_instance0",
+      "file_type": "protein_path",
+      "sha256_equal": true
+    },
+    {
+      "site_id": "1HFE_SF4_FE1_instance0",
+      "file_type": "protein_mmcif_path",
+      "sha256_equal": true
+    },
+    {
+      "site_id": "1HFE_SF4_FE1_instance0",
+      "file_type": "protein_pdb_path",
+      "sha256_equal": true
+    },
+    {
+      "site_id": "1HFE_SF4_FE1_instance0",
+      "file_type": "ligand_path",
+      "sha256_equal": true
+    },
+    {
+      "site_id": "1HFE_SF4_FE1_instance0",
+      "file_type": "contract_path",
+      "sha256_equal": true
+    },
+    {
+      "site_id": "1HFE_ZN_instance0",
+      "file_type": "protein_path",
+      "sha256_equal": true
+    },
+    {
+      "site_id": "1HFE_ZN_instance0",
+      "file_type": "protein_mmcif_path",
+      "sha256_equal": true
+    },
+    {
+      "site_id": "1HFE_ZN_instance0",
+      "file_type": "protein_pdb_path",
+      "sha256_equal": true
+    },
+    {
+      "site_id": "1HFE_ZN_instance0",
+      "file_type": "ligand_path",
+      "sha256_equal": true
+    },
+    {
+      "site_id": "1HFE_ZN_instance0",
+      "file_type": "contract_path",
+      "sha256_equal": true
+    },
+    {
+      "site_id": "4INS_ZN_assembly3_instance0",
+      "file_type": "protein_path",
+      "sha256_equal": true
+    },
+    {
+      "site_id": "4INS_ZN_assembly3_instance0",
+      "file_type": "protein_mmcif_path",
+      "sha256_equal": true
+    },
+    {
+      "site_id": "4INS_ZN_assembly3_instance0",
+      "file_type": "protein_pdb_path",
+      "sha256_equal": true
+    },
+    {
+      "site_id": "4INS_ZN_assembly3_instance0",
+      "file_type": "ligand_path",
+      "sha256_equal": true
+    },
+    {
+      "site_id": "4INS_ZN_assembly3_instance0",
+      "file_type": "contract_path",
+      "sha256_equal": true
+    },
+    {
+      "site_id": "1MBN_HEM_instance0",
+      "file_type": "protein_path",
+      "sha256_equal": true
+    },
+    {
+      "site_id": "1MBN_HEM_instance0",
+      "file_type": "protein_mmcif_path",
+      "sha256_equal": true
+    },
+    {
+      "site_id": "1MBN_HEM_instance0",
+      "file_type": "protein_pdb_path",
+      "sha256_equal": true
+    },
+    {
+      "site_id": "1MBN_HEM_instance0",
+      "file_type": "ligand_path",
+      "sha256_equal": true
+    },
+    {
+      "site_id": "1MBN_HEM_instance0",
+      "file_type": "contract_path",
+      "sha256_equal": true
+    }
+  ]
+}

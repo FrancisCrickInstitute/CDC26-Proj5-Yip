@@ -43,6 +43,14 @@ class Item:
     resolution: Optional[float] = None
     sample_weight: Optional[float] = None
     cluster: Optional[str] = None
+    # Curation metadata is carried through m1 without constructing model features.
+    contract_path: Optional[str] = None
+    protein_pdb_path: Optional[str] = None
+    metadata_path: Optional[str] = None
+    requires_charge_mask: bool = False
+    requires_donor_mask: bool = False
+    curation_schema: Optional[str] = None
+    curation_contract: Optional[dict] = None
     notes: list = field(default_factory=list)         # anything lossy or substituted
 
     def to_json(self, path):
