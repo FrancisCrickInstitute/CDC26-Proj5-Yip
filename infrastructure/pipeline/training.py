@@ -88,7 +88,10 @@ def build_item_features(item, cfg, metal_features=True):
                 {"type": "molecule", "path": [item["ligand"]]},
             ],
             "is_distillation": False,
-            "resolution": float(item.get("resolution", 1.0)),
+            # The index now carries the real resolution from the manifest; it can be
+            # absent or null (not every entry has one), hence `or 1.0` rather than a
+            # default argument -- float(None) raises.
+            "resolution": float(item.get("resolution") or 1.0),
         },
         data_dir="",
         mode="train",
