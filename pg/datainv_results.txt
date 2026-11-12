@@ -1,0 +1,1106 @@
+
+
+====================================================================================================
+## SIZES
+====================================================================================================
+pdb_mmcif    89G	/nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif
+pdbbind      16G	/nemo/project/proj-datachallenge/2026/proj5-yip/data/pdbbind
+biolip       85M	/nemo/project/proj-datachallenge/2026/proj5-yip/data/biolip
+ccd          115M	/nemo/project/proj-datachallenge/2026/proj5-yip/data/ccd
+scope        466M	/nemo/project/proj-datachallenge/2026/proj5-yip/data/scope
+tmqm         396M	/nemo/project/proj-datachallenge/2026/proj5-yip/data/tmqm
+derived      5.4M	/nemo/project/proj-datachallenge/2026/proj5-yip/data/derived
+processed    2.4G	/nemo/project/proj-datachallenge/2026/proj5-yip/data/processed
+
+--- file counts (raw mirrors) ---
+pdb_mmcif                          261584 files
+processed/pretrain/scope           14383 files
+processed/ligands/ccd_metal        1066 files
+
+--- pdbbind layout ---
+  P-L dir
+  index dir
+  index.tar.gz file
+  P-L/1981-2000: 1111 entries
+  P-L/2001-2010: 5691 entries
+  P-L/2011-2019: 12235 entries
+
+--- finetune sites dirs ---
+  sites/A: 252 dirs
+  sites/B: 396 dirs
+  sites/C: 10664 dirs
+  sites/D: 5187 dirs
+
+
+====================================================================================================
+## MANIFEST SHAPES / SCHEMA
+====================================================================================================
+
+--- finetune/manifest.csv  rows=16499  cols=30 ---
+                          dtype  n_null  n_uniq                                         example
+site_id                     str       0   16499                                        101m_HEM
+tier                        str       0       4                                               C
+a_subtype                   str   16247       3                 transition_metal_organometallic
+split                       str       0       4                           excluded_similar_to_A
+split_no_exclusion          str       0       3                                           train
+pdb                         str       0   12807                                            101m
+comp_id                     str       0     678                                             HEM
+metals                      str       0      52                                              FE
+cluster                     str       0    1171                                      sc:d2dc3a_
+cluster_size              int64       0      97                                             540
+sample_weight           float64       0      97                                         0.00185
+resolution              float64       0    1158                                            2.07
+release_date                str       0    1768                                      1998-04-08
+n_res                   float64       0    1275                                           154.0
+n_lig_heavy             float64       0      86                                            43.0
+n_lig_ccd_heavy         float64       0      84                                            43.0
+lig_complete               bool       0       2                                            True
+n_tokens                float64       0    1337                                           197.0
+fits_512                   bool       0       2                                            True
+n_metal_atoms           float64       0      17                                             1.0
+metal_protein_contacts  float64       0      20                                             1.0
+min_metal_protein_dist  float64     164     476                                             2.2
+in_pdbbind                 bool       0       2                                           False
+receptor_chains             str       0     642                                               A
+primary_chain               str       0     186                                               A
+lig_chain                   str       0     185                                               A
+lig_resseq                  str       0     916                                             155
+protein_path                str       0   16499  processed/finetune/sites/C/101m_HEM/protein.ci
+ligand_path                 str       0   16499  processed/finetune/sites/C/101m_HEM/ligand.sdf
+primary_seq                 str       0    7588  MVLSEGEWQLVLHVWAKVEADVAGHGQDILIRLFKSHPETLEKFDR
+
+--- pretrain/pdbbind.csv  rows=19037  cols=24 ---
+                      dtype  n_null  n_uniq                                         example
+pdb                     str       0   19037                                            2tpi
+split                   str       0       4                                           train
+split_no_exclusion      str       0       3                                           train
+cluster                 str       0    2046                                         pb:5i25
+cluster_size          int64       0      99                                             767
+sample_weight       float64       0      99                                          0.0013
+resolution          float64     304     306                                             2.1
+year                  int64       0      35                                            1982
+affinity                str       0    6796                                         Kd=49uM
+ligand_code             str       0   12736                                           2-mer
+n_res                 int64       0    1202                                             277
+n_res_all             int64       0    1847                                             277
+n_chains_all          int64       0      18                                               2
+contact_chains          str       0     304                                             Z,I
+n_lig_heavy           int64       0     164                                              16
+has_metal              bool       0       2                                           False
+n_metal_atoms         int64       0       3                                               0
+n_tokens              int64       0    1244                                             293
+fits_512               bool       0       2                                            True
+in_finetune_pdb        bool       0       2                                           False
+protein_path            str       0   19037  data/pdbbind/P-L/1981-2000/2tpi/2tpi_protein.p
+pocket_path             str       0   19037  data/pdbbind/P-L/1981-2000/2tpi/2tpi_pocket.pd
+ligand_path             str       0   19037  data/pdbbind/P-L/1981-2000/2tpi/2tpi_ligand.sd
+primary_seq             str       0   10011  GYTCGANTVPYQVSLNSGYHFCGGSLINSQWVVSAAHCYKSGIQVR
+
+--- pretrain/scope.csv  rows=14383  cols=14 ---
+                      dtype  n_null  n_uniq                                         example
+sid                     str       0   14383                                         d12asa_
+pdb                     str       0   11662                                            12as
+range                   str       0    6275                                              A:
+sccs                    str       0    4502                                       d.104.1.1
+release_date            str       0    1986                                      1998-12-30
+n_res               float64       0     471                                           327.0
+seq                     str       0   14383  AYIAKQRQISFVKSHFSRQLEERLGLIEVQAPILSRVGDGTQDNLS
+primary_seq             str       0   14383  AYIAKQRQISFVKSHFSRQLEERLGLIEVQAPILSRVGDGTQDNLS
+cluster                 str       0    9223                                      sc:d12asa_
+split                   str       0       4                                           train
+cluster_size          int64       0      23                                               1
+sample_weight       float64       0      23                                             1.0
+split_no_exclusion      str       0       3                                           train
+path                    str       0   14383         processed/pretrain/scope/d12asa_.cif.gz
+
+--- ligands/ccd_metal_ligands.csv  rows=1066  cols=16 ---
+                       dtype  n_null  n_uniq                              example
+comp_id                  str       0    1066                                  FCO
+name                     str       0    1040        CARBONMONOXIDE-(DICYANO) IRON
+formula                  str       1     935                           C3 Fe N2 O
+smiles                   str       0    1046                 [C-]#[O+].N#C[Fe]C#N
+tier                     str       0       5                                    B
+category                 str       0       5             carbonyl_cyanide_carbide
+metals                   str       8      80                                   FE
+n_metal_atoms          int64       0      19                                    1
+transition_metal        bool       0       2                                 True
+heavy_atoms            int64       0      95                                    7
+n_atoms_with_coords    int64       0     153                                    7
+coord_source             str       0       3                                model
+biolip_pdb_entries     int64       0      77                                  104
+biolip_sites           int64       0     106                                  241
+best_resolution      float64     288     200                                 0.95
+sdf                      str       0    1066  processed/ligands/ccd_metal/FCO.sdf
+
+--- finetune/sites_raw.csv  rows=16670  cols=23 ---
+                          dtype  n_null  n_uniq                                         example
+site_id                     str       0   16670                                        101m_HEM
+pdb                         str       0   12885                                            101m
+comp_id                     str       0     718                                             HEM
+tier                        str       0       4                                               C
+metals                      str       3      55                                              FE
+resolution              float64      10    1159                                            2.07
+status                      str       0       9                                              ok
+release_date                str      10    1775                                      1998-04-08
+lig_chain                   str     159     185                                               A
+lig_resseq                  str     159     916                                             155
+receptor_chains             str     159     642                                               A
+primary_chain               str     159     186                                               A
+primary_seq                 str     159    7594  MVLSEGEWQLVLHVWAKVEADVAGHGQDILIRLFKSHPETLEKFDR
+n_res                   float64     159    1275                                           154.0
+n_lig_heavy             float64     159      86                                            43.0
+n_lig_ccd_heavy         float64     159      84                                            43.0
+lig_complete             object     159       2                                            True
+n_tokens                float64     159    1337                                           197.0
+n_metal_atoms           float64     159      18                                             1.0
+metal_protein_contacts  float64     159      20                                             1.0
+min_metal_protein_dist  float64     335     476                                             2.2
+protein_path                str     159   16511  processed/finetune/sites/C/101m_HEM/protein.ci
+ligand_path                 str     159   16511  processed/finetune/sites/C/101m_HEM/ligand.sdf
+
+--- pretrain/scope_manifest.csv  rows=15129  cols=8 ---
+                dtype  n_null  n_uniq                                         example
+sid               str       0   15129                                         d12asa_
+pdb               str     275   11962                                            12as
+range             str     275    6468                                              A:
+sccs              str     275    4632                                       d.104.1.1
+status            str       0     190                                              ok
+release_date      str     275    2006                                      1998-12-30
+n_res         float64     275     618                                           327.0
+seq               str     746   14383  AYIAKQRQISFVKSHFSRQLEERLGLIEVQAPILSRVGDGTQDNLS
+
+--- pretrain/pdbbind_manifest.csv  rows=19037  cols=19 ---
+                  dtype  n_null  n_uniq                                         example
+pdb                 str       0   19037                                            2tpi
+resolution      float64     304     306                                             2.1
+year              int64       0      35                                            1982
+affinity            str       0    6796                                         Kd=49uM
+ligand_code         str       0   12736                                           2-mer
+status              str       0       1                                              ok
+n_res_all         int64       0    1847                                             277
+n_chains_all      int64       0      18                                               2
+contact_chains      str       0     304                                             Z,I
+n_res             int64       0    1202                                             277
+primary_seq         str       0   10011  GYTCGANTVPYQVSLNSGYHFCGGSLINSQWVVSAAHCYKSGIQVR
+n_lig_heavy       int64       0     164                                              16
+n_metal_atoms     int64       0       3                                               0
+has_metal          bool       0       2                                           False
+n_tokens          int64       0    1244                                             293
+fits_512           bool       0       2                                            True
+protein_path        str       0   19037  data/pdbbind/P-L/1981-2000/2tpi/2tpi_protein.p
+pocket_path         str       0   19037  data/pdbbind/P-L/1981-2000/2tpi/2tpi_pocket.pd
+ligand_path         str       0   19037  data/pdbbind/P-L/1981-2000/2tpi/2tpi_ligand.sd
+
+
+====================================================================================================
+## SPLITS
+====================================================================================================
+
+--- pdbbind ---
+split:
+split
+train                    14286
+excluded_similar_to_A     3016
+test                      1017
+val                        718
+split_no_exclusion:
+split_no_exclusion
+train    17302
+test      1017
+val        718
+n_clusters(split): 2046  null clusters: 0
+
+--- scope ---
+split:
+split
+train                    12822
+val                        716
+test                       684
+excluded_similar_to_A      161
+split_no_exclusion:
+split_no_exclusion
+train    12983
+val        716
+test       684
+n_clusters(split): 9223  null clusters: 0
+
+--- finetune ---
+split:
+split
+train                    12988
+test                      1973
+excluded_similar_to_A     1199
+val                        339
+split_no_exclusion:
+split_no_exclusion
+train    14187
+test      1973
+val        339
+n_clusters(split): 1171  null clusters: 0
+
+--- clusters per split (unique cluster ids) ---
+pdbbind {'excluded_similar_to_A': 28, 'test': 115, 'train': 1813, 'val': 90}
+scope {'excluded_similar_to_A': 46, 'test': 451, 'train': 8249, 'val': 477}
+finetune {'excluded_similar_to_A': 26, 'test': 109, 'train': 992, 'val': 70}
+
+--- cross-dataset cluster overlap ---
+pdbbind&scope 1388 pdbbind&finetune 197 scope&finetune 575 all three 168
+Tier A clusters: 60
+Tier A clusters by split: {'test': 48, 'val': 12}
+pdbbind rows in a Tier A cluster: 3016
+scope rows in a Tier A cluster: 161
+finetune non-A rows in a Tier A cluster: 1199
+
+--- cluster_size / sample_weight ---
+pdbbind cluster_size: {'count': 19037.0, 'mean': 154.124, 'std': 223.742, 'min': 1.0, '25%': 11.0, '50%': 44.0, '75%': 152.0, 'max': 767.0}
+pdbbind sample_weight: {'count': 19037.0, 'mean': 0.10747, 'std': 0.21648, 'min': 0.0013, '25%': 0.00658, '50%': 0.02273, '75%': 0.09091, 'max': 1.0}
+pdbbind sum(sample_weight) == effective n: 2046.0
+scope cluster_size: {'count': 14383.0, 'mean': 2.81, 'std': 3.369, 'min': 1.0, '25%': 1.0, '50%': 2.0, '75%': 3.0, 'max': 28.0}
+scope sample_weight: {'count': 14383.0, 'mean': 0.64124, 'std': 0.35097, 'min': 0.03571, '25%': 0.33333, '50%': 0.5, '75%': 1.0, 'max': 1.0}
+scope sum(sample_weight) == effective n: 9223.0
+finetune cluster_size: {'count': 16499.0, 'mean': 148.031, 'std': 192.328, 'min': 1.0, '25%': 18.0, '50%': 82.0, '75%': 167.0, 'max': 772.0}
+finetune sample_weight: {'count': 16499.0, 'mean': 0.07758, 'std': 0.17896, 'min': 0.0013, '25%': 0.00599, '50%': 0.0122, '75%': 0.05556, 'max': 1.0}
+finetune sum(sample_weight) == effective n: 1280.0
+
+
+====================================================================================================
+## TIERS
+====================================================================================================
+
+--- tier counts (finetune manifest) ---
+tier
+A      252
+B      396
+C    10664
+D     5187
+
+--- tier x split ---
+split  excluded_similar_to_A  test  train  val    All
+tier                                                 
+A                          0   226      0   26    252
+B                         46     3    343    4    396
+C                       1062  1186   8222  194  10664
+D                         91   558   4423  115   5187
+All                     1199  1973  12988  339  16499
+
+--- tier x split_no_exclusion ---
+split_no_exclusion  test  train  val    All
+tier                                       
+A                    226      0   26    252
+B                      3    389    4    396
+C                   1186   9284  194  10664
+D                    558   4514  115   5187
+All                 1973  14187  339  16499
+
+--- a_subtype x split (all) ---
+split                            test  val  All
+a_subtype                                      
+cobalamin                          13    2   15
+organo_main_group_Hg_Sn_Pb         45    9   54
+transition_metal_organometallic   168   15  183
+All                               226   26  252
+
+--- CCD library: category x tier ---
+tier                        A   B    C    D  ion   All
+category                                              
+carbonyl_cyanide_carbide    0  60    0    0    0    60
+coordination_complex        0   0  507    0    0   507
+inorganic_cluster           0   0    0  230    0   230
+organometallic            190   0    0    0    0   190
+single_ion                  0   0    0    0   79    79
+All                       190  60  507  230   79  1066
+
+--- CCD library: coord_source, transition_metal ---
+coord_source
+ideal      999
+model       58
+partial      9
+transition_metal
+True     933
+False    133
+ccd rows: 1066  sdf files referenced: 1066
+
+
+====================================================================================================
+## USABILITY FLAGS
+====================================================================================================
+
+--- finetune flags ---
+fits_512:
+fits_512
+True     10461
+False     6038
+lig_complete:
+lig_complete
+True     15837
+False      662
+resolution: n_null = 0
+count    16499.000
+mean         2.313
+std          1.062
+min         -1.000
+25%          1.793
+50%          2.150
+75%          2.790
+max         28.000
+resolution <= 3.0: 13792  > 3.0: 2707
+
+--- lig_complete by tier (fraction partial) ---
+lig_complete   False   True 
+tier                        
+A             0.3889  0.6111
+B             0.0985  0.9015
+C             0.0366  0.9634
+D             0.0260  0.9740
+lig_complete  False  True 
+tier                      
+A                98    154
+B                39    357
+C               390  10274
+D               135   5052
+
+--- fits_512 by tier ---
+fits_512  False  True 
+tier                  
+A            34    218
+B           178    218
+C          3034   7630
+D          2792   2395
+fits_512   False   True 
+tier                    
+A         0.1349  0.8651
+B         0.4495  0.5505
+C         0.2845  0.7155
+D         0.5383  0.4617
+
+--- stepwise filter attrition (finetune, all rows) ---
+all=16499  fits_512=10461  +lig_complete=9984  +res<=3.0=8906
+
+--- usable (fits_512 & lig_complete & res<=3) tier x split ---
+split  excluded_similar_to_A  test  train  val   All
+tier                                                
+A                          0   111      0   11   122
+B                         24     3    155    3   185
+C                        935   903   4895   69  6802
+D                         67   265   1394   71  1797
+All                     1026  1282   6444  154  8906
+
+--- usable tier x split_no_exclusion ---
+split_no_exclusion  test  train  val   All
+tier                                      
+A                    111      0   11   122
+B                      3    179    3   185
+C                    903   5830   69  6802
+D                    265   1461   71  1797
+All                 1282   7470  154  8906
+
+--- usable a_subtype x split ---
+split                            test  val  All
+a_subtype                                      
+cobalamin                           7    0    7
+organo_main_group_Hg_Sn_Pb          5    1    6
+transition_metal_organometallic    99   10  109
+All                               111   11  122
+
+--- usable: unique clusters per tier x split ---
+tier  split                
+A     test                      25
+      val                        5
+B     excluded_similar_to_A      7
+      test                       2
+      train                     14
+      val                        1
+C     excluded_similar_to_A     19
+      test                      21
+      train                    436
+      val                       18
+D     excluded_similar_to_A      6
+      test                      18
+      train                    217
+      val                       17
+
+--- metal_protein_contacts / min_metal_protein_dist ---
+count    16499.000
+mean         2.122
+std          2.035
+min          0.000
+25%          1.000
+50%          1.000
+75%          3.000
+max         24.000
+contacts == 0 (metal not coordinated by protein): 1767
+count    16335.000
+mean         2.420
+std          1.567
+min          0.780
+25%          2.090
+50%          2.250
+75%          2.360
+max         81.480
+by tier, mean contacts:
+       mean  median  count
+tier                      
+A     0.710     0.0    252
+B     1.937     2.0    396
+C     1.097     1.0  10664
+D     4.310     4.0   5187
+by tier, n with 0 contacts:
+tier
+A     130
+B      58
+C    1366
+D     213
+n_metal_atoms by tier:
+      min  median   max      sum
+tier                            
+A     1.0     1.0   1.0    252.0
+B     1.0     1.5   8.0   1247.0
+C     1.0     1.0   1.0  10664.0
+D     1.0     4.0  48.0  18331.0
+in_pdbbind: {False: 16343, True: 156}
+
+--- pdbbind flags ---
+fits_512:
+fits_512
+True     14617
+False     4420
+resolution n_null = 304
+count    18733.000
+mean         2.087
+std          0.489
+min          0.750
+25%          1.750
+50%          2.000
+75%          2.400
+max          4.600
+res<=3.0: 18105
+has_metal: {False: 18974, True: 63}
+in_finetune_pdb: {False: 18906, True: 131}
+fits_512 & res<=3.0: 14019
+year: {'count': 19037.0, 'mean': 2011.6, 'std': 5.9, 'min': 1982.0, '25%': 2008.0, '50%': 2013.0, '75%': 2016.0, 'max': 2019.0}
+
+
+====================================================================================================
+## TOKEN DISTRIBUTIONS
+====================================================================================================
+
+--- n_tokens by source ---
+pdbbind n_tokens                   n= 19037 mean=  415.3 min=   50 max=  3081 p5=159 p25=265 p50=337 p75=490 p90=733 p95=906 p99=1368
+                                     <= 200:   2053  ( 10.8%)
+                                     <= 384:  11570  ( 60.8%)
+                                     <= 512:  14617  ( 76.8%)
+finetune n_tokens                  n= 16499 mean=  506.6 min=   58 max=  3037 p5=149 p25=261 p50=446 p75=640 p90=933 p95=1154 p99=1540
+                                     <= 200:   2761  ( 16.7%)
+                                     <= 384:   6478  ( 39.3%)
+                                     <= 512:  10461  ( 63.4%)
+scope n_res (no n_tokens col)      n= 14383 mean=  179.3 min=   40 max=   512 p5=63 p25=103 p50=150 p75=241 p90=323 p95=378 p99=470
+                                     <= 200:   9455  ( 65.7%)
+                                     <= 384:  13718  ( 95.4%)
+                                     <= 512:  14383  (100.0%)
+
+--- n_tokens by tier (finetune) ---
+tier A                             n=   252 mean=  322.8 min=  100 max=  1118 p5=144 p25=209 p50=272 p75=406 p90=546 p95=555 p99=874
+                                     <= 200:     55  ( 21.8%)
+                                     <= 384:    179  ( 71.0%)
+                                     <= 512:    218  ( 86.5%)
+tier B                             n=   396 mean=  490.7 min=  117 max=  1393 p5=137 p25=488 p50=495 p75=571 p90=599 p95=639 p99=961
+                                     <= 200:     36  (  9.1%)
+                                     <= 384:     67  ( 16.9%)
+                                     <= 512:    218  ( 55.1%)
+tier C                             n= 10664 mean=  470.8 min=   83 max=  3037 p5=153 p25=256 p50=436 p75=562 p90=794 p95=1041 p99=1544
+                                     <= 200:   2022  ( 19.0%)
+                                     <= 384:   4390  ( 41.2%)
+                                     <= 512:   7630  ( 71.5%)
+tier D                             n=  5187 mean=  590.5 min=   58 max=  2467 p5=114 p25=270 p50=574 p75=798 p90=1136 p95=1303 p99=1520
+                                     <= 200:    648  ( 12.5%)
+                                     <= 384:   1842  ( 35.5%)
+                                     <= 512:   2395  ( 46.2%)
+
+--- n_tokens by tier, usable subset only ---
+tier A usable                      n=   122 mean=  278.2 min=  100 max=   511 p5=142 p25=176 p50=278 p75=308 p90=493 p95=503 p99=511
+                                     <= 200:     42  ( 34.4%)
+                                     <= 384:     97  ( 79.5%)
+                                     <= 512:    122  (100.0%)
+tier B usable                      n=   185 mean=  419.8 min=  117 max=   503 p5=142 p25=404 p50=490 p75=495 p90=495 p95=496 p99=502
+                                     <= 200:     19  ( 10.3%)
+                                     <= 384:     46  ( 24.9%)
+                                     <= 512:    185  (100.0%)
+tier C usable                      n=  6802 mean=  330.3 min=  107 max=   512 p5=150 p25=197 p50=336 p75=446 p90=476 p95=497 p99=508
+                                     <= 200:   1845  ( 27.1%)
+                                     <= 384:   3908  ( 57.5%)
+                                     <= 512:   6802  (100.0%)
+tier D usable                      n=  1797 mean=  268.3 min=   58 max=   511 p5=93 p25=170 p50=254 p75=362 p90=441 p95=455 p99=495
+                                     <= 200:    534  ( 29.7%)
+                                     <= 384:   1396  ( 77.7%)
+                                     <= 512:   1797  (100.0%)
+
+--- n_tokens by a_subtype (tier A) ---
+A/cobalamin                        n=    15 mean=  644.1 min=  329 max=  1118 p5=350 p25=502 p50=511 p75=823 p90=999 p95=1112 p99=1117
+                                     <= 200:      0  (  0.0%)
+                                     <= 384:      2  ( 13.3%)
+                                     <= 512:      8  ( 53.3%)
+A/organo_main_group_Hg_Sn_Pb       n=    54 mean=  269.9 min=  100 max=   865 p5=161 p25=216 p50=267 p75=268 p90=301 p95=442 p99=699
+                                     <= 200:      4  (  7.4%)
+                                     <= 384:     50  ( 92.6%)
+                                     <= 512:     52  ( 96.3%)
+A/transition_metal_organometallic  n=   183 mean=  312.0 min=  122 max=   878 p5=142 p25=182 p50=288 p75=407 p90=535 p95=554 p99=655
+                                     <= 200:     51  ( 27.9%)
+                                     <= 384:    127  ( 69.4%)
+                                     <= 512:    158  ( 86.3%)
+
+--- protein-only budget (n_tokens - n_lig_heavy) == n_res ---
+pdbbind n_res                      n= 19037 mean=  382.1 min=   24 max=  3022 p5=123 p25=232 p50=304 p75=455 p90=698 p95=875 p99=1335
+                                     <= 200:   3403  ( 17.9%)
+                                     <= 384:  12510  ( 65.7%)
+                                     <= 512:  15080  ( 79.2%)
+finetune n_res                     n= 16499 mean=  476.4 min=   33 max=  3005 p5=121 p25=239 p50=406 p75=600 p90=911 p95=1138 p99=1483
+                                     <= 200:   3226  ( 19.6%)
+                                     <= 384:   7215  ( 43.7%)
+                                     <= 512:  10775  ( 65.3%)
+pdbbind: n_tokens - n_lig_heavy == n_res for all rows? True
+finetune: n_tokens - n_lig_heavy == n_res for all rows? True
+
+--- n_lig_heavy ---
+pdbbind n_lig_heavy                n= 19037 mean=   33.1 min=    4 max=   224 p5=11 p25=21 p50=28 p75=37 p90=57 p95=82 p99=123
+                                     <= 200:  19036  (100.0%)
+                                     <= 384:  19037  (100.0%)
+                                     <= 512:  19037  (100.0%)
+finetune n_lig_heavy               n= 16499 mean=   30.2 min=    1 max=   240 p5=4 p25=8 p50=43 p75=43 p90=45 p95=65 p99=91
+                                     <= 200:  16497  (100.0%)
+                                     <= 384:  16499  (100.0%)
+                                     <= 512:  16499  (100.0%)
+  tier A n_lig_heavy: {'count': 252.0, 'mean': 29.78, 'std': 22.52, 'min': 1.0, '25%': 11.0, '50%': 26.5, '75%': 41.0, 'max': 109.0}
+  tier B n_lig_heavy: {'count': 396.0, 'mean': 18.7, 'std': 21.52, 'min': 3.0, '25%': 7.0, '50%': 16.0, '75%': 18.0, 'max': 93.0}
+  tier C n_lig_heavy: {'count': 10664.0, 'mean': 41.48, 'std': 15.77, 'min': 1.0, '25%': 43.0, '50%': 43.0, '75%': 43.0, 'max': 97.0}
+  tier D n_lig_heavy: {'count': 5187.0, 'mean': 7.94, 'std': 8.36, 'min': 1.0, '25%': 4.0, '50%': 8.0, '75%': 8.0, 'max': 240.0}
+
+
+====================================================================================================
+## ComplexDataset EMULATION (exact filters from pg/atomflow/data.py)
+====================================================================================================
+source    split_col            split                  prot_only usable max_tok       n
+pdbbind   split                train                  False     -      512       10761
+pdbbind   split                train                  True      -      512       11091
+pdbbind   split                val                    False     -      512         514
+pdbbind   split                val                    True      -      512         524
+pdbbind   split                test                   False     -      512         693
+pdbbind   split                test                   True      -      512         720
+pdbbind   split                excluded_similar_to_A  False     -      512        2649
+pdbbind   split                excluded_similar_to_A  True      -      512        2745
+pdbbind   split_no_exclusion   train                  False     -      512       13410
+pdbbind   split_no_exclusion   train                  True      -      512       13836
+pdbbind   split_no_exclusion   val                    False     -      512         514
+pdbbind   split_no_exclusion   val                    True      -      512         524
+pdbbind   split_no_exclusion   test                   False     -      512         693
+pdbbind   split_no_exclusion   test                   True      -      512         720
+pdbbind   split_no_exclusion   excluded_similar_to_A  False     -      512           0
+pdbbind   split_no_exclusion   excluded_similar_to_A  True      -      512           0
+scope     split                train                  n/a       -      none      12822
+scope     split                val                    n/a       -      none        716
+scope     split                test                   n/a       -      none        684
+scope     split                excluded_similar_to_A  n/a       -      none        161
+scope     split_no_exclusion   train                  n/a       -      none      12983
+scope     split_no_exclusion   val                    n/a       -      none        716
+scope     split_no_exclusion   test                   n/a       -      none        684
+scope     split_no_exclusion   excluded_similar_to_A  n/a       -      none          0
+finetune  split                train                  False     False  512        7615
+finetune  split                train                  False     True   512        6444
+finetune  split                val                    False     False  512         193
+finetune  split                val                    False     True   512         154
+finetune  split                test                   False     False  512        1518
+finetune  split                test                   False     True   512        1282
+finetune  split                excluded_similar_to_A  False     False  512        1135
+finetune  split                excluded_similar_to_A  False     True   512        1026
+finetune  split_no_exclusion   train                  False     False  512        8750
+finetune  split_no_exclusion   train                  False     True   512        7470
+finetune  split_no_exclusion   val                    False     False  512         193
+finetune  split_no_exclusion   val                    False     True   512         154
+finetune  split_no_exclusion   test                   False     False  512        1518
+finetune  split_no_exclusion   test                   False     True   512        1282
+finetune  split_no_exclusion   excluded_similar_to_A  False     False  512           0
+finetune  split_no_exclusion   excluded_similar_to_A  False     True   512           0
+
+--- finetune per-tier, usable_only=True, max_tokens=512, split col 'split' ---
+  tier A train                         0
+  tier A val                          11
+  tier A test                        111
+  tier A excluded_similar_to_A         0
+  tier B train                       155
+  tier B val                           3
+  tier B test                          3
+  tier B excluded_similar_to_A        24
+  tier C train                      4895
+  tier C val                          69
+  tier C test                        903
+  tier C excluded_similar_to_A       935
+  tier D train                      1394
+  tier D val                          71
+  tier D test                        265
+  tier D excluded_similar_to_A        67
+
+--- finetune tier A test, usable, max_tokens sweep ---
+  max_tokens= 200: 39
+  max_tokens= 256: 49
+  max_tokens= 384: 90
+  max_tokens= 512: 111
+
+--- NOTE scope has no n_tokens / n_lig_heavy column ---
+scope columns: ['sid', 'pdb', 'range', 'sccs', 'release_date', 'n_res', 'seq', 'primary_seq', 'cluster', 'split', 'cluster_size', 'sample_weight', 'split_no_exclusion', 'path']
+'n_tokens' in scope: False  'n_lig_heavy' in scope: False
+scope n_res min/max: 40.0 512.0
+scope n_res > 512: 0
+
+
+====================================================================================================
+## METALS
+====================================================================================================
+
+--- metal element x tier (site counts) ---
+tier     A    B      C     D    All
+metal                              
+All    252  538  10664  5461  16915
+FE      30  322   7926  4563  12841
+MG       0    0    990     0    990
+BE       0    0    415     0    415
+AL       0    0    381     1    382
+CO      23   29    250    11    313
+CU       0    0     29   228    257
+MO       0   97     94    62    253
+MN       0    5     37   166    208
+V        0    5    157    33    195
+NI       0   40     61    75    176
+CA       0    0      0   161    161
+W        0    0     71    75    146
+RU      59   14     35    27    135
+PT      11    1     68     2     82
+OS       5    0     43     0     48
+HG      42    0      3     0     45
+IR      39    5      0     0     44
+ZN       0    0     40     1     41
+RH      10    0      5    20     35
+RE       1   19      6     1     27
+TA       0    0      0    22     22
+PD      17    0      3     0     20
+TB       0    0     18     0     18
+SN      10    0      0     0     10
+AU       3    1      5     0      9
+CR       0    0      5     0      5
+GA       0    0      3     2      5
+HF       0    0      0     4      4
+ZR       0    0      0     4      4
+Y        0    0      4     0      4
+PR       0    0      4     0      4
+U        0    0      3     0      3
+TI       0    0      3     0      3
+IN       0    0      2     0      2
+PB       2    0      0     0      2
+CE       0    0      0     1      1
+AG       0    0      0     1      1
+LU       0    0      1     0      1
+SC       0    0      1     0      1
+SR       0    0      0     1      1
+YB       0    0      1     0      1
+
+--- metal element x tier, usable subset ---
+tier     A    B     C     D   All
+metal                            
+All    122  269  6802  1834  9027
+FE      18  145  5900  1624  7687
+MG       0    0   214     0   214
+MO       0   82    49    23   154
+BE       0    0   130     0   130
+AL       0    0   121     0   121
+CO      14   13    77    10   114
+W        0    0    57    52   109
+V        0    2    78    18    98
+CU       0    0    19    50    69
+RU      32    5    17    14    68
+MN       0    1    27     4    32
+ZN       0    0    30     1    31
+IR      28    2     0     0    30
+NI       0    0    23     3    26
+RH       3    0     5    17    25
+RE       1   17     5     1    24
+OS       2    0    13     0    15
+PD      14    0     1     0    15
+TB       0    0    10     0    10
+PT       3    1     4     0     8
+HG       6    0     2     0     8
+TA       0    0     0     7     7
+AU       1    1     2     0     4
+CR       0    0     4     0     4
+Y        0    0     4     0     4
+GA       0    0     2     2     4
+ZR       0    0     0     3     3
+PR       0    0     3     0     3
+HF       0    0     0     3     3
+AG       0    0     0     1     1
+CE       0    0     0     1     1
+IN       0    0     1     0     1
+LU       0    0     1     0     1
+SC       0    0     1     0     1
+U        0    0     1     0     1
+YB       0    0     1     0     1
+
+--- Tier A: metal x split (site counts) ---
+split  test  val  All
+metal                
+All     226   26  252
+RU       55    4   59
+HG       36    6   42
+IR       39    0   39
+FE       26    4   30
+CO       19    4   23
+PD       16    1   17
+PT        7    4   11
+RH       10    0   10
+SN        7    3   10
+OS        5    0    5
+AU        3    0    3
+PB        2    0    2
+RE        1    0    1
+
+--- Tier A: metal x a_subtype ---
+a_subtype  cobalamin  organo_main_group_Hg_Sn_Pb  transition_metal_organometallic  All
+metal                                                                                 
+All               15                          54                              183  252
+RU                 0                           0                               59   59
+HG                 0                          42                                0   42
+IR                 0                           0                               39   39
+FE                 0                           0                               30   30
+CO                15                           0                                8   23
+PD                 0                           0                               17   17
+PT                 0                           0                               11   11
+RH                 0                           0                               10   10
+SN                 0                          10                                0   10
+OS                 0                           0                                5    5
+AU                 0                           0                                3    3
+PB                 0                           2                                0    2
+RE                 0                           0                                1    1
+
+--- distinct comp_id per tier ---
+tier
+A    133
+B     49
+C    329
+D    167
+
+--- top 15 comp_id per tier (redundancy) ---
+ tier A: {'HGB': 26, 'PLL': 13, 'COB': 11, 'FE9': 11, 'PMB': 8, '4IR': 6, 'EMT': 5, 'RU7': 4, '0OD': 4, 'JSC': 4, 'RUD': 4, 'NOF': 4, 'COY': 3, 'TBY': 3, 'NXC': 3}
+ tier B: {'FCO': 104, 'ICS': 91, 'CNC': 29, '402': 27, 'FC6': 20, 'NFV': 19, 'FNE': 10, 'S5Q': 6, 'REP': 5, 'REQ': 5, '2T8': 5, '9Q8': 5, 'XTX': 5, 'HC1': 4, 'D6N': 4}
+ tier C: {'HEM': 6123, 'HEC': 1208, 'CLA': 380, 'BEF': 376, 'ALF': 234, 'BCL': 222, 'HEA': 192, 'B12': 148, 'AF3': 146, 'CHL': 110, 'CL0': 88, 'WO4': 63, 'SRM': 56, 'HDD': 53, 'VO4': 51}
+ tier D: {'SF4': 2368, 'FES': 1414, 'F3S': 358, 'CUA': 211, 'OEX': 124, 'CLF': 97, 'XCC': 61, 'FEO': 59, 'SF3': 33, 'OEY': 27, 'TEW': 25, '1CL': 23, 'TBR': 22, 'SFS': 16, 'F4S': 15}
+
+--- distinct PDB entries per tier ---
+tier
+A     239
+B     388
+C    9607
+D    3897
+
+
+====================================================================================================
+## KNOWN GAPS
+====================================================================================================
+
+--- sites_raw.csv status ---
+status
+ok                                                                                                                                                             16511
+ligand_not_found                                                                                                                                                 148
+error: FileNotFoundError: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/tt/6ttl.cif.gz: No such file or directory        2
+error: FileNotFoundError: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/ru/8ru7.cif.gz: No such file or directory        2
+error: FileNotFoundError: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/kt/9ktl.cif.gz: No such file or directory        2
+error: FileNotFoundError: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/kt/9ktr.cif.gz: No such file or directory        2
+error: RuntimeError: Grids work only with the standard orientation of crystal frame (SCALEn)                                                                       1
+error: FileNotFoundError: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/t0/8t0q.cif.gz: No such file or directory        1
+error: FileNotFoundError: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/dz/9dzu.cif.gz: No such file or directory        1
+total rows: 16670
+status ok: 16511  -> manifest rows: 16499  difference (no modelled metal, dropped): 12
+
+--- sites_raw ok rows with n_metal_atoms < 1 (dropped by 40_splits) ---
+count: 12
+        site_id tier comp_id metals  n_lig_heavy
+389    1czm_AAS    A     AAS     HG         11.0
+2868   2foq_B15    C     B15     CU         15.0
+2869   2fos_B17    C     B17     CU         20.0
+2870   2fou_B22    C     B22     CU         22.0
+4357   3fdc_BTF    B     BTF     FE         23.0
+4379   3fvb_HEM    C     HEM     FE         42.0
+8487   5olx_MGF    C     MGF     MG          1.0
+9450   6fro_7MT    C     7MT     TB         29.0
+11047  6y33_O7Q    C     O7Q     FE         17.0
+11048  6y34_O7Q    C     O7Q     FE         17.0
+11049  6y3q_O7Q    C     O7Q     FE         17.0
+14692  8owc_7MT    C     7MT     TB         29.0
+
+--- sites_raw non-ok by tier ---
+status  error: FileNotFoundError: [Errno 2] Fail  error: RuntimeError: Grids work only wit  ligand_not_found
+tier                                                                                                        
+A                                              0                                         0                 6
+B                                              2                                         0                24
+C                                              2                                         1                74
+D                                              6                                         0                44
+
+--- scope_manifest status ---
+status
+ok                                                                                                                                               14383
+length_filtered                                                                                                                                    471
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/j0/2j01.cif.gz: No such file or directory       17
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/cu/3cu7.cif.gz: No such file or directory       12
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/qa/2qam.cif.gz: No such file or directory        8
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/qa/2qal.cif.gz: No such file or directory        5
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/rl/1rll.cif.gz: No such file or directory        4
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/ti/1ti6.cif.gz: No such file or directory        4
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/bv/1bvs.cif.gz: No such file or directory        3
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/hl/1hlr.cif.gz: No such file or directory        3
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/ri/1rid.cif.gz: No such file or directory        3
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/tx/1txv.cif.gz: No such file or directory        3
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/hj/2hj2.cif.gz: No such file or directory        3
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/qk/2qkg.cif.gz: No such file or directory        3
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/wt/2wt3.cif.gz: No such file or directory        3
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/c7/3c7b.cif.gz: No such file or directory        3
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/cm/1cmw.cif.gz: No such file or directory        2
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/hw/1hwx.cif.gz: No such file or directory        2
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/jm/1jmr.cif.gz: No such file or directory        2
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/m3/1m3y.cif.gz: No such file or directory        2
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/ng/1ngv.cif.gz: No such file or directory        2
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/nr/1nrh.cif.gz: No such file or directory        2
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/p4/1p41.cif.gz: No such file or directory        2
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/q1/1q1d.cif.gz: No such file or directory        2
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/s0/1s0k.cif.gz: No such file or directory        2
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/s7/1s71.cif.gz: No such file or directory        2
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/ut/1utw.cif.gz: No such file or directory        2
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/vj/1vjp.cif.gz: No such file or directory        2
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/xc/1xc2.cif.gz: No such file or directory        2
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/xg/1xg9.cif.gz: No such file or directory        2
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/xv/1xvh.cif.gz: No such file or directory        2
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/zg/1zgm.cif.gz: No such file or directory        2
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/bk/2bk7.cif.gz: No such file or directory        2
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/co/2coh.cif.gz: No such file or directory        2
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/pg/2pg9.cif.gz: No such file or directory        2
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/pz/2pz4.cif.gz: No such file or directory        2
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/v4/2v44.cif.gz: No such file or directory        2
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/va/2va4.cif.gz: No such file or directory        2
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/x1/2x1y.cif.gz: No such file or directory        2
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/yy/2yyd.cif.gz: No such file or directory        2
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/ep/3epq.cif.gz: No such file or directory        2
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/ck/4cko.cif.gz: No such file or directory        2
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/i7/4i7g.cif.gz: No such file or directory        2
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/a1/1a1y.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/b7/1b7c.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/c0/1c0d.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/co/1co3.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/ct/1ct7.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/d5/1d5k.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/d9/1d9t.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/dk/1dkv.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/dw/1dw7.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/e6/1e6t.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/f0/1f0a.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/f9/1f9y.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/fx/1fxm.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/gd/1gdo.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/gr/1gr8.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/h6/1h6w.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/h7/1h77.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/ij/1ij7.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/iw/1iw5.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/j0/1j0l.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/j2/1j2h.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/j2/1j2i.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/j5/1j5r.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/j5/1j5v.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/k0/1k07.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/k8/1k8e.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/kc/1kc0.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/l2/1l2r.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/l7/1l7u.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/le/1lef.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/lq/1lqr.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/mw/1mwf.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/nj/1nj7.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/nn/1nnm.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/o2/1o2c.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/o5/1o5y.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/oj/1ojs.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/pn/1pn1.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/px/1pxf.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/r0/1r0t.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/rm/1rmw.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/sv/1sv7.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/t4/1t4h.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/te/1tea.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/ua/1uah.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/um/1umm.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/uw/1uw2.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/v8/1v8a.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/vp/1vpj.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/vt/1vtz.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/vy/1vyy.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/w8/1w8r.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/wd/1wdh.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/wl/1wlq.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/wu/1wuc.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/x3/1x3v.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/xn/1xnp.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/xp/1xp2.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/yb/1ybb.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/z4/1z4d.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/ao/2ao3.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/aq/2aqm.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/b2/2b2m.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/b3/2b3n.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/b7/2b79.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/bl/2blk.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/cm/2cmx.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/d2/2d2y.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/d8/2d83.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/dt/2dtg.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/f4/2f4d.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/fr/2frn.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/fv/2fvi.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/fw/2fwk.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/g2/2g2j.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/gm/2gm6.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/gn/2gnr.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/gz/2gzt.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/h1/2h1q.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/h4/2h4a.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/hk/2hkt.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/ho/2hon.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/hq/2hq2.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/hv/2hv0.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/i2/2i2t.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/i4/2i4f.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/i8/2i8g.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/ia/2iac.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/iz/2iz2.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/j8/2j84.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/lr/2lrb.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/nr/2nr8.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/o3/2o37.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/ou/2ouf.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/p3/2p3r.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/ph/2phj.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/pi/2pib.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/pj/2pjk.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/pu/2pu6.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/pw/2pw4.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/rl/2rl6.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/v6/2v6d.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/vj/2vjg.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/y5/2y5o.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/zl/2zlz.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/b3/3b3h.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/c4/3c4i.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/ct/3ctu.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/cu/3cum.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/dt/3dth.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/en/3end.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/ev/3evh.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/ey/3eyn.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/fk/3fkm.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/gb/3gbc.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/gh/3ghx.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/go/3gow.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/hm/3hma.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/ir/3irg.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/ka/3ka1.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/ku/3ku8.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/l5/3l55.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/lt/3ltx.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/mj/3mjj.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/mu/3mu9.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/na/3naj.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/ob/3obc.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/ot/3ota.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/rd/3rdl.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/rf/3rfo.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/sn/3snr.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/uk/3uks.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/v2/3v2c.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/bk/4bkh.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/dd/4dde.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/f7/4f7y.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/fl/4fld.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/fy/4fyl.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/gd/4gdh.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/i0/4i0v.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/kj/4kjf.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/l3/4l3m.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/nm/4nmk.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/v0/4v0f.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/jg/5jgy.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/lt/6ltt.cif.gz: No such file or directory        1
+read_error: [Errno 2] Failed to open /nemo/project/proj-datachallenge/2026/proj5-yip/data/pdb_mmcif/xo/6xok.cif.gz: No such file or directory        1
+rows: 15129  -> scope.csv rows: 14383
+
+--- pdbbind_manifest status ---
+status
+ok    19037
+rows: 19037  -> pdbbind.csv rows: 19037
+
+--- FILE EXISTENCE CHECK (resolve_path logic: data/, project root, data/processed/) ---
+finetune/manifest.csv: rows=16499
+   protein_path: missing=0  roots={'/nemo/project/proj-datachallenge/2026/proj5-yip/data': 16499}
+   ligand_path: missing=0  roots={'/nemo/project/proj-datachallenge/2026/proj5-yip/data': 16499}
+pretrain/scope.csv: rows=14383
+   path: missing=0  roots={'/nemo/project/proj-datachallenge/2026/proj5-yip/data': 14383}
+pretrain/pdbbind.csv: rows=19037
+   protein_path: missing=0  roots={'/nemo/project/proj-datachallenge/2026/proj5-yip': 19037}
+   pocket_path: missing=0  roots={'/nemo/project/proj-datachallenge/2026/proj5-yip': 19037}
+   ligand_path: missing=0  roots={'/nemo/project/proj-datachallenge/2026/proj5-yip': 19037}
+ligands/ccd_metal_ligands.csv: rows=1066
+   sdf: missing=0  roots={'/nemo/project/proj-datachallenge/2026/proj5-yip/data': 1066}
+
+
+====================================================================================================
+## tmQM
+====================================================================================================
+rows: 108541  row_groups: 1
+schema:
+csd_code: large_string
+charge: int64
+spin: int64
+stoichiometry: large_string
+metal_node_degree: int64
+n_atoms: int64
+elements: list<element: string>
+  child 0, element: string
+coords: list<element: double>
+  child 0, element: double
+electronic_e: double
+dispersion_e: double
+dipole_m: double
+metal_q: double
+hl_gap: double
+homo_energy: double
+lumo_energy: double
+polarizability: double
+csd_years: large_string
+smiles: large_string
+metal: large_string
+-- schema metadata --
+pandas: '{"index_columns": [], "column_indexes": [], "columns": [{"name":' + 2321
+  csd_code: WELROW
+  charge: 0
+  spin: 0
+  stoichiometry: C40H36LaN2P3Se6
+  metal_node_degree: 8
+  n_atoms: 88
+  elements: ['La', 'Se', 'Se', 'Se', 'Se', 'Se', 'Se', 'P', 'P', 'P', 'N', 'N', 'C', 'C', 'H', 'C', 'H', 'C', 'H', 'C', 'H
+  coords: [8.968637466430664, 6.851965427398682, 3.9464616775512695, 10.708246231079102, 9.063029289245605, 5.2405424118
+  electronic_e: -17117.605212
+  dispersion_e: -0.252202
+  dipole_m: 2.5306
+  metal_q: 0.43487
+  hl_gap: 0.12468
+  homo_energy: -0.17887
+  lumo_energy: -0.05419
+  polarizability: 726.67002
+  csd_years: 2020-2024
+  smiles: None
+  metal: La
+
+
+DATAINV_FINISHED

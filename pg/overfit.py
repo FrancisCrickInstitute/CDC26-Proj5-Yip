@@ -110,11 +110,17 @@ def main():
     ap.add_argument("--tiers", default=None,
                     help="finetune tiers to draw from, e.g. C or B,C,D")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--seed", type=int, default=2026,
+                    help="training seed: model init and batch order. The evaluation draws "
+                         "are deliberately NOT affected (make_eval_draws is pinned to 4242), "
+                         "so runs at different seeds stay directly comparable and the null "
+                         "baseline is identical. Vary it to measure run-to-run spread before "
+                         "reading anything into a gap between two single runs.")
     args = ap.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    torch.manual_seed(2026)
-    np.random.seed(2026)
+    torch.manual_seed(args.seed)
+    np.random.seed(args.seed)
 
     # Smallest real complexes, so the test is fast and the capacity question is unambiguous.
     ds = ComplexDataset(args.source, "train", split_col="split",

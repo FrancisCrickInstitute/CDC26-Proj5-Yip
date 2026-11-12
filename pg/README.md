@@ -126,6 +126,23 @@ constant structure. Only L_CFM gives the ordered, monotonically falling row that
 denoiser should produce. Low t (near-pure noise, i.e. real generation) is still ~10 A and
 is the main open question.
 
+### How much of this test is noise
+
+**Read nothing into a gap smaller than about 1 A between two single runs.** Measured
+2026-11-12: four seeds of one identical config (10 Tier C heme sites, 4000 steps, capped
+coordination loss) gave t=0.9 RMSD of **1.61, 1.69, 1.91 and 3.34 A** — a 1.73 A spread from
+initialisation alone. Three of the four cluster at 1.6-1.9; the fourth simply fails to
+converge as well. `overfit.py --seed` varies model init and batch order while leaving the
+evaluation draws pinned, so the null baseline is identical across seeds and runs stay
+directly comparable.
+
+Use **three or more seeds** and compare ranges, not single numbers. The differences in the
+table above (9-10 A between objectives) are far larger than this spread and are safe. Several
+smaller comparisons made earlier in the project are not: in particular, capping the
+coordination `pos_weight` was reported as improving t=0.9 from 1.78 to 1.62 A, which is well
+inside the noise. That cap is justified by the **classifier** behaviour it fixes (precision
+0.06 -> 0.14 as the weight drops from ~88 to 15), not by structure RMSD.
+
 ## Caveats
 
 - Nothing here has been trained to convergence yet. The smoke run only shows the loss falls.

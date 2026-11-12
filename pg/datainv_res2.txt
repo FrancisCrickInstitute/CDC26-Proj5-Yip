@@ -1,0 +1,45 @@
+== finetune resolution sentinels ==
+total rows 16499
+  < 0           183
+  == -1.0       183
+  == 0            0
+  (0,3]       13609
+  > 3          2707
+  > 10           18
+distinct values <=0 : [np.float64(-1.0)]
+top 8 largest resolutions: [np.float64(11.16), np.float64(14.06), np.float64(17.0), np.float64(17.4), np.float64(19.0), np.float64(26.5), np.float64(26.8), np.float64(28.0)]
+rows with resolution<0 by tier: {'C': 132, 'D': 50, 'B': 1}
+rows with resolution<0 by split: {'train': 177, 'excluded_similar_to_A': 4, 'test': 2}
+usable rows total: 8906  of which resolution<0: 179
+usable with res<0 by tier x split:
+split  excluded_similar_to_A  test  train
+tier                                     
+B                          0     0      1
+C                          4     1    126
+D                          0     1     46
+usable if sentinel excluded (0 < res <= 3): 8727
+  by tier x split:
+split  excluded_similar_to_A  test  train  val   All
+tier                                                
+A                          0   111      0   11   122
+B                         24     3    154    3   184
+C                        931   902   4769   69  6671
+D                         67   264   1348   71  1750
+All                     1022  1280   6271  154  8727
+
+== scope_manifest read_error aggregate ==
+ok: 14383  length_filtered: 471  read_error rows: 275  total: 15129
+distinct missing PDB entries (scope): 188
+distinct read_error messages: 188
+
+== pdbbind resolution NaN (NMR) ==
+NaN: 304
+NaN & fits_512: 304
+NaN by split: {'train': 257, 'test': 24, 'val': 14, 'excluded_similar_to_A': 9}
+
+== tier A usable test: distinct clusters & pdb entries ==
+tier A usable: 122 clusters: 30 pdb entries: 120 comp_ids: 88
+tier A usable TEST: 111 clusters: 25 pdb: 109 comp_ids: 79
+  of which transition_metal_organometallic: 99 clusters: 19 comp_ids: 72
+tier A usable VAL: 11 clusters: 5 comp_ids: 10
+DONE_R2

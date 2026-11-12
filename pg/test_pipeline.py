@@ -395,6 +395,109 @@ def test_sampling():
           x.shape == batch["pos"].shape and torch.isfinite(x).all())
 
 
+def _ring_mol(n_ring: int, with_metal: bool = True):
+    """A planar C_n ring, optionally eta^n-coordinated to an Fe above its centre."""
+    from rdkit import Chem
+    rw = Chem.RWMol()
+    ring = [rw.AddAtom(Chem.Atom("C")) for _ in range(n_ring)]
+    for k in range(n_ring):
+        rw.AddBond(ring[k], ring[(k + 1) % n_ring], Chem.BondType.SINGLE)
+    fe = None
+    if with_metal:
+        fe = rw.AddAtom(Chem.Atom("Fe"))
+        for c in ring:
+            rw.AddBond(fe, c, Chem.BondType.SINGLE)
+    radius = 1.21 if n_ring == 5 else 1.39
+    pos = [[radius * np.cos(2 * np.pi * k / n_ring),
+            radius * np.sin(2 * np.pi * k / n_ring), 0.0] for k in range(n_ring)]
+    if with_metal:
+        pos.append([0.0, 0.0, 1.65])            # Fe on the ring axis
+    return rw.GetMol(), np.asarray(pos, dtype=np.float32), ring, fe
+
+
+def test_haptic_features():
+    """eta^n coordination must be distinguishable from n independent sigma bonds."""
+    from rdkit import Chem
+    mol, pos, ring, fe = _ring_mol(5)           # ferrocene half: eta^5-Cp
+    hapt = F.haptic_pairs(mol)
+    check("eta^5-Cp: all five M-C bonds are haptic", len(hapt) == 5, f"{len(hapt)} pairs")
+
+    _, coord = F.ligand_bond_features(mol, haptic=hapt)
+    flags = sum(1 for c in ring if coord[fe, c, F.COORD_HAPTIC_IDX] == 1.0)
+    check("eta^5-Cp: haptic channel set on every M-C pair", flags == 5, f"{flags}/5")
+    c_idx = F.DONOR_CLASSES.index("C")
+    check("eta^5-Cp: donor typing is kept alongside the haptic flag",
+          all(coord[fe, c, c_idx] == 1.0 for c in ring))
+    check("haptic block is symmetric",
+          bool(np.allclose(coord, coord.transpose(1, 0, 2))))
+
+    # negative control: two sigma-bonded methyls that are NOT bonded to each other
+    rw = Chem.RWMol()
+    fe2 = rw.AddAtom(Chem.Atom("Fe"))
+    m1, m2 = rw.AddAtom(Chem.Atom("C")), rw.AddAtom(Chem.Atom("C"))
+    rw.AddBond(fe2, m1, Chem.BondType.SINGLE)
+    rw.AddBond(fe2, m2, Chem.BondType.SINGLE)
+    check("two sigma-alkyls are not called haptic", len(F.haptic_pairs(rw.GetMol())) == 0)
+
+
+def test_aromatic_perception():
+    """Aromaticity must be recovered from geometry, since sanitisation never ran."""
+    from rdkit import Chem
+    mol, pos, ring, fe = _ring_mol(6)           # planar benzene ring + Fe (eta^6)
+    atoms, bonds = F.perceive_aromatic_rings(mol, pos)
+    check("planar 6-ring is perceived aromatic", len(atoms) == 6 and len(bonds) == 6,
+          f"{len(atoms)} atoms, {len(bonds)} bonds")
+    check("the metal is not part of the aromatic ring", fe not in atoms)
+
+    # RDKit itself sees nothing on the unsanitised mol -- the reason this code exists
+    check("RDKit's own flags are empty before perception",
+          not any(a.GetIsAromatic() for a in mol.GetAtoms()))
+
+    bond_feat, _ = F.ligand_bond_features(mol, aromatic_bonds=bonds)
+    ar = F.BOND_TYPES.index(Chem.BondType.AROMATIC)
+    n_ar = sum(1 for k in range(6) if bond_feat[ring[k], ring[(k + 1) % 6], ar] == 1.0)
+    check("aromatic bonds land in the AROMATIC channel", n_ar == 6, f"{n_ar}/6")
+
+    feats = F.ligand_token_features(mol, aromatic_atoms=atoms)
+    arom_col = F.N_ELEM + len(F.CHIRALITY)
+    check("aromatic token feature is set", float(feats[ring[0], arom_col]) == 1.0)
+
+    # a puckered (chair) ring is not aromatic, however connected it is
+    mol_c, pos_c, ring_c, _ = _ring_mol(6, with_metal=False)
+    pos_c[:, 2] = np.array([0.25, -0.25, 0.25, -0.25, 0.25, -0.25], dtype=np.float32)
+    atoms_c, _ = F.perceive_aromatic_rings(mol_c, pos_c)
+    check("puckered ring is rejected", len(atoms_c) == 0, f"{len(atoms_c)} atoms")
+
+
+def test_tier_a_haptic_real():
+    """A real Tier A ligand should actually exercise the haptic channel."""
+    try:
+        ds = ComplexDataset("finetune", "all", split_col="split", max_tokens=512,
+                            tiers=["A"], limit=12)
+        items = [ds[i] for i in range(len(ds))]
+        items = [i for i in items if i is not None]
+        if not items:
+            check("Tier A items load", False, "no items")
+            return
+        off = F.N_BOND + F.COORD_HAPTIC_IDX     # haptic channel inside the pair tensor
+        n_with = 0
+        for it in items:
+            n_lig = int(it["n_lig"])
+            if n_lig and it["pair_feat"][:n_lig, :n_lig, off].sum() > 0:
+                n_with += 1
+        check("some Tier A ligands use the haptic channel", n_with > 0,
+              f"{n_with}/{len(items)} ligands")
+        from rdkit import Chem
+        arom = F.BOND_TYPES.index(Chem.BondType.AROMATIC)
+        n_ar = sum(1 for it in items
+                   if int(it["n_lig"]) and
+                   it["pair_feat"][:int(it["n_lig"]), :int(it["n_lig"]), arom].sum() > 0)
+        check("some Tier A ligands have perceived aromatic bonds", n_ar > 0,
+              f"{n_ar}/{len(items)} ligands")
+    except Exception as e:                      # noqa: BLE001
+        check("Tier A haptic check ran", False, repr(e)[:140])
+
+
 # --------------------------------------------------------------------- real data
 def test_real_items():
     for source, kw in [("scope", {}), ("pdbbind", {}), ("finetune", {})]:
@@ -454,7 +557,8 @@ if __name__ == "__main__":
     print("== optimisation");  test_backward(); test_clamp_gradient(); test_overfit_one()
     test_sampling()
     print("== coordination"); test_coordination_features(); test_coordination_loss()
+    print("== perception");    test_haptic_features(); test_aromatic_perception()
     print("== real data");     test_real_items(); test_real_forward()
-    test_no_coordination_leak()
+    test_no_coordination_leak(); test_tier_a_haptic_real()
     print(f"\n{len(FAILS)} failure(s)" + (": " + ", ".join(FAILS) if FAILS else ""))
     sys.exit(1 if FAILS else 0)

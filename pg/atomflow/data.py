@@ -129,8 +129,15 @@ def build_item(protein_path: Path | None, ligand_path: Path | None,
         if got is None:
             return None
         mol, lig_pos = got
-        lig_feat = F.ligand_token_features(mol)
-        bond_feat, coord_feat = F.ligand_bond_features(mol)
+        # The mol is unsanitised, so RDKit has perceived no aromaticity at all (measured:
+        # GetIsAromatic() is False on every atom of every ligand in the package). Both
+        # properties are recovered here, from the ligand's own atoms only -- never from the
+        # protein, which is the thing being designed.
+        arom_atoms, arom_bonds = F.perceive_aromatic_rings(mol, lig_pos)
+        hapt = F.haptic_pairs(mol)
+        lig_feat = F.ligand_token_features(mol, aromatic_atoms=arom_atoms)
+        bond_feat, coord_feat = F.ligand_bond_features(
+            mol, aromatic_bonds=arom_bonds, haptic=hapt)
         triplets = F.atom_frame_triplets(mol)
         metal_idx = np.asarray(
             [a.GetIdx() for a in mol.GetAtoms() if F.is_metal(a.GetSymbol())],
