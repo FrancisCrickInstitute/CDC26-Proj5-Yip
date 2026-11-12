@@ -104,6 +104,7 @@ def _load(name, default=None):
 
 FACTS = _load("facts.json")
 LEARN = _load("learning_summary.json")
+LEARN2 = _load("learning_summary_rebal.json")
 IMB = _load("imbalance.json")
 
 
@@ -316,10 +317,14 @@ def build(out_path="model_training_report.html", log_path=None, manifest_path=No
           "<li><b>Element identity</b>: correct in all " + str(n) + " cases.</li>"
           "<li><b>Graph degree</b>: correct where connectivity exists &mdash; haem and haem-c "
           "iron both read degree 4 against 4 observed neighbours.</li>"
-          f"<li><b>Formal charge</b>: present for only {n_chg} of {n}. The bare ions carry it "
-          "correctly, but <b>every dative cofactor reads +0</b> &mdash; haem iron, haem-c iron, "
-          "cobalamin cobalt and all four Fe<sub>4</sub>S<sub>4</sub> irons. Haem iron is "
-          "Fe(II)/Fe(III), not neutral; the CCD does not state it and it was not invented.</li>"
+          f"<li><b>Formal charge</b>: present for only {n_chg} of {n}. The eight bare ions carry it "
+          "correctly, and so does chlorophyll's magnesium (+2). But <b>10 of the 11 bonded metals "
+          "read +0</b> &mdash; haem iron, haem-c iron, cobalamin cobalt, all four "
+          "Fe<sub>4</sub>S<sub>4</sub> irons, both Fe<sub>2</sub>S<sub>2</sub> irons and the "
+          "molybdenum &mdash; although haem iron is Fe(II)/Fe(III), not neutral. Chlorophyll is the "
+          "one counter-example and shows the gap is a property of how each component was deposited "
+          "in the CCD, not an inherent limit of the format. The charge was not invented where "
+          "absent.</li>"
           "</ul>")
         A("<h3>Looked up from an element table &mdash; a prior, not a measurement</h3>"
           "<p>Group, period, d-electron count, ionic radius, hardness, preferred coordination "
@@ -465,6 +470,46 @@ def build(out_path="model_training_report.html", log_path=None, manifest_path=No
           "cleanly (145 and 314 tokens; 21 and 54 ligand heavy atoms), and the bond lengths "
           "measured from the token coordinates match the source SDF conformer to 0.000 &Aring;, "
           "confirming the fidelity reference is aligned to what the model actually sees.</div>")
+        if LEARN2:
+            A("<h3>Run 2: reweighted, and now both objectives improve</h3>"
+              "<p>Same two complexes, 200 steps, ligand weight raised from 1 to 100 and gradient "
+              "clipping set to 1.0. The fidelity terms now carry about 12% of the objective "
+              "instead of 0.35%.</p><table>"
+              "<tr><th>Term</th><th>Complex</th><th class='num'>Run 1</th>"
+              "<th class='num'>Run 2</th><th>Verdict</th></tr>")
+            lab2 = {"mse": "protein endpoint MSE", "lig_bond_length": "ligand bond length",
+                    "lig_planarity": "ligand ring planarity",
+                    "lig_distance_matrix": "ligand distance matrix",
+                    "lig_diag_bond_rmsd": "bond RMSD vs input (&Aring;)"}
+            for key in ("mse", "lig_bond_length", "lig_distance_matrix", "lig_planarity",
+                        "lig_diag_bond_rmsd"):
+                for item in sorted({r["item"] for r in rows}):
+                    k = f"{item}|{key}"
+                    if k not in LEARN2:
+                        continue
+                    a2, b2, _ = LEARN2[k]
+                    p2 = 100 * (b2 - a2) / a2
+                    if k in LEARN:
+                        a1, b1, _ = LEARN[k]
+                        p1 = f"{100 * (b1 - a1) / a1:+.1f}%"
+                    else:
+                        p1 = "&mdash;"
+                    tag = ("<span class='tag t-ok'>improving</span>" if p2 < 0
+                           else "<span class='tag t-bad'>worsening</span>")
+                    A(f"<tr><td>{lab2[key]}</td><td class='mono'>{item}</td>"
+                      f"<td class='num mono'>{p1}</td>"
+                      f"<td class='num mono'>{p2:+.1f}%</td><td>{tag}</td></tr>")
+            A("</table>")
+            A("<div class='note ok'><b>The regression is fixed.</b> Protein MSE still falls "
+              "(34&ndash;36%), and the ligand terms now fall with it instead of against it: bond "
+              "length 21&ndash;29% better, distance matrix 19&ndash;34% better. In physical units "
+              "the bond RMSD against the input conformer dropped from 0.359 to 0.310 &Aring; and "
+              "from 0.214 to 0.176 &Aring;. Training is now moving towards reproducing the input "
+              "ligand rather than away from it.</div>")
+            A("<div class='note warn'><b>One term still misbehaves.</b> Ring planarity worsened "
+              "23.7% on 1esz, which has a single ring, while improving 22.2% on 6rsa. With one "
+              "ring the term is a single scalar and may simply be noise, but it should be watched "
+              "on a cofactor with a large conjugated core such as haem.</div>")
         A("<div class='note warn'><b>Read this narrowly.</b> It shows gradients flow and the "
           "optimiser reduces a protein objective on two complexes it sees repeatedly. It says "
           "nothing about generalisation, nothing about held-out metal sites, and nothing about "
