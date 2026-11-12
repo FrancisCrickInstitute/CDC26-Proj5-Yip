@@ -80,6 +80,12 @@ def main():
                     help='attach the 18-dim metal descriptor block to every token and widen '
                          'seq_dim from 147 to 165; needs a checkpoint widened by '
                          'pipeline/metal_surgery.py, otherwise load_state_dict fails on shape')
+    ap.add_argument('--ligand-mode', default='diffuse', choices=['diffuse', 'fixed'],
+                    help="'diffuse' co-generates the ligand conformer (the released "
+                         "behaviour); 'fixed' holds the supplied conformer rigid and "
+                         "generates only the protein around it, which is the right "
+                         "framing for a rigid cofactor whose internal geometry is "
+                         "physically invariant. Requires 08_patch_ligand_mode.py.")
     ap.add_argument('--infra-dir', default=None,
                     help='directory holding pipeline/ (defaults to this script\'s directory)')
     args = ap.parse_args()
@@ -146,6 +152,15 @@ def main():
         rec['n_parameters'] = sum(p.numel() for p in m.parameters())
         return m, fm
     model, fm = stage('load_model', _model)
+    # Read by the patched sampler. Setting it when the patch is absent is inert rather
+    # than wrong, so guard explicitly instead of failing silently into co-generation.
+    fm.ligand_mode = args.ligand_mode
+    rec['ligand_mode'] = args.ligand_mode
+    if args.ligand_mode != 'diffuse':
+        import inspect
+        if 'ligand_mode' not in inspect.getsource(type(fm).sample):
+            raise SystemExit('--ligand-mode fixed needs 08_patch_ligand_mode.py applied; '
+                             'without it the sampler ignores the flag and co-generates')
 
     ligand_spec = args.ligand_file or (args.smiles + '.smiles')
     rec['ligand_spec'] = ligand_spec

@@ -55,6 +55,8 @@ python "$INFRA/10_atomflow_generate.py" \
   --name "$NAME" "${LIG_ARG[@]}" \
   --length "${LENGTH:-100}" --seed "${SEED:-2026}" \
   --outdir "$WORK/outputs/${RUNDIR:?RUNDIR required}" \
+  --ligand-mode "${LIGAND_MODE:-diffuse}" \
   "${EXTRA[@]+"${EXTRA[@]}"}"
 echo "GENERATE_COMPLETE"
+
 
