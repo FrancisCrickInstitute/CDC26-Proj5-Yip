@@ -288,7 +288,12 @@ class AllAtomDataPipeline:
                     except (KeyboardInterrupt, SystemExit):
                         raise
                     except Exception as e:
-                        print(e)
+                        # PATCHED-METAL: name the failure. The bare print made every
+                        # ligand failure surface as the same opaque NoneType error.
+                        import traceback
+                        print(f"[molecule] FAILED path={possible_path!r} "
+                              f"{type(e).__name__}: {e}")
+                        traceback.print_exc()
                         pass
             else:
                 raise ValueError(f"unsupported entity type in {name}")

@@ -76,6 +76,12 @@ def main():
     ap.add_argument('--device', default='cuda:0')
     ap.add_argument('--outdir', required=True)
     ap.add_argument('--checkpoint', default='checkpoint/atomflow.pt')
+    ap.add_argument('--metal-features', action='store_true',
+                    help='attach the 18-dim metal descriptor block to every token and widen '
+                         'seq_dim from 147 to 165; needs a checkpoint widened by '
+                         'pipeline/metal_surgery.py, otherwise load_state_dict fails on shape')
+    ap.add_argument('--infra-dir', default=None,
+                    help='directory holding pipeline/ (defaults to this script\'s directory)')
     args = ap.parse_args()
 
     import torch
@@ -113,6 +119,22 @@ def main():
 
     cfg = stage('load_cfg', load_shipped_cfg)
 
+    # The metal block is appended at the END of seq_feat, so the only config change needed
+    # is the input width of the three matrices that consume it. Column ORDER here must match
+    # pipeline/metal_surgery.py, which appends its zero columns at the end as well.
+    metal_meta = None
+    if args.metal_features:
+        sys.path.insert(0, args.infra_dir or os.path.dirname(os.path.abspath(__file__)))
+        from pipeline.metal_features import (METAL_FEAT_DIM, METAL_TABLE,
+                                             attach_to_batch, describe,
+                                             mol_metal_features)
+        base_seq_dim = int(cfg.model.feature_embedder.seq_dim)
+        cfg.model.feature_embedder.seq_dim = base_seq_dim + METAL_FEAT_DIM
+        rec['metal_features'] = {'enabled': True, 'block_dim': METAL_FEAT_DIM,
+                                 'seq_dim': f'{base_seq_dim} -> {base_seq_dim + METAL_FEAT_DIM}'}
+    else:
+        rec['metal_features'] = {'enabled': False}
+
     def _model():
         from gm import FlowMatching
         from model.denoise import Denoise
@@ -129,6 +151,28 @@ def main():
     rec['ligand_spec'] = ligand_spec
     batch = stage('featurize', lambda: build_batch(ligand_spec, args.length, cfg, fm))
     rec['n_tokens'] = int(batch['token_type'].shape[0])
+
+    if args.metal_features:
+        def _attach():
+            # Same loader the molecule entity used, so RDKit atom order -- and therefore the
+            # row order of the metal block -- matches the ligand token order. attach_to_batch
+            # raises rather than broadcasting if the two counts ever disagree.
+            from entity import molecule_processing
+            mol = molecule_processing.mol_from_file(ligand_spec)
+            feats, meta = attach_to_batch(batch, mol)
+            # Readout is indexed in LIGAND-atom space, not token space: row i of `lig`
+            # describes ligand atom i, whereas in feats['metal_feat'] that same atom sits
+            # at whatever token row the molecule entity occupies.
+            lig = mol_metal_features(mol)
+            meta['per_metal_atom'] = [
+                {'element': a.GetSymbol(), 'ligand_atom_index': i,
+                 'features': describe(lig[i])}
+                for i, a in enumerate(mol.GetAtoms())
+                if a.GetSymbol().strip().upper() in METAL_TABLE
+            ]
+            return feats, meta
+        batch, metal_meta = stage('attach_metal_features', _attach)
+        rec['metal_features'].update(metal_meta)
 
     def _sample():
         b = {k: v[None, ...].to(args.device) for k, v in batch.items()}
@@ -155,3 +199,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+

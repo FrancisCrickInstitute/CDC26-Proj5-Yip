@@ -97,6 +97,10 @@ def load_reference(path):
     except Exception:
         return None
     mol = Chem.RemoveHs(mol, sanitize=False)
+    # RemoveHs without sanitization clears RingInfo, so ring perception MUST be
+    # redone here rather than before. Getting this order wrong makes AtomRings()
+    # return nothing and the ring checks vanish silently.
+    Chem.FastFindRings(mol)
     conf = mol.GetConformer()
     return {
         "mol": mol,
@@ -246,6 +250,11 @@ def _ligand_checks(c, lig, L, ref):
                   detail=f"closest non-bonded pair: atom {worst[1]} and atom {worst[2]}",
                   why="Atoms that are NOT bonded to each other should stay apart. When they "
                       "approach bonding distance the molecule has folded through itself.")
+    if not ref["rings"]:
+        c.add("ring_planarity", "info", None, None, group="ligand",
+              detail="no rings of 5+ atoms perceived in the input",
+              why="Ring flatness could not be assessed because no rings were "
+                  "detected in the input molecule.")
     if ref["rings"]:
         worst_in = max(plane_rms(I_[list(r)]) for r in ref["rings"])
         worst_out = max(plane_rms(L[list(r)]) for r in ref["rings"])

@@ -8,6 +8,7 @@
 #SBATCH --output=/nemo/project/proj-datachallenge/2026/proj5-yip/ruan_mar/logs/%x_%j.out
 # One AtomFlow design.
 #   organic:  sbatch --export=ALL,NAME=OQO,LENGTH=100,SEED=2026,RUNDIR=run1 11_generate.sbatch
+#   metalfeat:sbatch --export=ALL,METAL=1,NAME=ZN,LIGAND_FILE=...,RUNDIR=run1 ...
 #   metal:    sbatch --export=ALL,NAME=HEM,LIGAND_FILE=/path/HEM.sdf,LENGTH=120,RUNDIR=run1 ...
 # SMILES is looked up from AtomFlow/example_smiles.txt by NAME unless SMILES or LIGAND_FILE
 # is given. Metals need LIGAND_FILE: SMILES cannot express dative or haptic metal bonds.
@@ -37,9 +38,23 @@ else
   LIG_ARG=(--smiles "$SMILES")
 fi
 echo "NAME=$NAME LENGTH=${LENGTH:-100} SEED=${SEED:-2026}"
+# METAL=1 turns on the 18-dim metal descriptor block. That widens seq_dim 147 -> 165, so it
+# requires a checkpoint widened by pipeline/metal_surgery.py; the default checkpoint would
+# fail load_state_dict on shape. CHECKPOINT overrides the path.
+EXTRA=()
+if [ "${METAL:-0}" = "1" ]; then
+  EXTRA+=(--metal-features --infra-dir "$INFRA")
+  CHECKPOINT="${CHECKPOINT:-$WORK/checkpoints/atomflow_metal_zeroinit.pt}"
+fi
+# Written as an if-block, not `[ ... ] && ...`: under `set -e` a false test as the last
+# command of the line exits the job.
+if [ -n "${CHECKPOINT:-}" ]; then EXTRA+=(--checkpoint "$CHECKPOINT"); fi
+echo "METAL=${METAL:-0} CHECKPOINT=${CHECKPOINT:-checkpoint/atomflow.pt}"
 cd "$AF"
 python "$INFRA/10_atomflow_generate.py" \
   --name "$NAME" "${LIG_ARG[@]}" \
   --length "${LENGTH:-100}" --seed "${SEED:-2026}" \
-  --outdir "$WORK/outputs/${RUNDIR:?RUNDIR required}"
+  --outdir "$WORK/outputs/${RUNDIR:?RUNDIR required}" \
+  "${EXTRA[@]+"${EXTRA[@]}"}"
 echo "GENERATE_COMPLETE"
+

@@ -120,6 +120,7 @@ class FeatureEmbedder(nn.Module):
         pair_feat,
         entity_type,
         sc_cb_pos=None,
+        metal_feat=None,
     ):
         t_emb = self.time_projector(t)
         if self.enable_sequence:
@@ -137,6 +138,10 @@ class FeatureEmbedder(nn.Module):
                 entity_type,
                 fixed_mask[..., None]
             ], dim=-1)
+        # Metal descriptor block, appended at the END of seq_feat. Must stay last: the
+        # zero-init checkpoint surgery appends its new weight columns at the end as well.
+        if metal_feat is not None:
+            seq_feat = torch.concat([seq_feat, metal_feat.type(seq_feat.dtype)], dim=-1)
         seq_emb_i = self.linear_seq_z_i(seq_feat)
         seq_emb_j = self.linear_seq_z_j(seq_feat)
         pair_emb = self.relpos(seq_idx.type(seq_emb_i.dtype))
@@ -497,7 +502,8 @@ class Denoise(nn.Module):
             sc_cb_pos=batch["sc_cb_pos"],
             extra_feat=batch["extra_feat"],
             pair_feat=batch["pair_feat"],
-            entity_type=batch["entity_type"]
+            entity_type=batch["entity_type"],
+            metal_feat=batch["metal_feat"] if "metal_feat" in batch else None
         )
         pair_mask = batch["seq_mask"][..., :, None] * batch["seq_mask"][..., None, :]
 
