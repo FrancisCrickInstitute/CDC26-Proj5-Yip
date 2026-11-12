@@ -74,20 +74,32 @@ def main() -> int:
         A record with `protein_pdb` builds a two-entity complex; one without builds the
         molecule alone. `auto_perceive_prot_metal_coord` is on only when a protein exists,
         since with no protein there are no donors to perceive.
+
+        BAD RECORDS ARE SKIPPED, NOT FATAL. A few records parse at build time but produce a
+        zero-length entity at load time, which surfaces deep inside the pipeline as
+        `IndexError: index 0 is out of bounds` in process_data. The shipped
+        OrganometallicComplexDataset raises RuntimeError in that situation, which is exactly
+        how an overnight run dies at hour three on one unreadable file. Here a failure logs
+        the record and substitutes the next usable one, so the batch stays full and the run
+        survives. Every skip is appended to `skipped_records.tsv` in the output directory --
+        worker processes each hold their own counters, so the file is the only honest
+        aggregate, and it is summarised at the end of the run.
         """
 
-        def __init__(self, plan, mode: str):
+        def __init__(self, plan, mode: str, skip_log: Path, max_retries: int = 25):
             self.plan = plan            # list of (data_dir, record)
             self.mode = mode
+            self.skip_log = skip_log
+            self.max_retries = max_retries
             self.dp = AllAtomDataPipeline()
             self.fp = AllAtomFeaturePipeline(config=cfg.get("data"))
 
         def __len__(self):
             return len(self.plan)
 
-        def __getitem__(self, i):
+        def _load(self, i):
             data_dir, rec = self.plan[i]
-            has_prot = "protein_pdb" in rec and rec["protein_pdb"]
+            has_prot = bool(rec.get("protein_pdb"))
             entities = []
             if has_prot:
                 entities.append({"type": "protein", "path": [rec["protein_pdb"]],
@@ -98,10 +110,29 @@ def main() -> int:
             efl = self.dp.process_data(name=rec["name"], current_data=current,
                                        data_dir=data_dir, mode=self.mode)
             if efl is None:
-                raise RuntimeError(f"failed to load {rec['name']}")
+                raise RuntimeError("process_data returned None")
             cx = make_complex_feature(entity_feat_list=efl,
-                                      auto_perceive_prot_metal_coord=bool(has_prot))
+                                      auto_perceive_prot_metal_coord=has_prot)
             return self.fp.process_features(cx, self.mode)
+
+        def _note_skip(self, rec, kind, detail):
+            try:
+                with self.skip_log.open("a") as fh:   # append is atomic enough for short lines
+                    fh.write(f"{self.mode}\t{rec['name']}\t{kind}\t{detail}\n")
+            except Exception:                         # never let logging break training
+                pass
+
+        def __getitem__(self, i):
+            for attempt in range(self.max_retries):
+                j = (i + attempt) % len(self.plan)
+                try:
+                    return self._load(j)
+                except Exception as e:                # noqa: BLE001
+                    self._note_skip(self.plan[j][1], type(e).__name__,
+                                    str(e).replace("\t", " ")[:160])
+            raise RuntimeError(
+                f"{self.max_retries} consecutive records failed to load starting at {i}; "
+                "that is not a few bad files, something is wrong with the dataset")
 
     def build_plan(s2_path, s2_dir, tmqm_path, tmqm_dir, frac, seed=2026):
         s2 = json.loads(Path(s2_path).read_text())
@@ -132,13 +163,19 @@ def main() -> int:
                             args.tmqm_frac)
     if args.smoke:
         train_plan = train_plan[:16]
-    train_ds = MixedDataset(train_plan, "train")
+
+    out = Path(args.out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    skip_log = out / "skipped_records.tsv"
+    if skip_log.exists():
+        skip_log.unlink()                 # counts must describe THIS run, not accumulate
+    train_ds = MixedDataset(train_plan, "train", skip_log)
 
     # Validation stays PURE stage 2: the question Stage 2 must answer is how well it does
     # on protein-ligand complexes, and mixing ligand-only items into val would blur that.
     print("val set (pure stage 2):", flush=True)
     val_plan = build_plan(Path(s2d) / "stage2_val.json", s2d, None, None, 0.0)
-    val_ds = MixedDataset(val_plan, "eval")
+    val_ds = MixedDataset(val_plan, "eval", skip_log)
 
     module = OrganometallicAtomFlowModule(cfg=cfg, lr=args.lr,
                                           freeze_pair_stack=args.freeze_pair_stack)
@@ -160,8 +197,6 @@ def main() -> int:
     print(f"trainable {n_tr:,} / {n_all:,} params "
           f"(freeze_pair_stack={args.freeze_pair_stack})", flush=True)
 
-    out = Path(args.out_dir)
-    out.mkdir(parents=True, exist_ok=True)
     callbacks = []
     if not args.smoke:
         from pytorch_lightning.callbacks import ModelCheckpoint
@@ -194,6 +229,24 @@ def main() -> int:
         num_sanity_val_steps=0,
     )
     trainer.fit(module, loader, val_loader)
+
+    # Skipped-record report. Worker processes keep their own counters, so the on-disk log
+    # is the only aggregate that is actually true.
+    print("\n=== skipped records ===", flush=True)
+    if not skip_log.exists():
+        print("  none: every record loaded", flush=True)
+    else:
+        from collections import Counter
+        rows = [l.rstrip("\n").split("\t") for l in skip_log.read_text().splitlines() if l]
+        names = {r[1] for r in rows if len(r) > 1}
+        kinds = Counter(r[2] for r in rows if len(r) > 2)
+        print(f"  {len(rows)} skip events over {len(names)} distinct records", flush=True)
+        print(f"  by error: {dict(kinds)}", flush=True)
+        print(f"  first 10: {sorted(names)[:10]}", flush=True)
+        print(f"  full list: {skip_log}", flush=True)
+        total = len(train_plan) + len(val_plan)
+        print(f"  distinct bad records are {100.0 * len(names) / max(total, 1):.2f}% "
+              f"of the {total} planned samples", flush=True)
 
     if not args.smoke:
         ckpt = out / "atomflow_stage2.pt"

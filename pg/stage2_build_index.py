@@ -50,10 +50,25 @@ def resolve(rel: str) -> Path:
     raise FileNotFoundError(rel)
 
 
-def cif_gz_to_pdb(src: Path, dst: Path, keep_chains: set[str] | None) -> int:
-    """Convert one gzipped mmCIF to plain PDB, optionally keeping only some chains.
+#: single-character chain ids that PDB can actually hold (column 22)
+PDB_CHAIN_ALPHABET = (
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789")
 
-    Returns the number of residues written. Raises on anything unrepresentable.
+
+def cif_gz_to_pdb(src: Path, dst: Path,
+                  keep_chains: set[str] | None) -> tuple[int, dict[str, str]]:
+    """Convert one gzipped mmCIF to plain PDB, keeping only `keep_chains`.
+
+    Returns (residues written, {original chain id -> written chain id}).
+
+    Chains are RENAMED to unique single characters. PDB stores the chain id in one column,
+    while mmCIF auth_asym_id may be longer ('3g', '1A', '10'), so gemmi truncates on write.
+    Measured over the Stage 2 pool: 101 of 6,414 sites (1.57%) have a multi-character
+    primary_chain, and for 12 of them truncation would map two DIFFERENT kept chains onto
+    the same letter -- silently merging them into one chain with no error at all. The
+    truncation also broke the index, which kept asking for '3g' in a file that now said
+    'g', producing an empty protein entity. Renaming fixes both, and the returned mapping
+    is what the index must store.
     """
     with gzip.open(src, "rt", encoding="utf-8", errors="replace") as fh:
         doc = gemmi.cif.read_string(fh.read())
@@ -70,11 +85,23 @@ def cif_gz_to_pdb(src: Path, dst: Path, keep_chains: set[str] | None) -> int:
                 if ch not in keep_chains:
                     model.remove_chain(ch)
     st.setup_entities()
+
+    mapping: dict[str, str] = {}
+    for model in st:
+        if len(model) > len(PDB_CHAIN_ALPHABET):
+            raise ValueError(f"{len(model)} chains exceeds what PDB can label")
+        for k, ch in enumerate(model):
+            mapping[ch.name] = PDB_CHAIN_ALPHABET[k]
+        for ch in model:
+            ch.name = mapping[ch.name]
+        break                       # single model only; see `del st[1:]` above
+    st.setup_entities()
+
     n_res = sum(len(ch) for model in st for ch in model)
     if n_res == 0:
         raise ValueError("no residues left after filtering")
     st.write_pdb(str(dst))
-    return n_res
+    return n_res, mapping
 
 
 def main() -> int:
@@ -144,19 +171,28 @@ def main() -> int:
 
             dest.mkdir(parents=True, exist_ok=True)
             try:
-                cif_gz_to_pdb(src_prot, dest / "protein.pdb", keep)
+                _, chain_map = cif_gz_to_pdb(src_prot, dest / "protein.pdb", keep)
             except Exception as e:                               # noqa: BLE001
                 failures[f"{split_name}:cif2pdb:{type(e).__name__}"] += 1
                 shutil.rmtree(dest, ignore_errors=True)
                 continue
             shutil.copyfile(src_lig, dest / "ligand.sdf")
 
+            # The index must name the chain AS WRITTEN, not as the manifest spells it.
+            prim = row.get("primary_chain")
+            prim = prim if isinstance(prim, str) else None
+            mapped = chain_map.get(prim) if prim else None
+            if prim and mapped is None:
+                failures[f"{split_name}:primary_chain_not_kept"] += 1
+                shutil.rmtree(dest, ignore_errors=True)
+                continue
+
             index[split_name].append({
                 "name": sid,
                 "protein_pdb": f"structures/{sid}/protein.pdb",
                 "ligand_path": f"structures/{sid}/ligand.sdf",
-                "chain_id": row.get("primary_chain") if isinstance(
-                    row.get("primary_chain"), str) else None,
+                "chain_id": mapped,
+                "chain_id_original": prim,
                 "resolution": float(row.resolution),
                 "tier": str(row.tier),
                 "cluster": str(row.get("cluster", "")),

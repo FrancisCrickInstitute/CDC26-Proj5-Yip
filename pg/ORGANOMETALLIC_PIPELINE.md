@@ -182,6 +182,17 @@ Two non-obvious requirements, both verified:
   Since `-1.0 <= 3.0` is true it passes the loader's own filter; the strict form removes
   179 such rows from the B/C/D pool.
 
+**Chain ids are renamed, and must be.** PDB stores the chain id in a single column (22);
+mmCIF `auth_asym_id` may be longer — `3g`, `1A`, `10`, `c3`. gemmi truncates on write, so
+the index kept asking for `3g` in a file that now said `g`, giving an empty protein entity
+and an `IndexError` deep inside `process_data`. **101 of 6,414 sites (1.57 %)** hit this.
+Worse, for **12 of them two kept chains truncate onto the same letter**, merging two
+distinct chains into one *with no error at all* — a corrupt structure that trains happily.
+`cif_gz_to_pdb` now renames chains to enumerated single characters (`3g → A`;
+`1E,1F,1Y → A,B,C`) and returns the mapping; the index stores `chain_id` **as written** and
+keeps the manifest spelling in `chain_id_original`. Collisions are impossible by
+construction. Verified on 7 known-bad sites, all fixed.
+
 **Protein conversion is metal-safe** — checked rather than argued. `process_pdb` does a
 plain-text `open()` and cannot read `.cif.gz`, so every protein is converted with gemmi.
 Measured over 300 random Stage-2 train sites: **0 contain any metal atom**, and
@@ -222,6 +233,15 @@ Key settings and why:
   save nothing and a time-out would lose the whole run.
 - `--max-steps 10000` — `max_steps` counts **optimizer** steps, so each is 8 forward/
   backward passes. Measured ~0.33 optimizer steps/s ⇒ ~14 k in 12 h; 10 k leaves margin.
+- `--val-every 250` — **required, and the reason is not obvious.** Lightning validates at
+  epoch end, and one epoch here never completes, so the default schedule means a 12 h run
+  finishes having produced *no validation signal at all*. That matters more than it sounds:
+  training loss is logged as a **single-batch** value at batch size 1, over complexes
+  spanning 19–160 atoms, so it is dominated by which molecule landed on that step. Measured
+  over 750 steps of an exploratory run, mean loss went 1.982 → 2.075 and mean fape
+  0.408 → 0.440 — i.e. *no signal either way*, not evidence of failure. The fixed val
+  subset is the only thing that can answer whether the new columns are learning. Do not
+  tune the learning rate off the training curve.
 
 **Self-check.** The run ends by verifying that every frozen tensor is bitwise unchanged,
 that the old columns of the four expanded tensors are bitwise unchanged, and that the new
@@ -270,22 +290,40 @@ Design points:
   and loads directly; raw `atomflow.pt` goes through the surgery.
 - `--tmqm-frac 0` is the control to compare against, and the comparison is the point: it
   tells you whether the co-mix is doing anything.
+- **Bad records are skipped, not fatal.** The shipped `OrganometallicComplexDataset` raises
+  `RuntimeError` when a record fails to load, which is exactly how an overnight run dies at
+  hour three on one unreadable file. `MixedDataset` logs the record and substitutes the
+  next usable one, aborting only if 25 consecutive records fail. Every skip is appended to
+  `skipped_records.tsv` in the output directory — worker processes keep their own counters,
+  so the file is the only honest aggregate — and the run ends with a count, a breakdown by
+  error type and the percentage of planned samples. This is how the chain-id bug above was
+  found: the skip report named `9fq7_HEM`, and that one name led to all 101 affected sites.
+
+Smoke-tested: 8 steps, loss 2.369 / fape 0.674 / coord_fape 0.841, all finite, 5.7 M
+trainable (nothing frozen).
 
 ---
 
 ## 7. Open items
 
-1. **Stage 1 has not converged.** As of writing, the budgeted run is queued and only a short
-   exploratory run exists. Early geometry terms descend (fape 0.505 → 0.283 over ~300
-   steps) but the series is far too noisy to call a trend.
-2. **The co-mix is untested.** `train_stage2.py` is written and compiles; it has not been
-   smoke-run. Do that before committing GPU hours.
+1. **Stage 1 has not converged, and has produced no validation signal yet.** Over 750 steps
+   of an exploratory run, mean loss went 1.982 → 2.075 and mean fape 0.408 → 0.440: no
+   signal in either direction, on a single-batch metric that cannot carry one. The budgeted
+   run now validates every 250 steps; judge from that curve, not this one.
+2. ~~The co-mix is untested.~~ Smoke-tested and passing; see §6.
 3. **Metal–metal perception unused.** Geometry finds M–M bonds in 49.5 % of Tier B and
    95.8 % of Tier D ligands, absent from every `.sdf`. Whether that is genuine cluster
    chemistry or over-perception at the ~3.09 Å Fe–Fe threshold is **unverified** — do not
    enable it without checking.
-4. **23 Stage 2 sites lost** to `cif2pdb` RuntimeError. Cause not yet diagnosed; likely PDB
-   format limits (serial/chain-id width). 0.37 % of the pool.
+4. **23 Stage 2 sites lost** to `cif2pdb` RuntimeError at build time — distinct from the
+   chain-id class above, which failed at *load* time and is now fixed. Cause not yet
+   diagnosed; likely other PDB format limits (atom serial width, chain count). 0.37 %.
+
+   A general warning this project has now been bitten by twice: **do not validate by taking
+   the head of these files.** `tmqm_*.json` inherits the parquet's metal ordering (its first
+   400 records are all Y/Sc/La, the simplest chemistry present) and `stage2_*.json` is in
+   site-id order. A 400+400 head-scan reported zero failures while a 16-record *random*
+   draw hit a bad one immediately. Sample randomly.
 5. **`test_03` assertion** — see §3.1.
 6. **Tier A is small.** 111 usable test sites but only **25 MMseqs2 clusters** (19 for the
    organometallic subset); val is 11 sites in 5 clusters, unusable for model selection.

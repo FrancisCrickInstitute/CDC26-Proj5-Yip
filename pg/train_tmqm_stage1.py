@@ -158,6 +158,13 @@ def main() -> int:
     ap.add_argument("--batch-size", type=int, default=4)
     ap.add_argument("--num-workers", type=int, default=4)
     ap.add_argument("--max-steps", type=int, default=20000)
+    ap.add_argument("--val-every", type=int, default=250,
+                    help="run validation every N OPTIMIZER steps. Training loss here is a "
+                         "single-batch value at batch size 1, so it is dominated by which "
+                         "molecule landed on that step; the fixed val subset is the only "
+                         "signal that can show whether the new columns are learning.")
+    ap.add_argument("--val-items", type=int, default=200,
+                    help="val batches per check; a fixed subset keeps checks comparable")
     ap.add_argument("--ckpt-every", type=int, default=250,
                     help="save every N optimizer steps; see the note by the Trainer")
     ap.add_argument("--accum", type=int, default=8,
@@ -278,7 +285,13 @@ def main() -> int:
         accumulate_grad_batches=1 if args.smoke else args.accum,
         gradient_clip_val=1.0,
         enable_checkpointing=not args.smoke,
-        limit_val_batches=0 if args.smoke else 1.0,
+        # Validation MUST be step-based here. Lightning validates at epoch end by default,
+        # and one epoch over 102,557 complexes at batch size 1 never completes in any
+        # realistic budget -- so an epoch-end schedule means a 12 h run finishes having
+        # produced no validation signal at all, and nothing to say whether Stage 1 worked.
+        # An int val_check_interval counts TRAINING BATCHES, not optimizer steps.
+        val_check_interval=None if args.smoke else args.val_every * args.accum,
+        limit_val_batches=0 if args.smoke else args.val_items,
         num_sanity_val_steps=0,
     )
     trainer.fit(module, loader, val_loader)
