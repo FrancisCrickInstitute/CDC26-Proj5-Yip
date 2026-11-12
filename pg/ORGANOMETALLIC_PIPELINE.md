@@ -168,7 +168,7 @@ one-line fix is to index `dets` by `is_mol` before comparing.
 |---|---|
 | selection | tiers B,C,D · `split == train/val` · `fits_512` · `lig_complete` · `0 < resolution ≤ 3.0` · `n_tokens ≤ 512` |
 | selected | 6,271 train (C 4,769 / D 1,348 / B 154) · 143 val |
-| **written** | **6,248 train · 143 val** — 23 train sites lost to `cif2pdb` RuntimeError (0.37 %) |
+| **written** | **6,271 train · 143 val — no failures** |
 | clusters | 641 train · 35 val · **0 overlap** |
 | size | 1.6 GB |
 
@@ -192,6 +192,13 @@ distinct chains into one *with no error at all* — a corrupt structure that tra
 `1E,1F,1Y → A,B,C`) and returns the mapping; the index stores `chain_id` **as written** and
 keeps the manifest spelling in `chain_id_original`. Collisions are impossible by
 construction. Verified on 7 known-bad sites, all fixed.
+
+The same fix also removed a failure class that looked unrelated. An earlier build lost 23
+train sites to a `cif2pdb` RuntimeError, logged as an open item with the cause undiagnosed.
+It was the same root cause from the other side: gemmi refused to *write* structures whose
+chain ids it could not represent in one column. After renaming, the rebuild wrote **6,271
+of 6,271** train sites with zero failures. One fix, two failure classes — a build-time
+error and a silent load-time corruption.
 
 **Protein conversion is metal-safe** — checked rather than argued. `process_pdb` does a
 plain-text `open()` and cannot read `.cif.gz`, so every protein is converted with gemmi.
@@ -315,15 +322,15 @@ trainable (nothing frozen).
    95.8 % of Tier D ligands, absent from every `.sdf`. Whether that is genuine cluster
    chemistry or over-perception at the ~3.09 Å Fe–Fe threshold is **unverified** — do not
    enable it without checking.
-4. **23 Stage 2 sites lost** to `cif2pdb` RuntimeError at build time — distinct from the
-   chain-id class above, which failed at *load* time and is now fixed. Cause not yet
-   diagnosed; likely other PDB format limits (atom serial width, chain count). 0.37 %.
+4. ~~23 Stage 2 sites lost to `cif2pdb` RuntimeError.~~ Same root cause as the chain-id
+   bug; the rebuild writes 6,271 of 6,271 with no failures. See §4.2.
 
-   A general warning this project has now been bitten by twice: **do not validate by taking
-   the head of these files.** `tmqm_*.json` inherits the parquet's metal ordering (its first
-   400 records are all Y/Sc/La, the simplest chemistry present) and `stage2_*.json` is in
-   site-id order. A 400+400 head-scan reported zero failures while a 16-record *random*
-   draw hit a bad one immediately. Sample randomly.
+   The sampling warning that came out of it stands, because this project has now been
+   bitten by it twice: **do not validate by taking the head of these files.**
+   `tmqm_*.json` inherits the parquet's metal ordering (its first 400 records are all
+   Y/Sc/La, the simplest chemistry present) and `stage2_*.json` is in site-id order. A
+   400+400 head-scan reported zero failures while a 16-record *random* draw hit a bad
+   record immediately. Sample randomly.
 5. **`test_03` assertion** — see §3.1.
 6. **Tier A is small.** 111 usable test sites but only **25 MMseqs2 clusters** (19 for the
    organometallic subset); val is 11 sites in 5 clusters, unusable for model selection.
