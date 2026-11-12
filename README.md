@@ -17,12 +17,14 @@ Notes from discussion on Wednesday
 Bottleneck - converting organometalic ligands into SMILES - SMILES is out
 
 Determine options to replace SMILES
+
 	- PDB + HETATM + CONECT records
 	- xyz forat - but misses atom connectivity
 	- .mol2 - looks promising has xyz + bond info
 
 
 Data cleaning / conversion
+
 	- Have PDBs (gzipped)
 	- Need converter format between file formats
 	- PDB is a mess - will need to account for sources
