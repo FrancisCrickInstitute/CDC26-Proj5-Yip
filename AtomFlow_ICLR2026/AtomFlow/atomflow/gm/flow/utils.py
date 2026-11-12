@@ -765,23 +765,63 @@ def make_mol_rigid(rigids: Rigid, fape_frame_idx: torch.tensor, mol_mask: torch.
         )
         # print(f"frame_points[{i}].shape {frame_points[i].shape}")
         # raise NotImplementedError
-    pseudo_rigid4x4 = Rigid.from_3_points(
-        frame_points[0],
-        frame_points[1],
-        frame_points[2],
-    ).to_tensor_4x4()
-    
-    # print("pseudo_rigid7", pseudo_rigid7)
-    # print("mol_mask", mol_mask)
-    # PATCHED-METAL: a self-triple sentinel [i,i,i] marks a token with no valid frame.
-    # Rigid.from_3_points puts its epsilon inside the sqrt, so coincident points give a
-    # rank-deficient ZERO rotation - not a NaN and not an error - which would propagate
-    # silently into every FAPE term. Drop those tokens from the molecule mask.
-    degenerate = (fape_frame_idx[..., 0] == fape_frame_idx[..., 1]) & (
-        fape_frame_idx[..., 1] == fape_frame_idx[..., 2])
+    # PATCHED-METAL: a frame is unusable when its three points do not span a plane.
+    # Two independent causes, and an index test alone catches only the first:
+    #   (a) the self-triple sentinel [i,i,i] emitted by mol_make_fape_frame_idx for
+    #       bare metal ions and single-atom fragments -- all three points coincide;
+    #   (b) genuinely COLLINEAR but distinct atoms (e.g. a linear M-C-N unit), whose
+    #       indices all differ yet whose Gram-Schmidt is just as rank-deficient.
+    #
+    # Rigid.from_3_points computes denom = sqrt(sum(c*c) + eps) with the epsilon
+    # INSIDE the square root (rigid_utils.py:1258,1262). For coincident points that
+    # is sqrt(0 + 1e-8) = 1e-4, so the division yields 0/1e-4 = 0: a ZERO rotation
+    # matrix. Not a NaN, not an exception -- a silently rank-deficient frame with
+    # det(R) = 0. It then reaches compute_fape, whose invert() is a plain transpose
+    # (rigid_utils.py:279) that does not invert a singular matrix: every point maps
+    # to the origin, error_dist = sqrt(0 + eps), and the token scores as a near
+    # PERFECT prediction, diluting the mean FAPE over frames.
+    #
+    # Detect geometrically, via the cross-product magnitude of the two edge vectors,
+    # which covers (a) and (b) with one test.
+    v1 = frame_points[0] - frame_points[1]
+    v2 = frame_points[2] - frame_points[1]
+    cross = torch.cross(v1, v2, dim=-1)
+    degenerate = torch.linalg.vector_norm(cross, dim=-1) < 1e-6
+
+    # SANITISE THE INPUT, NOT THE OUTPUT. torch.where backpropagates through BOTH
+    # branches and multiplies the discarded one by zero, so a non-finite value in the
+    # rejected branch poisons the gradient (0 * NaN = NaN; pytorch/pytorch#23395).
+    # Masking only the forward value is therefore not enough -- the same trap cost us
+    # 1098/1100 non-finite parameter grads in pg commit 702e40e. Substitute a
+    # well-conditioned orthogonal triple BEFORE the division so the rejected branch
+    # can never produce NaN or Inf in either pass.
+    safe = degenerate[..., None]
+    origin = frame_points[1]
+    e_x = torch.zeros_like(origin); e_x[..., 0] = 1.0
+    e_y = torch.zeros_like(origin); e_y[..., 1] = 1.0
+    p0 = torch.where(safe, origin + e_x, frame_points[0])
+    p1 = origin
+    p2 = torch.where(safe, origin + e_y, frame_points[2])
+
+    pseudo_rigid4x4 = Rigid.from_3_points(p0, p1, p2).to_tensor_4x4()
+
+    # The sanitised triple gives those tokens a proper, arbitrary rotation. It is not
+    # meaningful orientation -- a bare ion has none -- so drop them from the molecule
+    # mask and let the token keep the rotation it came in with.
     mol_mask = mol_mask * (~degenerate).to(mol_mask.dtype)
     final_rigid4x4 = rigids4x4 * (1 - mol_mask[..., None, None]) + pseudo_rigid4x4 * mol_mask[..., None, None]
-    # print("final_rigid_7", final_rigid7)
+
+    # R5: this whole class of bug is defined by not announcing itself. Assert rather
+    # than trust. Guarded so it costs nothing in a production run.
+    if __debug__:
+        assert torch.isfinite(final_rigid4x4).all(), \
+            "make_mol_rigid produced non-finite frames"
+        _rot = final_rigid4x4[..., :3, :3]
+        _det = torch.linalg.det(_rot)
+        _applied = mol_mask.to(torch.bool)
+        assert torch.allclose(_det[_applied], torch.ones_like(_det[_applied]), atol=1e-4), \
+            "make_mol_rigid built a non-rotation (det != 1) for an unmasked token"
+
     return Rigid.from_tensor_4x4(final_rigid4x4)
 
 def adjust_oxygen_pos(

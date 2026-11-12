@@ -168,6 +168,14 @@ def mol_make_fape_frame_idx(mol):
             # ion, single-atom fragment) means no (u,x,v) triplet exists. Emit a
             # self-triple sentinel rather than raising IndexError; make_mol_rigid
             # detects it and leaves the token on its identity rotation.
+            #
+            # Why [i,i,i] and not -1: make_complex_feature (data_pipeline.py:160)
+            # stores `entity_feat["fape_frame_idx"] + pos` when it concatenates
+            # entities, so a -1 becomes pos-1 -- a VALID index into the preceding
+            # entity. It would gather a real token and build a plausible wrong
+            # frame, which is precisely the silent failure we are removing. A
+            # self-triple is invariant under that uniform offset, so it stays
+            # detectable after concatenation, which is where make_mol_rigid runs.
             fape_frame_idx.append([idx, idx, idx])
             continue
         fape_frame_idx.append(list(rank2id[x] for x in paths[0]))
