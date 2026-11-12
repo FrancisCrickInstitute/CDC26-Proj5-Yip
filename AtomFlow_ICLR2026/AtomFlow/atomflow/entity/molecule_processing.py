@@ -28,6 +28,20 @@ def mol_from_file(input_file: str, sanitize=True, calc_charges=True, remove_hs=T
     elif input_file.endswith('.sdf'):
         supplier = Chem.SDMolSupplier(input_file, sanitize=sanitize, removeHs=remove_hs)
         mol = supplier[0]
+        if mol is None and sanitize:
+            # PATCHED-METAL-SANITIZE: metal-donor bonds written as plain bonds push
+            # donor atoms over their permitted valence (HEM/HEC/B12/MOS). Retry with
+            # the valence check disabled rather than discarding the molecule.
+            from rdkit.Chem import SanitizeFlags as _SF
+            mol = Chem.SDMolSupplier(input_file, sanitize=False,
+                                     removeHs=False)[0]
+            if mol is not None:
+                Chem.SanitizeMol(mol, sanitizeOps=_SF.SANITIZE_ALL ^
+                                 _SF.SANITIZE_PROPERTIES)
+                mol.SetProp('_metal_lenient_sanitize', '1')
+                logger.warning(
+                    'lenient sanitization (valence check skipped) for %s; derived '
+                    'per-atom properties on donor atoms are unreliable', input_file)
     elif input_file.endswith('.smiles'):
         smiles = input_file.replace('.smiles', '')
         mol = Chem.MolFromSmiles(smiles)
@@ -48,7 +62,7 @@ def mol_from_file(input_file: str, sanitize=True, calc_charges=True, remove_hs=T
                          'one of .mol2, .sdf, .pdbqt, .smiles, and .pdb, got {}'.format(input_file))
 
     try:
-        if sanitize or calc_charges:
+        if (sanitize or calc_charges) and not mol.HasProp('_metal_lenient_sanitize'):
             Chem.SanitizeMol(mol)
 
         if calc_charges:
@@ -59,7 +73,14 @@ def mol_from_file(input_file: str, sanitize=True, calc_charges=True, remove_hs=T
                 logger.warning('Unable to compute charges for the molecule.')
 
         if remove_hs:
-            mol = Chem.RemoveHs(mol, sanitize=sanitize)
+            _lenient = mol.HasProp('_metal_lenient_sanitize')
+            mol = Chem.RemoveHs(mol, sanitize=sanitize and not _lenient)
+            if _lenient:
+                mol.SetProp('_metal_lenient_sanitize', '1')
+                # RemoveHs without sanitization leaves RingInfo uninitialised,
+                # which mol_extra_featurizer needs (GetRingInfo().NumAtomRings).
+                # FastFindRings restores it without the valence check.
+                Chem.FastFindRings(mol)
     except Exception as e:
         logger.warning(e)
         logger.warning("RDKit was unable to read the molecule.")
@@ -99,7 +120,10 @@ def mol_pair_featurizer(mol):
     edges = np.zeros((mol_num_atoms, mol_num_atoms, ec.edge_type_num), dtype=np.float32)
     for bond in mol.GetBonds():
         start, end = bond.GetBeginAtomIdx(), bond.GetEndAtomIdx()
-        edge_type = bond_types[bond.GetBondType()]
+        # PATCHED-METAL: total lookup. RDKit DATIVE (HEM/HEC/CLA/B12) and any future
+        # bond type fall back to slot 0 (UNSPECIFIED). Do NOT add keys to bond_types:
+        # pair_feat_num = len(bond_types) would grow pair_dim beyond the checkpoint.
+        edge_type = bond_types.get(bond.GetBondType(), 0)
         pair_feat[start, end, edge_type] = 1
         pair_feat[end, start, edge_type] = 1
         edges[start, end, ec.edge_type_order["lig_bond"]] = 1
@@ -139,6 +163,13 @@ def mol_make_fape_frame_idx(mol):
     for idx in range(len(canonical_rank)):
         paths = find_possible_frames(G, canonical_rank[idx])
         paths.sort()
+        if not paths:
+            # PATCHED-METAL: fewer than two graph-reachable neighbours (bare metal
+            # ion, single-atom fragment) means no (u,x,v) triplet exists. Emit a
+            # self-triple sentinel rather than raising IndexError; make_mol_rigid
+            # detects it and leaves the token on its identity rotation.
+            fape_frame_idx.append([idx, idx, idx])
+            continue
         fape_frame_idx.append(list(rank2id[x] for x in paths[0]))
         # print(idx, list(rank2id[x] for x in paths[0]))
     return np.array(fape_frame_idx, dtype=np.int32)

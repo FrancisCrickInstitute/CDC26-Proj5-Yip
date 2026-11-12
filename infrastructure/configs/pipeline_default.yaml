@@ -1,0 +1,28 @@
+# Default pipeline config. Copy, edit, pass with --config.
+# Every knob a sweep varies lives here; nothing is hard-coded in the modules.
+
+m1_preprocess:
+  sources: [finetune]          # finetune | pdbbind | scope | ligands
+  split_col: split             # `split` holds out Tier A homologues.
+                               # `split_no_exclusion` keeps them in - paper reproduction only.
+  splits: [val]
+  tiers: [A]                   # Tier A is val/test only, by construction
+  a_subtypes: [transition_metal_organometallic]
+                               # the informative Tier A subset;
+                               # organo_main_group_Hg_Sn_Pb is easy and over-represented
+  require_metal: true
+  fits_512: true
+  require_ligand_complete: true
+  max_resolution: 3.0
+  format: sdf                  # mmcif | pdb | sdf | mol2 | xyz | smiles
+  limit: 5                     # keep small; this is the iterate-fast setting
+
+m2_encode:
+  encoder: baseline            # widening seq_dim/pair_dim needs weight surgery
+
+m3_train:
+  backend: none                # none | pg   (the release cannot train)
+
+m4_test:
+  length: 100
+  seed: 2026

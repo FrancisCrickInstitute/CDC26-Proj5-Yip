@@ -1,0 +1,45 @@
+#!/bin/bash
+#SBATCH --job-name=rm_train
+#SBATCH --partition=ga100
+#SBATCH --gres=gpu:a100_sxm4_80g:1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=48G
+#SBATCH --time=04:00:00
+#SBATCH --output=/nemo/project/proj-datachallenge/2026/proj5-yip/ruan_mar/logs/%x_%j.out
+# Train AtomFlow. The release has no training loop; see pipeline/training.py for what this
+# had to supply and for the two hazards it works around.
+#   smoke: sbatch --export=ALL,ITEMS=/path/items.json,RUNDIR=smoke,STEPS=200,OVERFIT=2 21_train.sbatch
+set -euo pipefail
+WORK=/nemo/project/proj-datachallenge/2026/proj5-yip/ruan_mar
+AF="$WORK/CDC26-Proj5-Yip/AtomFlow_ICLR2026/AtomFlow"
+INFRA="$WORK/CDC26-Proj5-Yip/infrastructure"
+export PYTHONNOUSERSITE=1
+module load CUDA/12.6.0
+CUDA_INC="${CUDA_HOME:-${EBROOTCUDA:-}}/include"
+[ -f "$CUDA_INC/cuda.h" ] || { echo "cuda.h not under $CUDA_INC" >&2; exit 3; }
+export CPATH="$CUDA_INC:${CPATH:-}"
+export TRITON_CACHE_DIR="$WORK/.triton-cache"
+source "$WORK/venv/bin/activate"
+# AtomFlow's top-level module names (gm, model, data, entity) are the subdirectories of
+# $AF/atomflow, not of $AF, so that directory has to be importable explicitly.
+export PYTHONPATH="$AF/atomflow:$INFRA:${PYTHONPATH:-}"
+nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+: "${ITEMS:?ITEMS required}"
+: "${RUNDIR:?RUNDIR required}"
+EXTRA=()
+if [ "${METAL:-1}" = "1" ]; then
+  EXTRA+=(--metal-features)
+  CHECKPOINT="${CHECKPOINT:-$WORK/checkpoints/atomflow_metal_zeroinit.pt}"
+fi
+if [ -n "${CHECKPOINT:-}" ]; then EXTRA+=(--checkpoint "$CHECKPOINT"); fi
+echo "ITEMS=$ITEMS STEPS=${STEPS:-200} OVERFIT=${OVERFIT:-2} LR=${LR:-1e-4} METAL=${METAL:-1}"
+cd "$AF"
+python "$INFRA/20_train_atomflow.py" \
+  --items "$ITEMS" --outdir "$WORK/runs/${RUNDIR}" --infra-dir "$INFRA" \
+  --steps "${STEPS:-200}" --overfit "${OVERFIT:-2}" --lr "${LR:-1e-4}" \
+  --ligand-mode "${LIGAND_MODE:-diffuse}" \
+  --w-mse "${W_MSE:-1.0}" --w-ligand "${W_LIGAND:-1.0}" --clip "${CLIP:-1.0}" \
+  "${EXTRA[@]+"${EXTRA[@]}"}"
+echo "TRAIN_SBATCH_COMPLETE"
+
+

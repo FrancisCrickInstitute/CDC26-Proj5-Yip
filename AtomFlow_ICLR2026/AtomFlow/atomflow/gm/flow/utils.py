@@ -773,6 +773,13 @@ def make_mol_rigid(rigids: Rigid, fape_frame_idx: torch.tensor, mol_mask: torch.
     
     # print("pseudo_rigid7", pseudo_rigid7)
     # print("mol_mask", mol_mask)
+    # PATCHED-METAL: a self-triple sentinel [i,i,i] marks a token with no valid frame.
+    # Rigid.from_3_points puts its epsilon inside the sqrt, so coincident points give a
+    # rank-deficient ZERO rotation - not a NaN and not an error - which would propagate
+    # silently into every FAPE term. Drop those tokens from the molecule mask.
+    degenerate = (fape_frame_idx[..., 0] == fape_frame_idx[..., 1]) & (
+        fape_frame_idx[..., 1] == fape_frame_idx[..., 2])
+    mol_mask = mol_mask * (~degenerate).to(mol_mask.dtype)
     final_rigid4x4 = rigids4x4 * (1 - mol_mask[..., None, None]) + pseudo_rigid4x4 * mol_mask[..., None, None]
     # print("final_rigid_7", final_rigid7)
     return Rigid.from_tensor_4x4(final_rigid4x4)

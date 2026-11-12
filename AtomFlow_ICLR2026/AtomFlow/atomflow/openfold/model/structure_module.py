@@ -41,7 +41,10 @@ from openfold.utils.tensor_utils import (
     flatten_final_dims,
 )
 
-attn_core_inplace_cuda = importlib.import_module("attn_core_inplace_cuda")
+try:
+    attn_core_inplace_cuda = importlib.import_module("attn_core_inplace_cuda")
+except ImportError:  # PATCHED: compiled kernel absent in this vendored copy.
+    attn_core_inplace_cuda = None  # only used behind inplace/LMA flags, which are off.
 
 
 class AngleResnetBlock(nn.Module):

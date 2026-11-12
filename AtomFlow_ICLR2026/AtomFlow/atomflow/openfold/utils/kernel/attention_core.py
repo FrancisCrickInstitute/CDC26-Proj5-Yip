@@ -17,7 +17,10 @@ from operator import mul
 
 import torch
 
-attn_core_inplace_cuda = importlib.import_module("attn_core_inplace_cuda")
+try:
+    attn_core_inplace_cuda = importlib.import_module("attn_core_inplace_cuda")
+except ImportError:  # PATCHED: compiled kernel absent in this vendored copy.
+    attn_core_inplace_cuda = None  # only used behind inplace/LMA flags, which are off.
 
 
 SUPPORTED_DTYPES = [torch.float32, torch.bfloat16]

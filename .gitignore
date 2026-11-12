@@ -1,0 +1,17 @@
+# Build/runtime artefacts produced by running AtomFlow on NEMO.
+# NOTE: upstream committed some .cpython-310.pyc files under atomflow/entity/__pycache__;
+# those stay tracked. This only stops NEW bytecode from being added.
+__pycache__/
+*.py[cod]
+
+# Backups left by infrastructure/02_patch_openfold.py
+*.orig
+
+# Local environment / outputs live outside the repo (../venv, ../outputs, ../logs),
+# but guard against them being created inside it.
+venv/
+outputs/
+logs/
+runs/
+.triton-cache/
+.pip-cache/
