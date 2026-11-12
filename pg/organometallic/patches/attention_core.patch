@@ -1,0 +1,17 @@
+--- atomflow/openfold/utils/kernel/attention_core.py.bak	2026-11-12 12:20:41.780472456 +0000
++++ atomflow/openfold/utils/kernel/attention_core.py	2026-11-12 12:20:41.911537518 +0000
+@@ -17,7 +17,13 @@
+ 
+ import torch
+ 
+-attn_core_inplace_cuda = importlib.import_module("attn_core_inplace_cuda")
++try:
++    attn_core_inplace_cuda = importlib.import_module("attn_core_inplace_cuda")
++except ImportError:  # PATCHED: OpenFold CUDA ext not built in this env.
++    # Only reached when use_memory_efficient_kernel=True (primitives.py:500); every
++    # other attention path is pure torch. Failing at import made the whole package
++    # unloadable for an optimisation we never request.
++    attn_core_inplace_cuda = None
+ 
+ 
+ SUPPORTED_DTYPES = [torch.float32, torch.bfloat16]
