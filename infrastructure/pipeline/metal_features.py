@@ -80,10 +80,13 @@ METAL_TABLE = {
     "AU": (11, 6, 1, 10, 1.37, 2, "linear",         5.6),
     "HG": (12, 6, 2, 10, 1.02, 2, "linear",         7.7),
     "PB": (14, 6, 2,  0, 1.19, 6, "other",          8.5),
-    # Sn(II): Shannon tabulates no CN-6 radius (only CN 8 = 1.22 A). 1.02 A is the CN-6
-    # value derived on the Shannon scale by bond-valence analysis of Sn(II)-F distances
-    # (J. Phys. Chem. Solids 171, 110992 (2022)); other sources give 0.96 A. The former
-    # 1.18 A was a CN-8-sized number sitting in a CN-6 column (audit 2026-11).
+    # Sn(II): Shannon tabulates no CN-6 radius (only CN 8 = 1.22 A), so the former 1.18 A
+    # was a CN-8-sized number sitting in a CN-6 column. 1.02 A is the CN-6 value reported
+    # by "On the effective ionic radii for the tin(II) cation", ADS 2022JPCS..17110992S
+    # (J. Phys. Chem. Solids 171, 110992). PROVENANCE: that value was read off the search
+    # summary of the paper, not its full text, and a second source in the same search gave
+    # 0.96 A -- so treat this row as provisional to about +/-0.06 A until someone reads the
+    # article. It is still far closer to a CN-6 radius than 1.18 A was (audit 2026-11).
     "SN": (14, 5, 2,  0, 1.02, 6, "other",          7.9),
 }
 TRANSITION = {"V","CR","MN","FE","CO","NI","CU","ZN","MO","W","RU","RH","PD","AG","CD",
