@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+"""Stage 2: full pocket + ligand co-diffusion, optionally co-mixed with tmQM.
+
+Stage 2 fine-tunes EVERYTHING (no frozen stacks) on protein-organometallic complexes --
+except that this package has none outside Tier A, which is the test set. So the honest
+pool is tiers B/C/D: coordination complexes, Fe-S clusters and metal carbonyls/cyanides,
+with ZERO organyl metal-carbon bonds (measured on the CCD bond graph: Tier A 944 organyl
+M-C, Tier B 0 with its 1,643 M-C all CO/CN/carbide, C and D 0). Tier A is therefore a
+zero-shot transfer result over 19-25 clusters, never a fine-tuned one.
+
+WHY THE CO-MIX EXISTS. Stage 1 taught the 20 new extra_feat columns and 4 new pair_feat
+channels organometallic chemistry from tmQM. Stage 2's data contains none of that
+chemistry, and Stage 2 unfreezes those columns. Training them on data where the signal is
+absent lets them drift back toward the zero they were initialised at -- silently undoing
+Stage 1 while every loss curve looks healthy. Mixing a fraction of ligand-only tmQM back
+in keeps a gradient on that chemistry. `--tmqm-frac 0` disables it and trains on B/C/D
+alone, which is the thing to compare against.
+
+The mix is a deterministic schedule, not a per-draw coin flip: every Stage 2 record appears
+exactly once per epoch and tmQM records are added to hit the requested fraction, so the
+proportion is exact and reproducible across workers and restarts.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import torch
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--atomflow-root", required=True)
+    ap.add_argument("--stage2-dir", required=True,
+                    help="output of stage2_build_index.py (holds stage2_{train,val}.json)")
+    ap.add_argument("--tmqm-dir", default=None,
+                    help="output of tmqm_export.py; required unless --tmqm-frac 0")
+    ap.add_argument("--tmqm-frac", type=float, default=0.2,
+                    help="fraction of TRAIN samples drawn from tmQM (0 disables the mix)")
+    ap.add_argument("--init-ckpt", required=True,
+                    help="Stage 1 export (atomflow_stage1_tmqm.pt) or the raw atomflow.pt; "
+                         "which one it is, is detected from the tensor shapes")
+    ap.add_argument("--out-dir", required=True)
+    ap.add_argument("--lr", type=float, default=1e-4)
+    ap.add_argument("--accum", type=int, default=8)
+    ap.add_argument("--num-workers", type=int, default=7)
+    ap.add_argument("--max-steps", type=int, default=8000)
+    ap.add_argument("--ckpt-every", type=int, default=250)
+    ap.add_argument("--freeze-pair-stack", action="store_true")
+    ap.add_argument("--smoke", action="store_true")
+    args = ap.parse_args()
+
+    root = Path(args.atomflow_root).resolve()
+    sys.path.insert(0, str(root))
+    sys.path.insert(0, str(root / "atomflow"))
+
+    import pytorch_lightning as pl
+    from torch.utils.data import Dataset, DataLoader
+
+    from train_organometallic import (build_base_config, collate_organometallic_batch,
+                                      OrganometallicAtomFlowModule)
+    from data.data_pipeline import AllAtomDataPipeline, make_complex_feature
+    from data.feature_pipeline import AllAtomFeaturePipeline
+
+    cfg = build_base_config()
+
+    class MixedDataset(Dataset):
+        """Stage 2 protein+ligand records, optionally interleaved with ligand-only tmQM.
+
+        A record with `protein_pdb` builds a two-entity complex; one without builds the
+        molecule alone. `auto_perceive_prot_metal_coord` is on only when a protein exists,
+        since with no protein there are no donors to perceive.
+        """
+
+        def __init__(self, plan, mode: str):
+            self.plan = plan            # list of (data_dir, record)
+            self.mode = mode
+            self.dp = AllAtomDataPipeline()
+            self.fp = AllAtomFeaturePipeline(config=cfg.get("data"))
+
+        def __len__(self):
+            return len(self.plan)
+
+        def __getitem__(self, i):
+            data_dir, rec = self.plan[i]
+            has_prot = "protein_pdb" in rec and rec["protein_pdb"]
+            entities = []
+            if has_prot:
+                entities.append({"type": "protein", "path": [rec["protein_pdb"]],
+                                 "chain_id": rec.get("chain_id")})
+            entities.append({"type": "molecule", "path": [rec["ligand_path"]]})
+            current = {"entities": entities, "is_distillation": False,
+                       "resolution": float(rec.get("resolution", 1.5))}
+            efl = self.dp.process_data(name=rec["name"], current_data=current,
+                                       data_dir=data_dir, mode=self.mode)
+            if efl is None:
+                raise RuntimeError(f"failed to load {rec['name']}")
+            cx = make_complex_feature(entity_feat_list=efl,
+                                      auto_perceive_prot_metal_coord=bool(has_prot))
+            return self.fp.process_features(cx, self.mode)
+
+    def build_plan(s2_path, s2_dir, tmqm_path, tmqm_dir, frac, seed=2026):
+        s2 = json.loads(Path(s2_path).read_text())
+        plan = [(s2_dir, r) for r in s2]
+        n_tm = 0
+        if frac > 0:
+            if not tmqm_path:
+                raise SystemExit("--tmqm-frac > 0 requires --tmqm-dir")
+            tm = json.loads(Path(tmqm_path).read_text())
+            # n_tm / (n_s2 + n_tm) == frac
+            n_tm = int(round(len(s2) * frac / (1.0 - frac)))
+            rng = np.random.default_rng(seed)
+            pick = rng.choice(len(tm), min(n_tm, len(tm)), replace=False)
+            plan += [(tmqm_dir, tm[int(i)]) for i in pick]
+            n_tm = len(pick)
+        rng = np.random.default_rng(seed + 1)
+        order = rng.permutation(len(plan))
+        plan = [plan[int(i)] for i in order]
+        actual = n_tm / len(plan) if plan else 0.0
+        print(f"  plan: {len(plan)} samples = {len(s2)} stage2 + {n_tm} tmQM "
+              f"(tmQM fraction {actual:.3f}, requested {frac})", flush=True)
+        return plan
+
+    s2d, tmd = args.stage2_dir, args.tmqm_dir
+    print("train set:", flush=True)
+    train_plan = build_plan(Path(s2d) / "stage2_train.json", s2d,
+                            Path(tmd) / "tmqm_train.json" if tmd else None, tmd,
+                            args.tmqm_frac)
+    if args.smoke:
+        train_plan = train_plan[:16]
+    train_ds = MixedDataset(train_plan, "train")
+
+    # Validation stays PURE stage 2: the question Stage 2 must answer is how well it does
+    # on protein-ligand complexes, and mixing ligand-only items into val would blur that.
+    print("val set (pure stage 2):", flush=True)
+    val_plan = build_plan(Path(s2d) / "stage2_val.json", s2d, None, None, 0.0)
+    val_ds = MixedDataset(val_plan, "eval")
+
+    module = OrganometallicAtomFlowModule(cfg=cfg, lr=args.lr,
+                                          freeze_pair_stack=args.freeze_pair_stack)
+
+    # The Stage 1 export is already organometallic-shaped, so it loads directly; the raw
+    # upstream checkpoint still needs the widening surgery. Decide from the shapes rather
+    # than from the filename.
+    sd = torch.load(args.init_ckpt, map_location="cpu", weights_only=False)
+    tgt = module.fm.state_dict()
+    key = next(k for k in tgt if k.endswith("linear_pair_z.weight"))
+    if key in sd and sd[key].shape == tgt[key].shape:
+        module.fm.load_state_dict(sd, strict=True)
+        print(f"loaded ALREADY-UPGRADED checkpoint {args.init_ckpt}", flush=True)
+    else:
+        module.load_pretrained_organic_checkpoint(args.init_ckpt)
+
+    n_tr = sum(p.numel() for p in module.parameters() if p.requires_grad)
+    n_all = sum(p.numel() for p in module.parameters())
+    print(f"trainable {n_tr:,} / {n_all:,} params "
+          f"(freeze_pair_stack={args.freeze_pair_stack})", flush=True)
+
+    out = Path(args.out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    callbacks = []
+    if not args.smoke:
+        from pytorch_lightning.callbacks import ModelCheckpoint
+        callbacks.append(ModelCheckpoint(
+            dirpath=str(out), filename="stage2-{step:06d}",
+            every_n_train_steps=args.ckpt_every, save_top_k=-1, save_last=True))
+
+    # batch size is pinned to 1: FeatureEmbedder tiles the time embedding in a way that
+    # only broadcasts at B=1 (see train_tmqm_stage1.py). Effective batch comes from --accum.
+    loader = DataLoader(train_ds, batch_size=1, shuffle=True,
+                        num_workers=0 if args.smoke else args.num_workers,
+                        collate_fn=collate_organometallic_batch, drop_last=True)
+    val_loader = DataLoader(val_ds, batch_size=1, shuffle=False,
+                            num_workers=0 if args.smoke else args.num_workers,
+                            collate_fn=collate_organometallic_batch)
+
+    trainer = pl.Trainer(
+        callbacks=callbacks,
+        default_root_dir=str(out),
+        max_steps=8 if args.smoke else args.max_steps,
+        accelerator="gpu" if torch.cuda.is_available() else "cpu",
+        devices=1,
+        precision="32-true",
+        log_every_n_steps=1 if args.smoke else 50,
+        accumulate_grad_batches=1 if args.smoke else args.accum,
+        gradient_clip_val=1.0,
+        enable_checkpointing=not args.smoke,
+        limit_val_batches=0 if args.smoke else 0.25,
+        val_check_interval=1.0 if args.smoke else 0.25,
+        num_sanity_val_steps=0,
+    )
+    trainer.fit(module, loader, val_loader)
+
+    if not args.smoke:
+        ckpt = out / "atomflow_stage2.pt"
+        torch.save(module.fm.state_dict(), ckpt)
+        print(f"wrote {ckpt}", flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

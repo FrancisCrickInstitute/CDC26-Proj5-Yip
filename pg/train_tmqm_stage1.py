@@ -46,6 +46,13 @@ from pathlib import Path
 
 import torch
 
+# RDKit's C++ logger emits a DEPRECATION line per GetValence call, i.e. per atom per
+# molecule. Measured on a short run: 65,006 of 65,081 log lines were that one warning,
+# 5.4 MB of noise that buried Lightning's own progress output entirely.
+from rdkit import RDLogger  # noqa: E402
+
+RDLogger.DisableLog("rdApp.*")
+
 
 # --------------------------------------------------------------- new-column geometry
 def new_column_slice(key: str, old_in: int, new_in: int, tail_dim: int,
@@ -151,6 +158,8 @@ def main() -> int:
     ap.add_argument("--batch-size", type=int, default=4)
     ap.add_argument("--num-workers", type=int, default=4)
     ap.add_argument("--max-steps", type=int, default=20000)
+    ap.add_argument("--ckpt-every", type=int, default=250,
+                    help="save every N optimizer steps; see the note by the Trainer")
     ap.add_argument("--accum", type=int, default=8,
                     help="gradient accumulation. Batch size is pinned to 1 by the tile bug "
                          "noted above, so this is the only way to get an effective batch.")
@@ -247,7 +256,19 @@ def main() -> int:
 
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
+
+    # Step-based checkpointing. One epoch over 102k complexes at batch size 1 never ends
+    # inside any realistic wall-clock budget, so epoch-end checkpointing would save
+    # nothing: a run cut short by its time limit would lose everything.
+    callbacks = []
+    if not args.smoke:
+        from pytorch_lightning.callbacks import ModelCheckpoint
+        callbacks.append(ModelCheckpoint(
+            dirpath=str(out), filename="stage1-{step:06d}",
+            every_n_train_steps=args.ckpt_every, save_top_k=-1, save_last=True))
+
     trainer = pl.Trainer(
+        callbacks=callbacks,
         default_root_dir=str(out),
         max_steps=steps,
         accelerator="gpu" if torch.cuda.is_available() else "cpu",
