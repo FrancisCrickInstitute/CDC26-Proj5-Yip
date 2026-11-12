@@ -42,15 +42,13 @@ SHANNON_CN6 = {
     "V": 0.58, "CR": 0.615, "MN": 0.83, "FE": 0.78, "CO": 0.745, "NI": 0.69,
     "CU": 0.73, "ZN": 0.74, "MO": 0.59, "W": 0.60, "RH": 0.665, "PD": 0.86,
     "AG": 1.15, "CD": 0.95, "PT": 0.80, "AU": 1.37, "HG": 1.02, "PB": 1.19,
-    # Shannon tabulates no CN-6 Sn(II) (only CN 8 = 1.22). 1.02 A is from "On the
-    # effective ionic radii for the tin(II) cation", ADS 2022JPCS..17110992S, read off the
-    # search summary rather than the full text; another source gave 0.96 A, so this one
-    # reference value is provisional to about +/-0.06 A (see metal_features.py).
-    "SN": 1.02,
 }
 NO_REFERENCE = {
     "RU": "Shannon tabulates no Ru(II) radius; the table carries 0.68 A, which is the "
           "Shannon Ru(III) CN-6 value, used as a proxy",
+    "SN": "no CN-6 Sn(II) reference radius was retrieved in session, so the row is left "
+          "at 1.18 A and reported, not asserted; an earlier change to 1.02 A cited a "
+          "paper whose retrieved record carried no numeric value and was retracted",
 }
 RADIUS_TOL = 0.02
 

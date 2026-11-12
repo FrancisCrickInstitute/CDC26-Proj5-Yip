@@ -69,7 +69,7 @@ metal_ionic_radius_A = {   # Shannon effective CN-6 radii, from METAL_TABLE
     "FE": 0.780, "HG": 1.020, "K": 1.380, "LI": 0.760,
     "MG": 0.720, "MN": 0.830, "MO": 0.590, "NA": 1.020,
     "NI": 0.690, "PB": 1.190, "PD": 0.860, "PT": 0.800,
-    "RH": 0.670, "RU": 0.680, "SN": 1.020, "SR": 1.180,
+    "RH": 0.670, "RU": 0.680, "SN": 1.180, "SR": 1.180,
     "V": 0.580, "W": 0.600, "ZN": 0.740,
 }
 mol_unk_radius = 1.5     # the "*UNKMolAtom" token has no element: keep the placeholder
