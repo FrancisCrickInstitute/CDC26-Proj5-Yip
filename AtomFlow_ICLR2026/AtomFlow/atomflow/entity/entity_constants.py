@@ -84,6 +84,14 @@ toktype_atom14_rigid_group_positions = np.zeros([token_type_num, 14, 3], dtype=n
 toktype_rigid_group_default_frame = np.zeros([token_type_num, 8, 4, 4], dtype=np.float32)
 
 van_der_waals_radius = rc.van_der_waals_radius | mc.van_der_waals_radius
+# --- BEGIN metal-aware ligand radii (07_patch_ligand_radii.py) ---
+# Per-TOKEN radius, aligned with token_types = rc.resnames + mc.token_names. Protein
+# tokens carry 0.0 deliberately: protein radii still come from the per-atom-type table
+# above via residx_atom14_to_atomFull, and this array is only read where the token is a
+# molecule token.
+token_radius = [0.0] * len(rc.resnames) + list(mc.token_radius)
+assert len(token_radius) == token_type_num
+# --- END metal-aware ligand radii ---
 
 def _make_rigid_transformation_4x4(ex, ey, translation):
     """Create a rigid 4x4 transformation matrix from two axes and transl."""
