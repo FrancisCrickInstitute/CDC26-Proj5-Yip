@@ -116,9 +116,10 @@ stopping early, and each was reversed by more data from the same run.
   evaluations and recommends **step 2,694**. At 7 points it admitted 4 and recommended step 734,
   because only the first three evaluations cleared the threshold. Best raw val/loss is step 2,449
   (4.037); 3-point smoothing picks 2,694.
-- **The binder-design result used step 2,000**, which sits inside the degraded stretch, just
-  after the smoothLDDT peak. Its collapse may belong to that checkpoint rather than to the
-  fine-tune. Job 63974602 re-runs the same designs on step 2,750 to settle it.
+- **The binder-design collapse is not checkpoint-specific** (job 63974602, resolved 15:30).
+  Re-running the same designs with identical seeds on the final step-2,750 checkpoint made it
+  **worse**, not better: mean clashes 131 against 73 at step 2,000, against 0 for the baseline.
+  The checkpoint with the best validation metrics generates the worst structures. See §5.
 
 ### Exposure, corrected
 
@@ -176,8 +177,16 @@ Confirmed:
    **Stage 2 does not**: it passes through a degradation and recovers, ending at −5.1 %.
    An interim version of this document claimed the degradation held in both stages; it did
    not, and §3 records how that error arose.
-6. Binder generation works end to end and is scored by the archive's own
-   `evaluate_generated_complex` — but see §5's open questions for what the result means.
+6. Binder generation works end to end, scored by the archive's own
+   `evaluate_generated_complex`, with the pairing verified: the baseline reproduces bit-identically
+   across separate SLURM jobs.
+7. **Stage 2's validation loss and its generation quality move in opposite directions.** Across
+   steps 2,000 → 2,750 every validation metric improves while generated structures degrade
+   (mean clashes 73 → 131, against 0 for the untuned baseline; mean sampler violation 23.7 →
+   31.0). Measured on 2 cofactors × 2 draws at each checkpoint, identical seeds throughout.
+   **The practical consequence:** the checkpoint-selection rule recommends step 2,694, which on
+   this evidence is close to the worst checkpoint for the design task. Selecting on validation
+   loss selects against generation quality here.
 5. Three blocking bugs were found and fixed, each verified: NaN gradients that blocked all
    training (quaternion round-trip in smoothlddt), PDB chain-id truncation silently merging
    protein chains (101/6,414 sites, 12 silent merges), and two environment import failures.
@@ -186,11 +195,8 @@ Not established:
 
 - Whether any of this helps on organometallic chemistry. **Tier A is unmeasured.** Job 63969021
   is queued for a GPU and evaluates 4 checkpoints over all 111 test sites.
-- **Whether the binder-design collapse survives the reversal.** The 8 designs in
-  `reports/binder_designs_2026-11-13/` used step 2,000, inside the degraded stretch, and showed
-  the chain crushed onto the cofactor (20–135 clashes against 0 for the baseline). The final
-  checkpoint is markedly better on exactly the metrics that predict that failure, so the result
-  may not hold there. Job 63974602 re-runs it on step 2,750.
+- Why validation loss and generation quality move in opposite directions (see the confirmed
+  list above). That is now the central open question, and nothing here explains it.
 - Why Stage 2 degraded between roughly steps 1,000 and 2,000 and then recovered. Unexplained.
 - Whether Stage 2 would improve with more steps. It stopped at ~2.8 epochs on the wall clock,
   not at convergence, and its best metrics are at the very end of the curve — so it was still
@@ -217,10 +223,12 @@ Known limits that bound every number above:
 1. **Read the Tier A evaluation** (63969021, queued for a GPU) against the pre-specified rule in
    §4 — primary metrics first, before the descriptive strata, so the conclusion is not chosen
    after seeing which slice looks best.
-2. **Settle the binder collapse** from 63974602 (step 2,750 vs the same baseline, identical
-   seeds). If it disappears, the collapse belonged to step 2,000 and the fine-tune is sound on
-   this task; if it persists, the sampling failure is real despite the recovered loss curve, and
-   that gap between denoising loss and generated structure is itself the finding.
+2. **Explain the loss/generation divergence** — now the central question. Candidates worth
+   separating: the coordination term (weight 1.5, no opposing exclusion term) dominating at
+   sampling time in a way the teacher-forced loss never exposes; the sampler's
+   `coord_guidance_scale` (0.20) compounding the same pull over 100 steps; or the validation
+   losses simply not being sensitive to steric collapse. The third is testable immediately —
+   score the *generated* structures with the validation losses and see whether they look fine.
 3. **Resume Stage 2.** It stopped on the clock with its best metrics at the end of the curve, so
    more steps are the obvious move. Resume support in `train_stage2.py` is **not yet verified** —
    check it before relying on `last.ckpt`.
@@ -240,6 +248,7 @@ reversed by more data and the reversals are themselves part of the record.
 |---|---|
 | 2026-11-13 11:30 | first version, written from 7 Stage 2 evaluations |
 | 2026-11-13 14:45 | Stage 2 complete at 11 evaluations: the "global structure degrades" verdict is withdrawn (§3), checkpoint selection flipped from step 734 to 2,694, §5 and §6 revised |
+| 2026-11-13 15:30 | step-2,750 generation rerun: the binder collapse is **not** checkpoint-specific and worsens at the best-validating checkpoint. Loss/generation divergence added to §5 as a confirmed finding and promoted to the top open question in §6 |
 
 Superseded claims are named where they stood rather than deleted, so a reader who saw the
 earlier version can tell what changed.

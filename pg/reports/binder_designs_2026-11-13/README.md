@@ -8,14 +8,13 @@ Produced by SLURM 63971728 (`pg/generate.sbatch` -> `pg/generate_structures.py`)
 Smoke test first: 63971628, 1 structure, passed.
 Interactive 3D viewer: https://claude.ai/artifact/3cXyhr3UUYAuep2GZdWYHJ
 
-> **Read this before the numbers below.** These designs use Stage 2 checkpoint **step 2,000**,
-> which — as the completed 11-point validation curve later showed — sits inside a stretch where
-> the run had temporarily degraded. smoothLDDT peaked at 0.760 around step 1,224 and then
-> recovered to 0.648 by step 2,449; selection on the full curve recommends step 2,694, not the
-> step 734 believed at the time. So the collapse documented here may belong to this checkpoint
-> rather than to the fine-tune as such. Job **63974602** re-runs these exact designs, same seeds,
-> on the final step-2,750 checkpoint to settle it. Until that lands, treat what follows as a
-> property of step 2,000, not a verdict on Stage 2.
+> **RESOLVED, 15:30 — the collapse is not checkpoint-specific.** These designs use Stage 2 step
+> **2,000**, and when the completed validation curve showed that step sat inside a temporarily
+> degraded stretch, the obvious hypothesis was that the collapse belonged to that checkpoint.
+> **It does not.** Job 63974602 re-ran the same designs with identical seeds on the final
+> step-2,750 checkpoint — the one with the *best* validation metrics — and the collapse is
+> **worse**: mean clashes 131 against 73 at step 2,000, against 0 for the baseline. See
+> `s2750/` and the comparison below.
 
 ## Task
 
@@ -72,12 +71,29 @@ That is a degenerate solution to a weighted objective. `coord_weight = 1.5` in
 lowers the loss past the point where sterics survive. Concrete thing to test, rather than
 grounds for abandoning the fine-tune.
 
-When these designs were made, the validation curve (7 points, to step 1,714) showed smoothLDDT
-and FAPE degrading beyond noise, and the collapse looked like the generation-side view of that
-same effect. **That interpretation did not survive the full curve.** Over 11 points neither
-metric degrades — smoothLDDT ends 5.1 % better than it started. What remains true is that at
-step 2,000 the sampler produced collapsed structures; what is no longer established is that this
-reflects a trend in the run.
+### Denoising loss and generation quality have come apart
+
+This is the main result, and it took two checkpoints to see.
+
+| checkpoint | val/loss trend | mean clashes | mean violation | mean pocket 6Å |
+|---|---|---|---|---|
+| baseline (untuned) | — | **0** | 3.1 | 9 |
+| stage 2, step 2,000 | mid-run, degraded stretch | 73 | 23.7 | 75 |
+| stage 2, step 2,750 | **best on every val metric** | **131** | **31.0** | **84** |
+
+Over its full 11-point curve Stage 2 improves on every validation metric: total loss −21.2 %
+(t = −4.2), coord_restraint −65.4 % (t = −4.9), smoothLDDT recovering to 5.1 % better than it
+started. Across that same training span the structures it generates get steadily worse. The two
+measurements disagree about the same model.
+
+**Consequence for model selection.** `select_stage1_ckpt.py`'s rule — minimise smoothed val/loss
+subject to smoothLDDT not degrading — recommends **step 2,694** on the full curve. On this
+evidence that is close to the worst available checkpoint for the design task. Selecting on
+validation loss here selects against generation quality.
+
+**Consequence for the Tier A evaluation** (job 63969021): it scores denoising losses over 111
+test sites. This result says those losses may not predict what the model produces, so a clean
+Tier A denoising number would not by itself establish that the fine-tune works.
 
 ## Two numbers that look better than they are
 
@@ -133,3 +149,26 @@ with the `severe_intermolecular_clashes` column rather than restating it.
 Note for anyone editing it: 3Dmol normalises the PDB element field to `Ru`/`Hg` capitalisation,
 so its selectors need that casing — an uppercase `RU` selector silently matches nothing and the
 metal sphere just does not appear.
+
+## Step 2,750 rerun (job 63974602)
+
+Same two cofactors, same two draws, identical seeds, final checkpoint. Structures in `s2750/`.
+
+| model | cofactor | draw | pocket 6Å | clashes | violation | donors 2.65Å | sampler s |
+|---|---|---|---|---|---|---|---|
+| baseline | RU7 | s0 | 9 | 0 | 2.9 | 0 | 138 |
+| baseline | RU7 | s1 | 12 | 0 | 3.1 | 0 | 141 |
+| baseline | PHG | s0 | 6 | 0 | 3.3 | 0 | 127 |
+| baseline | PHG | s1 | 10 | 0 | 3.0 | 0 | 125 |
+| step 2,750 | RU7 | s0 | 100 | **278** | 54.0 | — | 383 |
+| step 2,750 | RU7 | s1 | 77 | 118 | 18.9 | — | 259 |
+| step 2,750 | PHG | s0 | 65 | 58 | 18.3 | — | 319 |
+| step 2,750 | PHG | s1 | 93 | 70 | 32.7 | — | 321 |
+
+**Determinism verified.** The baseline was re-run deliberately as a control and reproduced job
+63971728 bit for bit — identical pocket counts, zero clashes, and RMSDs matching to every
+decimal place. Same weights plus same seed gives the same structure across separate SLURM jobs,
+so the baseline-vs-fine-tune comparison is genuinely paired rather than two independent draws.
+
+Still 2 cofactors and 2 draws with no statistics — but now replicated across two checkpoints,
+with a monotone trend between them and a reproducible baseline.
