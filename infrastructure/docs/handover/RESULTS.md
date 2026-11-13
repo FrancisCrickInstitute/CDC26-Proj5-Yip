@@ -42,14 +42,21 @@ curve.
 
 ## 3. Rebalancing (coordination 5, violation 50)
 
+**At 120 residues**, which is where this comparison was run:
+
 | | Stock | Collapsed | Rebalanced |
 |---|---|---|---|
 | Cα–Cα spacing | 3.85 Å | 1.65 Å | **4.00 Å** |
 | Radius of gyration | 16.0 Å | 5.3 Å | **12.1 Å** |
 | Non-adjacent Cα < 3 Å | 0 | 534 | **0** |
 
-The backbone is intact. The clash penalty now **falls** during training (6.47 → 5.28) where
-it had risen in every previous run.
+The backbone is intact and the collapse is gone. The clash penalty now **falls** during
+training (6.47 → 5.28) where it had risen in every previous run.
+
+**The overlap count does not stay at zero.** At myoglobin's own length of 151 residues, both
+of our checkpoints produce **2** non-adjacent Cα pairs under 3 Å, where stock AtomFlow and the
+real protein both have 0 (§6). So "zero overlaps" is a result at one chain length, not a
+property of the fix. Quote it with the length attached.
 
 ---
 
