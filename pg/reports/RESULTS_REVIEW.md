@@ -66,41 +66,66 @@ metals that dominate Tier A.
 
 ---
 
-## 3. Stage 2 — interim, job 63953938 still running
+## 3. Stage 2 — complete, job 63953938
 
-Full fine-tune (5.74 M trainable), 143 B/C/D validation sites, 7 evaluations at steps 244–1,714.
-Running since 02:38 on an A100 at ~64 min per 250 steps, ~5× slower than Stage 1. It will hit its
-12 h limit at **~14:38 near step 2,750**; `max_steps=10,000` is unreachable. Step checkpoints and
-metrics survive the timeout.
+Full fine-tune (5.74 M trainable), 143 B/C/D validation sites, **11 evaluations at steps
+244–2,694**. Ran 12 h 00 m on an A100 at ~64 min per 250 steps and stopped on **TIMEOUT**, not
+convergence; `max_steps=10,000` was never reachable. Final checkpoint **step 2,750**. Step
+checkpoints and metrics survived the timeout as designed, and the chained analysis ran on
+`afterany`. No skipped records.
 
 | metric | start~ | end~ | change | t |
 |---|---|---|---|---|
-| val/coord_restraint | 1.069 | 0.618 | **−42.2 %** | **−3.0** |
-| val/loss | 5.725 | 5.389 | −5.9 % | −1.6 |
-| val/coord_fape | 0.617 | 0.604 | −2.1 % | −1.1 |
-| val/distogram | 1.665 | 1.765 | +6.0 % | +1.5 |
-| val/fape | 2.131 | 2.371 | +11.3 % (worse) | +2.0 |
-| val/smoothlddt | 0.724 | 0.752 | **+3.9 % (worse)** | **+3.1** |
-| val/violation | 16.42 | 17.68 | +7.7 % | −0.1 |
+| val/coord_restraint | 1.069 | 0.370 | **−65.4 %** | **−4.9** |
+| val/loss | 5.725 | 4.511 | **−21.2 %** | **−4.2** |
+| val/coord_fape | 0.617 | 0.574 | **−7.0 %** | **−3.6** |
+| val/smoothlddt | 0.724 | 0.686 | −5.1 % | −1.8 |
+| val/violation | 16.42 | 14.12 | −14.0 % | −1.3 |
+| val/distogram | 1.665 | 1.640 | −1.5 % | −0.5 |
+| val/fape | 2.131 | 2.129 | −0.1 % | −0.3 |
 
-**Verdict: coordination geometry is being learned; global structure quality is degrading.**
-That is the honest reading of the two significant columns. coord_restraint — the term Stage 2
-exists to teach — drops 42 %. smoothLDDT worsens beyond noise, and FAPE is nearly there.
-Total val loss drifts down but stays inside noise.
+**Verdict: everything improves or holds flat; nothing degrades.** Three metrics improve beyond
+noise, led by the coordination terms the stage exists to teach. smoothLDDT, violation and
+distogram improve without clearing the noise threshold. FAPE is flat.
 
-Two corrections to earlier readings of this same run, both mine:
+### A reversal that overturned the interim reading
 
-- At 6 evaluations I reported coord_fape as improving (t = −2.7). Step 1,714 went back up and the
-  trend is now t = −1.1. **That signal was noise.** Only coord_restraint survives.
-- I earlier wrote that step ~2,750 is "about 0.4 epochs". Wrong — it omitted the ×8 gradient
-  accumulation. 2,750 × 8 ≈ 22,000 samples over a 7,839-sample plan is **~2.8 epochs**, confirmed
-  by the log's validation spacing (every 0.25 epoch ≈ 245 steps, so one epoch ≈ 980 steps).
-  **This matters for interpretation:** each training site has been seen ~3 times, so the
-  flat-to-worsening global metrics cannot be dismissed as insufficient exposure.
+Through step 1,714 this run looked like a clear trade: coordination improving, global structure
+degrading. **That reading was wrong, and it was mine.** The table I published at 7 evaluations
+reported smoothLDDT worsening at t = +3.1 and FAPE at t = +2.0. The last four points reversed
+both:
 
-Checkpoint selection recommends **step 734** (4 of 7 admissible). Only the first three evaluations
-sit under the smoothLDDT threshold, so later checkpoints will keep being excluded unless that
-trend reverses — which is itself a finding about the run, not just about the rule.
+| metric | at 7 evaluations | at 11 evaluations |
+|---|---|---|
+| val/loss | −5.9 %, t = −1.6 | **−21.2 %, t = −4.2** |
+| val/coord_fape | −2.1 %, t = −1.1 | **−7.0 %, t = −3.6** |
+| val/smoothlddt | **+3.9 % worse, t = +3.1** | **−5.1 % better**, t = −1.8 |
+| val/fape | +11.3 % worse, t = +2.0 | −0.1 %, flat |
+
+Raw smoothLDDT tells it plainly: 0.726 → 0.760 by step 1,224 → **0.648** by step 2,449, ending
+better than it began. The run passed through a degradation and came out of it.
+
+The lesson is about the method, not the model: a monotone-looking trend over 6–7 noisy
+evaluations on 143 validation sites is not a trend. Both of my interim readings of this run
+(the coord_fape "improvement" at 6 points, the smoothLDDT "degradation" at 7) were artefacts of
+stopping early, and each was reversed by more data from the same run.
+
+### Consequences
+
+- **Checkpoint selection flipped.** The smoothLDDT-constrained rule now admits **11/11**
+  evaluations and recommends **step 2,694**. At 7 points it admitted 4 and recommended step 734,
+  because only the first three evaluations cleared the threshold. Best raw val/loss is step 2,449
+  (4.037); 3-point smoothing picks 2,694.
+- **The binder-design result used step 2,000**, which sits inside the degraded stretch, just
+  after the smoothLDDT peak. Its collapse may belong to that checkpoint rather than to the
+  fine-tune. Job 63974602 re-runs the same designs on step 2,750 to settle it.
+
+### Exposure, corrected
+
+Step 2,750 is **~2.8 epochs**, not the "about 0.4 epochs" an earlier version of the interim
+report stated; that figure omitted the ×8 gradient accumulation. 2,750 × 8 ≈ 22,000 samples over
+a 7,839-sample plan, and the log's validation spacing agrees (every 0.25 epoch ≈ 245 steps, so
+one epoch ≈ 980 steps). Each training site has been seen ~3 times.
 
 ---
 
@@ -145,21 +170,31 @@ Confirmed:
 
 1. The Stage 1 freeze mechanism works exactly as designed, verified directly rather than inferred.
 2. Stage 1 produces a small but statistically clear improvement in total validation loss on tmQM.
-3. Stage 2 learns metal-coordination geometry (coord_restraint −42 %).
-4. In **both** stages, smoothLDDT degrades beyond noise while other losses fall.
+3. Stage 2 learns metal-coordination geometry (coord_restraint −65 %, t = −4.9) and improves
+   total validation loss (−21 %, t = −4.2) over its full 11-point curve.
+4. Stage 1 degrades smoothLDDT beyond noise (+2.1 %, t = +10.4) while its other losses fall.
+   **Stage 2 does not**: it passes through a degradation and recovers, ending at −5.1 %.
+   An interim version of this document claimed the degradation held in both stages; it did
+   not, and §3 records how that error arose.
+6. Binder generation works end to end and is scored by the archive's own
+   `evaluate_generated_complex` — but see §5's open questions for what the result means.
 5. Three blocking bugs were found and fixed, each verified: NaN gradients that blocked all
    training (quaternion round-trip in smoothlddt), PDB chain-id truncation silently merging
    protein chains (101/6,414 sites, 12 silent merges), and two environment import failures.
 
 Not established:
 
-- Whether any of this helps on organometallic chemistry. **Tier A is unmeasured.**
-- Whether the smoothLDDT degradation is a real loss of structural quality or an artefact of
-  trading against the coordination terms. The two move in opposite directions in both stages,
-  which is suggestive but not diagnostic.
-- Whether Stage 2 would improve with more steps. It will stop at ~2.8 epochs, not from
-  convergence but from the wall clock.
-- Anything about generated structures, as opposed to denoising losses.
+- Whether any of this helps on organometallic chemistry. **Tier A is unmeasured.** Job 63969021
+  is queued for a GPU and evaluates 4 checkpoints over all 111 test sites.
+- **Whether the binder-design collapse survives the reversal.** The 8 designs in
+  `reports/binder_designs_2026-11-13/` used step 2,000, inside the degraded stretch, and showed
+  the chain crushed onto the cofactor (20–135 clashes against 0 for the baseline). The final
+  checkpoint is markedly better on exactly the metrics that predict that failure, so the result
+  may not hold there. Job 63974602 re-runs it on step 2,750.
+- Why Stage 2 degraded between roughly steps 1,000 and 2,000 and then recovered. Unexplained.
+- Whether Stage 2 would improve with more steps. It stopped at ~2.8 epochs on the wall clock,
+  not at convergence, and its best metrics are at the very end of the curve — so it was still
+  improving when it was cut off.
 
 Known limits that bound every number above:
 
@@ -171,19 +206,40 @@ Known limits that bound every number above:
   uses B/C/D validation and Tier A stays untouched.
 - About half of Tier A sites have zero metal–protein contacts, so they cannot test
   metal–protein coordination at all. The report stratifies on this.
+- Every Stage 2 reading here rests on 11 evaluations of 143 sites. Two interim readings of this
+  same curve were reversed by further points from the same run, so treat any trend under ~10
+  evaluations as provisional.
 
 ---
 
 ## 6. Next steps
 
-1. Stage 2 times out ~14:38; analysis job 63953949 then runs automatically, and the Tier A
-   evaluation 63969021 follows.
-2. Read the Tier A report against the pre-specified rule in §4 — primary metrics first, before
-   the descriptive strata, to avoid picking a favourable slice after the fact.
-3. Decide whether to resume Stage 2 from `last.ckpt` for more steps. Resume support in
-   `train_stage2.py` is **not yet verified**.
-4. Investigate the smoothLDDT degradation common to both stages — the clearest open question,
-   and the one most likely to change how the fine-tune is configured.
-5. If Tier A transfer is to be claimed either way, a sampling-based evaluation (ligand RMSD,
-   coordination polyhedron deviation) is needed; the archive ships
-   `atomflow/eval/organometallic_metrics.py` for exactly that, currently unused.
+1. **Read the Tier A evaluation** (63969021, queued for a GPU) against the pre-specified rule in
+   §4 — primary metrics first, before the descriptive strata, so the conclusion is not chosen
+   after seeing which slice looks best.
+2. **Settle the binder collapse** from 63974602 (step 2,750 vs the same baseline, identical
+   seeds). If it disappears, the collapse belonged to step 2,000 and the fine-tune is sound on
+   this task; if it persists, the sampling failure is real despite the recovered loss curve, and
+   that gap between denoising loss and generated structure is itself the finding.
+3. **Resume Stage 2.** It stopped on the clock with its best metrics at the end of the curve, so
+   more steps are the obvious move. Resume support in `train_stage2.py` is **not yet verified** —
+   check it before relying on `last.ckpt`.
+4. **Explain the step 1,000–2,000 degradation and recovery.** Unexplained, and it is what made
+   two interim readings wrong. Worth understanding before trusting a future short run.
+5. Stage 1's smoothLDDT degradation is still unexplained and, unlike Stage 2's, never reversed —
+   it ran the full 10,000 steps.
+
+---
+
+## 7. Document history
+
+This file is corrected in place rather than rewritten, because two of its conclusions were
+reversed by more data and the reversals are themselves part of the record.
+
+| when | change |
+|---|---|
+| 2026-11-13 11:30 | first version, written from 7 Stage 2 evaluations |
+| 2026-11-13 14:45 | Stage 2 complete at 11 evaluations: the "global structure degrades" verdict is withdrawn (§3), checkpoint selection flipped from step 734 to 2,694, §5 and §6 revised |
+
+Superseded claims are named where they stood rather than deleted, so a reader who saw the
+earlier version can tell what changed.

@@ -8,6 +8,15 @@ Produced by SLURM 63971728 (`pg/generate.sbatch` -> `pg/generate_structures.py`)
 Smoke test first: 63971628, 1 structure, passed.
 Interactive 3D viewer: https://claude.ai/artifact/3cXyhr3UUYAuep2GZdWYHJ
 
+> **Read this before the numbers below.** These designs use Stage 2 checkpoint **step 2,000**,
+> which — as the completed 11-point validation curve later showed — sits inside a stretch where
+> the run had temporarily degraded. smoothLDDT peaked at 0.760 around step 1,224 and then
+> recovered to 0.648 by step 2,449; selection on the full curve recommends step 2,694, not the
+> step 734 believed at the time. So the collapse documented here may belong to this checkpoint
+> rather than to the fine-tune as such. Job **63974602** re-runs these exact designs, same seeds,
+> on the final step-2,750 checkpoint to settle it. Until that lands, treat what follows as a
+> property of step 2,000, not a verdict on Stage 2.
+
 ## Task
 
 Cofactor-templated binder design, which is what this pipeline is for: hold an organometallic
@@ -63,9 +72,12 @@ That is a degenerate solution to a weighted objective. `coord_weight = 1.5` in
 lowers the loss past the point where sterics survive. Concrete thing to test, rather than
 grounds for abandoning the fine-tune.
 
-This is the generation-side view of what the validation curves already showed: smoothLDDT and
-FAPE degrading beyond noise while coordination terms improve. The collapse is the same effect,
-far more visible than the loss numbers suggested.
+When these designs were made, the validation curve (7 points, to step 1,714) showed smoothLDDT
+and FAPE degrading beyond noise, and the collapse looked like the generation-side view of that
+same effect. **That interpretation did not survive the full curve.** Over 11 points neither
+metric degrades — smoothLDDT ends 5.1 % better than it started. What remains true is that at
+step 2,000 the sampler produced collapsed structures; what is no longer established is that this
+reflects a trend in the run.
 
 ## Two numbers that look better than they are
 
