@@ -50,7 +50,12 @@ def main():
     ap.add_argument('--ligand-mode', default='diffuse', choices=['diffuse', 'fixed'])
     ap.add_argument('--w-mse', type=float, default=1.0)
     ap.add_argument('--w-ligand', type=float, default=1.0)
-    ap.add_argument('--w-violation', type=float, default=0.0)
+    ap.add_argument('--w-violation', type=float, default=0.0,
+                    help='clash term. The fixed-ligand haem run produced 13 protein-ligand '
+                         'pairs closer than 2 A with this at 0.0, so hold-rigid runs need it.')
+    ap.add_argument('--w-coord', type=float, default=0.0,
+                    help='metal-donor coordination term: the only term that asks the protein '
+                         'to grip the metal. Needs --metal-features.')
     ap.add_argument('--clip', type=float, default=1.0,
                     help='gradient-norm clip; the first smoke run used no clip and saw a median '
                          'grad norm of 924 with a maximum of 5942')
@@ -61,7 +66,8 @@ def main():
     sys.path.insert(0, args.infra_dir or os.path.dirname(os.path.abspath(__file__)))
     import torch
     from omegaconf import DictConfig
-    from pipeline.training import build_item_features, make_step_batch, step_loss, ligand_reference
+    from pipeline.training import (build_item_features, make_step_batch, step_loss,
+                                  ligand_reference, coordination_reference)
     sys.path.insert(0, os.getcwd())
     from gm import FlowMatching
     from model.denoise import Denoise
@@ -164,7 +170,7 @@ def main():
         'overfit': args.overfit, 'ligand_mode': args.ligand_mode,
         'metal_features': bool(args.metal_features), 'metal_block_dim': metal_dim,
         'weights': {'mse': args.w_mse, 'ligand': args.w_ligand,
-                    'violation': args.w_violation}, 'clip': args.clip,
+                    'violation': args.w_violation, 'coord': args.w_coord}, 'clip': args.clip,
         'objective': ('endpoint flow-matching regression (L_CFM) + ligand internal-geometry '
                       'fidelity; NOT the paper\'s L_CFM-FAPE -- partitioned FAPE and the '
                       'distogram auxiliary are not enabled in this run'),
@@ -177,7 +183,7 @@ def main():
     # Batches are built once per item and reused; featurisation is deterministic and the
     # only per-step randomness that matters is the timestep, which is resampled below.
     from collections import OrderedDict
-    cache, refs = OrderedDict(), {}
+    cache, refs, coords = OrderedDict(), {}, {}
     rec['per_item'] = {}
 
     def get_features(it):
@@ -185,17 +191,28 @@ def main():
         nm = it['name']
         if nm in cache:
             cache.move_to_end(nm)
-            return cache[nm], refs[nm]
+            return cache[nm], refs[nm], coords[nm]
         feats, meta = build_item_features(it, cfg, metal_features=args.metal_features)
         ref = ligand_reference(it, feats) if args.w_ligand > 0 else None
+        crd = None
+        if args.w_coord > 0:
+            from entity import molecule_processing as _mp
+            crd = coordination_reference(it, feats, _mp.mol_from_file(it['ligand']))
+            if crd is None:
+                print(f'  {nm}: no metal or no protein donor -- coordination term '
+                      f'inactive for this item', flush=True)
         cache[nm] = feats
         refs[nm] = ref
+        coords[nm] = crd
         if nm not in rec['per_item']:
             rec['per_item'][nm] = {
                 **meta,
                 'sample_weight': it.get('sample_weight'), 'cluster': it.get('cluster'),
                 'cluster_size': it.get('cluster_size'),
                 'n_tokens_manifest': it.get('n_tokens'),
+                'coordination': ({k: v for k, v in crd.items()
+                                  if k not in ('metal_rows', 'donor_rows', 'target')}
+                                 if crd else None),
                 'ligand': ({k: v for k, v in ref.items()
                             if k not in ('token_rows', 'gt_pos', 'bond_idx', 'bond_len',
                                          'rings')} if ref else None),
@@ -204,7 +221,7 @@ def main():
         if featurise == 'lazy' and args.cache_items and len(cache) > args.cache_items:
             old, _ = cache.popitem(last=False)
             refs.pop(old, None)
-        return feats, refs[nm]
+        return feats, refs[nm], coords[nm]
 
     if featurise == 'eager':
         for it in items:
@@ -225,13 +242,14 @@ def main():
             it = items[int(torch.multinomial(wt, 1, replacement=True, generator=g)[0])]
         else:
             it = items[step % len(items)]
-        feats, item_ref = get_features(it)
+        feats, item_ref, item_coord = get_features(it)
         tval = float(logit_normal_t(1, 'cpu', g)[0])
         nb = make_step_batch(feats, fm, tval, ligand_mode=args.ligand_mode)
         nb = {k: (v.to(args.device) if hasattr(v, 'to') else v) for k, v in nb.items()}
         out = model(nb)
         loss, parts = step_loss(nb, out, fidelity=item_ref, w_mse=args.w_mse,
-                                w_ligand=args.w_ligand, w_violation=args.w_violation, fm=fm)
+                                w_ligand=args.w_ligand, w_violation=args.w_violation,
+                                coord=item_coord, w_coord=args.w_coord, fm=fm)
         (loss / args.accum).backward()
         gnorm = float(torch.nn.utils.clip_grad_norm_(model.parameters(), args.clip))
         if (step + 1) % args.accum == 0:
@@ -257,5 +275,6 @@ def main():
 
 if __name__ == '__main__':
     main()
+
 
 

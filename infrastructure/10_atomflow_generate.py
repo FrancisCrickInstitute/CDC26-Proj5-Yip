@@ -136,6 +136,10 @@ def main():
                                              mol_metal_features)
         base_seq_dim = int(cfg.model.feature_embedder.seq_dim)
         cfg.model.feature_embedder.seq_dim = base_seq_dim + METAL_FEAT_DIM
+        # Pair branch: a NEW zero-init tensor, not a resize, so no checkpoint surgery is
+        # needed -- load_state_dict(strict=False) leaves the module's own zeros in place.
+        from pipeline.metal_pair_features import METAL_PAIR_DIM
+        cfg.model.feature_embedder.metal_pair_dim = METAL_PAIR_DIM
         rec['metal_features'] = {'enabled': True, 'block_dim': METAL_FEAT_DIM,
                                  'seq_dim': f'{base_seq_dim} -> {base_seq_dim + METAL_FEAT_DIM}'}
     else:
@@ -147,7 +151,18 @@ def main():
         m = Denoise(cfg)
         fm = FlowMatching(model=m, cfg=cfg)
         sd = torch.load(args.checkpoint, map_location='cpu')
-        fm.load_state_dict(sd, strict=True)
+        # strict=False only once the metal pair branch exists: its weights are new and
+        # absent from the released checkpoint. Any OTHER missing key is a real error, so
+        # the missing set is checked explicitly rather than ignored.
+        res = fm.load_state_dict(sd, strict=not args.metal_features)
+        if args.metal_features:
+            allowed = {'model.feature_embedder.linear_metal_pair_z.weight',
+                       'model.feature_embedder.linear_metal_pair_z.bias'}
+            unexpected = set(res.missing_keys) - allowed
+            if unexpected or res.unexpected_keys:
+                raise SystemExit(f'unexpected checkpoint mismatch: missing={sorted(unexpected)} '
+                                 f'unexpected={sorted(res.unexpected_keys)}')
+            rec['new_untrained_tensors'] = sorted(set(res.missing_keys) & allowed)
         rec['n_checkpoint_tensors'] = len(sd)
         rec['n_parameters'] = sum(p.numel() for p in m.parameters())
         return m, fm
@@ -175,6 +190,29 @@ def main():
             from entity import molecule_processing
             mol = molecule_processing.mol_from_file(ligand_spec)
             feats, meta = attach_to_batch(batch, mol)
+            # Pair features: metal side is certain (from the ligand graph); the protein side is
+            # a CANDIDATE donor, because with enable_sequence False a designed residue is UNK
+            # until inverse folding runs, so its coordinating element is not yet known.
+            import numpy as _np
+            from pipeline.metal_pair_features import build_metal_pair_features, METAL_PAIR_DIM
+            import entity.entity_constants as _ec
+            _et = feats['entity_type'].numpy() if hasattr(feats['entity_type'], 'numpy') \
+                else _np.asarray(feats['entity_type'])
+            _ismol = _et[..., _ec.entity_type_order['molecule']] > 0.5
+            _els, _ismetal, _ent = [], [], []
+            _li = 0
+            _atoms = list(mol.GetAtoms())
+            for _k in range(len(_ismol)):
+                if _ismol[_k]:
+                    _a = _atoms[_li]; _li += 1
+                    _s = _a.GetSymbol().strip().upper()
+                    _els.append(_s); _ismetal.append(_s in METAL_TABLE); _ent.append(1)
+                else:
+                    _els.append(None); _ismetal.append(False); _ent.append(0)
+            _mp = build_metal_pair_features(_els, _ismetal, _ent)
+            feats['metal_pair'] = torch.from_numpy(_mp)
+            meta['metal_pair_dim'] = METAL_PAIR_DIM
+            meta['metal_pair_nonzero'] = int((_mp != 0).sum())
             # Readout is indexed in LIGAND-atom space, not token space: row i of `lig`
             # describes ligand atom i, whereas in feats['metal_feat'] that same atom sits
             # at whatever token row the molecule entity occupies.

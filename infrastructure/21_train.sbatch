@@ -43,9 +43,11 @@ python "$INFRA/20_train_atomflow.py" \
   --steps "${STEPS:-200}" --overfit "${OVERFIT:-2}" --lr "${LR:-1e-4}" \
   --ligand-mode "${LIGAND_MODE:-diffuse}" \
   --w-mse "${W_MSE:-1.0}" --w-ligand "${W_LIGAND:-1.0}" --clip "${CLIP:-1.0}" \
+  --w-coord "${W_COORD:-0.0}" --w-violation "${W_VIOLATION:-0.0}" \
   --sampling "${SAMPLING:-auto}" --featurise "${FEATURISE:-auto}" \
   --cache-items "${CACHE_ITEMS:-256}" \
   "${EXTRA[@]+"${EXTRA[@]}"}"
 echo "TRAIN_SBATCH_COMPLETE"
+
 
 
