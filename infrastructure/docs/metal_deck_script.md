@@ -1,7 +1,7 @@
 # Speaker script — Metal-aware AtomFlow
 
-Deck: `metal_deck.html` · 7 slides · arrow keys or click · **F** fullscreen
-Target: **8–10 minutes**, ~75 s per slide. Timings assume you do not read the slide aloud.
+Deck: `metal_deck.html` · 8 slides · arrow keys or click · **F** fullscreen
+Target: **9–11 minutes**, ~70 s per slide. Timings assume you do not read the slide aloud.
 
 ---
 
@@ -129,18 +129,39 @@ vector; physical descriptors place a new metal near chemically similar ones auto
 > term specifically — and it costs nothing elsewhere."
 
 **Then immediately, don't wait to be challenged:**
-> "Two honest limits. Only 26 of 500 steps were actually graded,
-> because we aimed the term at the wrong distance. A protein token in this model sits at the
-> C-beta position, and we measured its true distance to a bound metal at
+> "Two honest limits. The coordination rule was aimed at the wrong distance, so it only applied
+> to 11 of our 163 training sites. A protein token in this model sits
+> at the C-beta position, and we measured its true distance to a bound metal at
 > 4.75 ångström — but we aimed at 2.1, which
-> is the donor *atom* distance. The fix is two measured constants, but we haven't run it, so
-> we're not claiming the improved number."
+> is the donor *atom* distance, roughly half as far."
 >
 > "And clashes got worse in both runs. The clash term is losing to the others."
 
+> ⚠️ **If someone spots two different fractions:** 11/163 counts
+> **training sites**; 26/500 counts **training steps** — the same
+> fact measured two ways, since a step samples a site. Quote the sites figure; it's the more
+> natural unit. The slide says both and labels them.
+
 ---
 
-## Slide 7 — Next steps  *(~70 s)*
+## Slide 7 — What the tool does now  *(~65 s)*
+
+> "Concretely, what can someone do with this today? Clone the repo, point it at a molecule file,
+> and get back a designed protein plus a report scoring about thirty geometric checks — each with
+> a plain-English explanation of what it measured and whether it passed."
+>
+> "You can also hold a rigid cofactor's shape exactly if you only want the pose, and you can
+> build a leak-free training set and fine-tune on your own metal sites."
+
+**Be equally clear about the limits — this is the slide people will act on:**
+> "What it will *not* do yet is reliably put the metal in a real binding site. Use it to generate
+> and measure, not to trust. It also won't take SMILES for a metal — that text format genuinely
+> cannot express metal bonds — so metals go in as SDF or mol2 files. And the cluster settings are
+> ours; you'd edit two lines."
+
+---
+
+## Slide 8 — Next steps  *(~70 s)*
 
 > "Split into two columns deliberately."
 >
@@ -168,6 +189,23 @@ vector; physical descriptors place a new metal near chemically similar ones auto
 
 ---
 
+## Jargon blocks on the slides
+
+Three slides carry a dashed **"Jargon, plainly"** box. Don't read them aloud — they're there so a
+non-specialist in the room can self-serve while you keep talking.
+
+- **Slide 2 — zero-initialised graft:** new inputs bolted on with zero weights, so the model
+  reproduces its original answers exactly until trained.
+- **Slide 4 — coordination term:** the only rule that scores whether the protein actually grips
+  the metal; every other rule we added is blind to position by design.
+- **Slide 6 — ablation:** the same experiment with one piece removed, which is what isolates
+  cause from coincidence.
+
+If you only have time to explain one, explain **ablation** on slide 6 — it's what makes the
+headline result credible rather than anecdotal.
+
+---
+
 # Anticipated questions
 
 **"Did you actually train anything, or just patch it?"**
@@ -189,7 +227,7 @@ too — so we checked the descriptor is populated, not just that parity held.
 It's a different question, and we say so on the slide. For a rigid cofactor it's the *correct*
 question — haem's internal geometry doesn't vary. For a flexible ligand it would be wrong.
 
-**"26 out of 500 steps is a very small sample."**
+**"11 out of 163 sites is a very small sample."**
 Agreed, and that's why we're not claiming a magnitude. What's demonstrated is the mechanism
 and its direction, with an ablation controlling for 'training helps everything'. The
 calibration fix is measured and one line; we ran out of GPU queue, not out of understanding.
