@@ -51,6 +51,20 @@ def main() -> int:
     ap.add_argument("--max-steps", type=int, default=8000)
     ap.add_argument("--ckpt-every", type=int, default=250)
     ap.add_argument("--freeze-pair-stack", action="store_true")
+    ap.add_argument("--violation-weight", type=float, default=None,
+                    help="override cfg.gm.loss.violation.weight (shipped 0.05). The measured "
+                         "flip weight -- where the summed loss stops preferring the collapsed "
+                         "model -- is w* ~ 0.52, about 10x the shipped value.")
+    ap.add_argument("--coord-weight", type=float, default=None,
+                    help="override cfg.gm.loss.coord_weight (shipped 1.5)")
+    ap.add_argument("--hint-dropout", type=float, default=0.0,
+                    help="probability of zeroing pair_feat's PROT_METAL_HINT channel per TRAIN "
+                         "sample. During training that channel is filled from ground-truth "
+                         "coordinates and is also the mask coord_restraint is computed over; at "
+                         "generation nothing fills it unless hints are passed. 92.3%% of Stage 2 "
+                         "train sites have contacts, so the model almost always sees it and "
+                         "almost never will at inference. Zeroing it for a fraction of samples "
+                         "makes the model work in both regimes.")
     ap.add_argument("--smoke", action="store_true")
     args = ap.parse_args()
 
@@ -67,6 +81,17 @@ def main() -> int:
     from data.feature_pipeline import AllAtomFeaturePipeline
 
     cfg = build_base_config()
+    if args.violation_weight is not None or args.coord_weight is not None:
+        from omegaconf import open_dict
+        with open_dict(cfg):
+            if args.violation_weight is not None:
+                cfg.gm.loss.violation.weight = args.violation_weight
+            if args.coord_weight is not None:
+                cfg.gm.loss.coord_weight = args.coord_weight
+    print(f"loss weights: fape {cfg.gm.loss.fape.weight}, distogram "
+          f"{cfg.gm.loss.distogram.weight}, smoothlddt {cfg.gm.loss.smoothlddt.weight}, "
+          f"violation {cfg.gm.loss.violation.weight}, coord {cfg.gm.loss.coord_weight}; "
+          f"hint_dropout {args.hint_dropout}", flush=True)
 
     class MixedDataset(Dataset):
         """Stage 2 protein+ligand records, optionally interleaved with ligand-only tmQM.
@@ -86,11 +111,14 @@ def main() -> int:
         aggregate, and it is summarised at the end of the run.
         """
 
-        def __init__(self, plan, mode: str, skip_log: Path, max_retries: int = 25):
+        def __init__(self, plan, mode: str, skip_log: Path, max_retries: int = 25,
+                     hint_dropout: float = 0.0):
             self.plan = plan            # list of (data_dir, record)
             self.mode = mode
             self.skip_log = skip_log
             self.max_retries = max_retries
+            # only ever applied in train mode: validation must stay comparable to earlier runs
+            self.hint_dropout = hint_dropout if mode == "train" else 0.0
             self.dp = AllAtomDataPipeline()
             self.fp = AllAtomFeaturePipeline(config=cfg.get("data"))
 
@@ -113,7 +141,16 @@ def main() -> int:
                 raise RuntimeError("process_data returned None")
             cx = make_complex_feature(entity_feat_list=efl,
                                       auto_perceive_prot_metal_coord=has_prot)
-            return self.fp.process_features(cx, self.mode)
+            feats = self.fp.process_features(cx, self.mode)
+            if self.hint_dropout > 0 and np.random.random() < self.hint_dropout:
+                # Zero the ground-truth coordination hint. This blanks BOTH the input channel
+                # and the mask coord_restraint is computed over, so the sample trains exactly
+                # as inference runs: no oracle, and no coordination supervision.
+                from entity import organometallic_constants as _oc
+                pf = feats.get("pair_feat")
+                if pf is not None and pf.shape[-1] > _oc.BOND_CH_PROT_METAL_HINT:
+                    pf[..., _oc.BOND_CH_PROT_METAL_HINT] = 0
+            return feats
 
         def _note_skip(self, rec, kind, detail):
             try:
@@ -169,7 +206,7 @@ def main() -> int:
     skip_log = out / "skipped_records.tsv"
     if skip_log.exists():
         skip_log.unlink()                 # counts must describe THIS run, not accumulate
-    train_ds = MixedDataset(train_plan, "train", skip_log)
+    train_ds = MixedDataset(train_plan, "train", skip_log, hint_dropout=args.hint_dropout)
 
     # Validation stays PURE stage 2: the question Stage 2 must answer is how well it does
     # on protein-ligand complexes, and mixing ligand-only items into val would blur that.

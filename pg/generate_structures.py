@@ -81,6 +81,13 @@ def main() -> int:
                          "0.0 separates a weights problem from a sampler problem.")
     ap.add_argument("--no-preserve-core", action="store_true",
                     help="disable the rigid-core Kabsch projection (shipped default: on)")
+    ap.add_argument("--coord-hints", default="",
+                    help="coordination hints as '34,67' (1-based residue, auto-bound to the first "
+                         "metal) or '34:0,67:0'. These set pair_feat's PROT_METAL_HINT channel, "
+                         "which during TRAINING is filled from ground-truth coordinates and is "
+                         "ALSO the mask coord_restraint is computed over. With no hints that term "
+                         "is identically zero at generation, so the loss Stage 2 improved most "
+                         "(-65%) is inactive exactly when sampling.")
     ap.add_argument("--model", action="append", required=True, help="LABEL=PATH, repeatable")
     ap.add_argument("--site", action="append", required=True,
                     help="Tier A site id, repeatable (ligand taken from its ligand.sdf)")
@@ -155,7 +162,8 @@ def main() -> int:
                     # identical batch + identical noise for every model
                     seed_all(args.seed + 7919 * k)
                     batch = load_data(ligand_input=str(lig), length=args.length,
-                                      cfg_obj=cfg, fm=module.fm)
+                                      cfg_obj=cfg, fm=module.fm,
+                                      coord_hint_str=args.coord_hints)
                     is_mol = batch["entity_type"][:, ec.entity_type_order["molecule"]].cpu(
                         ).numpy() > 0.5
                     ref_lig = batch["pseudo_beta"].cpu().numpy()[is_mol]
@@ -203,7 +211,8 @@ def main() -> int:
                              length=args.length, seconds=round(time.time() - t0, 1),
                              pdb=f"pdb/{tag}.pdb",
                              coord_guidance_scale=args.coord_guidance_scale,
-                             preserve_core=not args.no_preserve_core)
+                             preserve_core=not args.no_preserve_core,
+                             coord_hints=args.coord_hints or None)
                     results.append(m)
                     print(f"  {tag}: valid={m.get('valid')} "
                           f"pocket6A={m.get('pocket_residues_within_6A')} "
