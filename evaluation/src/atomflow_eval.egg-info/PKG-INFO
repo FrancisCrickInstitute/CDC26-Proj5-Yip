@@ -1,0 +1,25 @@
+Metadata-Version: 2.4
+Name: atomflow-eval
+Version: 0.1.0
+Summary: Evaluation metrics for ATOMFLOW ligand-binding protein design, as specified in the ICLR 2026 submission
+Requires-Python: >=3.10
+Requires-Dist: numpy>=1.24
+Requires-Dist: scipy>=1.10
+Requires-Dist: pandas>=2.0
+Requires-Dist: rdkit>=2023.3
+Requires-Dist: biopython>=1.81
+Provides-Extra: validity
+Requires-Dist: posebusters>=0.3; extra == "validity"
+Provides-Extra: align
+Requires-Dist: tmtools>=0.2; extra == "align"
+Provides-Extra: interactions
+Requires-Dist: prolif>=2.0; extra == "interactions"
+Requires-Dist: MDAnalysis>=2.4; extra == "interactions"
+Provides-Extra: test
+Requires-Dist: pytest>=7.0; extra == "test"
+Provides-Extra: all
+Requires-Dist: posebusters>=0.3; extra == "all"
+Requires-Dist: tmtools>=0.2; extra == "all"
+Requires-Dist: prolif>=2.0; extra == "all"
+Requires-Dist: MDAnalysis>=2.4; extra == "all"
+Requires-Dist: pytest>=7.0; extra == "all"
