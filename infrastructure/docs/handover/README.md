@@ -48,10 +48,19 @@ too close to the backbone. That is the headline limitation, and it is visible by
 
 ---
 
-## Figure
+## Figures
 
-[anim_myoglobin.gif]({{artifact:3ea99b15-adf9-414a-b727-5deea1ee5d09}}) — the three structures
-rotating on one common scale, centred on the haem. Drop straight into slides.
+Five turntable animations, all 36 frames, all usable directly in slides. Each is a rotating
+3D view; the ligand is drawn as coloured atoms (orange iron, blue nitrogen, red oxygen) and
+the protein as a pale Cα trace.
+
+| Figure | Shows | Caution |
+|---|---|---|
+| [anim_myoglobin.gif]({{artifact:3ea99b15-adf9-414a-b727-5deea1ee5d09}}) | **The headline comparison.** Real myoglobin, stock AtomFlow and our rebalanced model, all 151 residues, one common scale centred on the haem | — |
+| [anim_native.gif]({{artifact:e2abb356-3e95-4fcf-9f0c-aee13ecdc3c6}}) | **The problem, stated.** The real haem we asked for (flat ring, Fe–N 2.06 Å) beside what stock AtomFlow built (Fe–N 2.55–3.06 Å, 7.7 Å RMSD) | — |
+| [anim_collapse.gif]({{artifact:21a58151-42dc-48fa-a36b-d067d7942938}}) | **The failure.** Before and after the first training run: radius 16.0 → 5.3 Å, backbone spacing 3.85 → 1.65 Å, which is physically impossible | — |
+| [anim_balanced.gif]({{artifact:c6935808-7d82-4251-a80e-8d75dd63ae02}}) | Stock AtomFlow beside the rebalanced model at 120 residues, labelled with nearest-donor distance and radius | **Do not present as a win.** The right-hand panel's 3.41 Å is *too close*, not better — a real haem protein holds the backbone 6–7 Å away. This figure was built for a claim we retracted (`RESULTS.md` §4). Use it to show the backbone recovering, not the metal distance |
+| [anim_compare.gif]({{artifact:d51456ac-1144-4e08-9c33-a7254726f055}}) | Co-generating the cofactor vs holding it rigid: molecule 7.7 Å off → exact, protein contacts 1 → 5 | **Partly a tautology.** "Molecule exact (0.0 Å)" is guaranteed when the ligand is held fixed — it is not a model result. The contact count is the only informative number, and that run still left the nearest donor 6.74 Å away |
 
 ---
 
