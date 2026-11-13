@@ -1,0 +1,110 @@
+{
+  "run": "/nemo/project/proj-datachallenge/2026/proj5-yip/pg/runs/stage2",
+  "metrics": "/nemo/project/proj-datachallenge/2026/proj5-yip/pg/runs/stage2/lightning_logs/version_0/metrics.csv",
+  "n_val": 6,
+  "outcome": {
+    "last_step_ckpt": "stage2-step=001500.ckpt",
+    "n_step_ckpts": 6,
+    "log_highlights": [
+      "wrote /nemo/project/proj-datachallenge/2026/proj5-yip/pg/runs/stage1_tmqm/selection/atomflow_stage1_selected.pt",
+      "loaded ALREADY-UPGRADED checkpoint /nemo/project/proj-datachallenge/2026/proj5-yip/pg/runs/stage1_tmqm/selection/atomflow_stage1_selected.pt",
+      "trainable 5,735,992 / 5,736,024 params (freeze_pair_stack=False)",
+      "Non-trainable params: 32                                                        "
+    ]
+  },
+  "per_metric": {
+    "val/coord_fape": {
+      "first": 0.6364437341690063,
+      "last": 0.5770489573478699,
+      "best": 0.5770489573478699,
+      "best_step": 1469,
+      "smoothed_start": 0.617210328578949,
+      "smoothed_end": 0.5984798669815063,
+      "change_pct": -3.034696720090089,
+      "slope_per_1k": -0.034828053966555576,
+      "slope_se": 0.012671999714543821,
+      "t": -2.748426037808615
+    },
+    "val/coord_restraint": {
+      "first": 1.3174419403076172,
+      "last": 0.4487127363681793,
+      "best": 0.4487127363681793,
+      "best_step": 1469,
+      "smoothed_start": 1.0691206256548564,
+      "smoothed_end": 0.8963230550289154,
+      "change_pct": -16.162588811725456,
+      "slope_per_1k": -0.5030835300423313,
+      "slope_se": 0.2701755151986806,
+      "t": -1.8620618884445383
+    },
+    "val/distogram": {
+      "first": 1.7422466278076172,
+      "last": 1.7288591861724854,
+      "best": 1.617862343788147,
+      "best_step": 489,
+      "smoothed_start": 1.6646782159805298,
+      "smoothed_end": 1.724366585413615,
+      "change_pct": 3.5855800154102164,
+      "slope_per_1k": 0.053599652326489326,
+      "slope_se": 0.06794364257502872,
+      "t": 0.7888839970170921
+    },
+    "val/fape": {
+      "first": 2.2241976261138916,
+      "last": 2.231544017791748,
+      "best": 2.037179708480835,
+      "best_step": 734,
+      "smoothed_start": 2.1305809815724692,
+      "smoothed_end": 2.3089619477589927,
+      "change_pct": 8.37240957885909,
+      "slope_per_1k": 0.13218665609554367,
+      "slope_se": 0.12426233835643853,
+      "t": 1.0637708725259518
+    },
+    "val/loss": {
+      "first": 6.410594940185547,
+      "last": 5.175137042999268,
+      "best": 4.931886196136475,
+      "best_step": 734,
+      "smoothed_start": 5.725082715352376,
+      "smoothed_end": 5.752122243245442,
+      "change_pct": 0.4722993402445913,
+      "slope_per_1k": -0.5186073147520726,
+      "slope_se": 0.5623246914340505,
+      "t": -0.9222559895591831
+    },
+    "val/smoothlddt": {
+      "first": 0.7261801958084106,
+      "last": 0.7424933314323425,
+      "best": 0.721714198589325,
+      "best_step": 489,
+      "smoothed_start": 0.7234898805618286,
+      "smoothed_end": 0.7457817594210306,
+      "change_pct": 3.081159731203316,
+      "slope_per_1k": 0.024289938868308554,
+      "slope_se": 0.010451555231178753,
+      "t": 2.324050184976066
+    },
+    "val/violation": {
+      "first": 20.124967575073242,
+      "last": 21.8419189453125,
+      "best": 13.791171073913574,
+      "best_step": 734,
+      "smoothed_start": 16.421344757080078,
+      "smoothed_end": 18.1846981048584,
+      "change_pct": 10.738178717172653,
+      "slope_per_1k": 1.860416957310268,
+      "slope_se": 3.252904110199208,
+      "t": 0.5719249305496239
+    }
+  },
+  "recommended": {
+    "val_step": 734,
+    "smoothlddt_baseline": 0.7234898805618286,
+    "smoothlddt_threshold": 0.7420585066760501,
+    "admissible": 4,
+    "smoothed_val_loss": 5.602096080780029,
+    "smoothed_smoothlddt": 0.7264493902524313,
+    "fallback": false
+  }
+}
