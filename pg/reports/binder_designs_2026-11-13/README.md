@@ -99,3 +99,25 @@ committed.
 sbatch pg/generate_smoke.sbatch     # 1 structure, validates the path
 sbatch pg/generate.sbatch           # the 8 designs above
 ```
+
+## Viewer
+
+`viewer/` holds the interactive 3D page published at the artifact link above:
+
+| file | what |
+|---|---|
+| `page_template.html` | all markup, CSS and JS; edit the page here |
+| `build_page.py` | embeds `../metrics.json` + `../pdb/*.pdb` into the template |
+| `binders.html` | the generated page, 349 KB (template + the 8 structures inline) |
+
+```bash
+cd viewer && python3 build_page.py     # regenerates binders.html, byte-identical
+```
+
+It loads 3Dmol.js from cdnjs and recomputes the clash spheres in the browser with the
+evaluator's own cutoffs (2.05 Å to a ligand atom, 1.75 Å to the metal), so what is drawn agrees
+with the `severe_intermolecular_clashes` column rather than restating it.
+
+Note for anyone editing it: 3Dmol normalises the PDB element field to `Ru`/`Hg` capitalisation,
+so its selectors need that casing — an uppercase `RU` selector silently matches nothing and the
+metal sphere just does not appear.

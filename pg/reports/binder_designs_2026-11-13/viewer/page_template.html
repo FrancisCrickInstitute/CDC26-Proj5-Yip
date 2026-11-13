@@ -1,0 +1,369 @@
+<title>Cofactor Binder Designs</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/2.1.0/3Dmol-min.js"></script>
+<style>
+/* Layout: instrument panel — control strip, paired viewports, readout, findings. */
+:root{
+  --bg:#f6f8fa; --surface:#ffffff; --sunk:#eef1f5;
+  --fg:#101720; --muted:#5b6673; --line:#dde3ea;
+  --accent:#0e7490; --accent-on:#ffffff; --ok:#15803d; --warn:#b45309; --bad:#be123c;
+  --viewport:#0b1016;            /* instrument screen: same in both themes, by choice */
+  --sans:"IBM Plex Sans",system-ui,-apple-system,Segoe UI,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0c1117; --surface:#141a22; --sunk:#0f151c;
+  --fg:#e3eaf2; --muted:#8c97a5; --line:#232c37;
+  --accent:#22d3ee; --accent-on:#06222b; --ok:#3fb950; --warn:#d29922; --bad:#f85149;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0c1117; --surface:#141a22; --sunk:#0f151c;
+  --fg:#e3eaf2; --muted:#8c97a5; --line:#232c37;
+  --accent:#22d3ee; --accent-on:#06222b; --ok:#3fb950; --warn:#d29922; --bad:#f85149;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);line-height:1.55;margin:0}
+.wrap{max-width:1180px;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:28px 56px}
+h1{font-size:clamp(1.5rem,1.1rem + 1.6vw,2.1rem);line-height:1.15;margin:0 0 6px;
+  letter-spacing:-.02em;text-wrap:balance;font-weight:700}
+h2{font-size:1.05rem;margin:0 0 10px;letter-spacing:-.01em;font-weight:600}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--accent)}
+.lede{color:var(--muted);font-size:1rem;max-width:72ch;margin-bottom:14px}
+.eyebrow{font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--muted);margin:0 0 10px}
+.prov{font-family:var(--mono);font-size:.72rem;color:var(--muted);
+  border-top:1px solid var(--line);padding-top:10px;margin-bottom:24px;
+  display:flex;flex-wrap:wrap;gap:4px 18px}
+.prov b{font-weight:500;color:var(--fg)}
+
+/* control strip */
+.controls{display:flex;flex-wrap:wrap;gap:16px 26px;align-items:flex-end;
+  background:var(--surface);border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;margin-bottom:18px}
+.ctl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ctl > span{font-family:var(--mono);font-size:.66rem;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--muted)}
+.seg{display:flex;gap:0;border:1px solid var(--line);border-radius:7px;overflow:hidden;flex-wrap:wrap}
+.seg button{font-family:var(--mono);font-size:.78rem;padding:7px 12px;background:var(--sunk);
+  color:var(--muted);border:0;border-right:1px solid var(--line);cursor:pointer;white-space:nowrap}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-on)}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.btn{font-family:var(--mono);font-size:.78rem;padding:7px 13px;border-radius:7px;
+  border:1px solid var(--line);background:var(--sunk);color:var(--fg);cursor:pointer}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* paired viewports */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:10px}
+@media (max-width:760px){.pair{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;
+  overflow:hidden;min-width:0;display:flex;flex-direction:column}
+.panel.flag{border-color:var(--bad)}
+.phead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+  padding:11px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.pname{font-weight:600;font-size:.95rem}
+.ptag{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted)}
+.view{position:relative;height:330px;background:var(--viewport);min-width:0}
+.view canvas{display:block}
+.readout{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);
+  border-top:1px solid var(--line)}
+.cell{background:var(--surface);padding:9px 10px;min-width:0}
+.cell span{display:block;font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.cell b{font-family:var(--mono);font-size:1.02rem;font-weight:600;
+  font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.cell b.ok{color:var(--ok)} .cell b.warn{color:var(--warn)} .cell b.bad{color:var(--bad)}
+
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-family:var(--mono);font-size:.7rem;
+  color:var(--muted);margin:0 0 26px;padding:10px 2px}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;
+  vertical-align:-1px}
+
+section{margin-bottom:30px}
+.note{border-left:3px solid var(--accent);background:var(--sunk);padding:12px 15px;
+  border-radius:0 8px 8px 0;margin:0 0 16px}
+.note p:last-child{margin-bottom:0}
+.note b{font-weight:600}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:.78rem;
+  font-variant-numeric:tabular-nums}
+th,td{padding:8px 11px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+  font-weight:500;text-align:right;background:var(--sunk)}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+tbody tr:last-child td{border-bottom:0}
+tr.s2 td:first-child{color:var(--bad)}
+td.bad{color:var(--bad);font-weight:600}
+td.ok{color:var(--ok)}
+
+ul{margin:0 0 12px;padding-left:20px;max-width:68ch}
+li{margin-bottom:7px}
+.fail{padding:14px;font-family:var(--mono);font-size:.78rem;color:var(--warn)}
+</style>
+
+<div class="wrap">
+  <p class="eyebrow">AtomFlow · organometallic fine-tune · Tier A</p>
+  <h1>Cofactor Binder Designs</h1>
+  <p class="lede">A 100-residue protein designed from noise around a held-out organometallic
+  cofactor, by the untuned model and by the Stage&nbsp;2 fine-tune. Both get identical starting
+  noise, so what differs is the weights. Rotate either panel; red spheres mark protein atoms
+  driven into the ligand.</p>
+  <p class="prov">
+    <span><b>Run</b> SLURM 63971728</span>
+    <span><b>Date</b> 2026-11-13</span>
+    <span><b>Fine-tune</b> stage2-step=002000.ckpt</span>
+    <span><b>Sampler</b> 100-step schedule, preserve_core on</span>
+    <span><b>Designs</b> 8 (2 cofactors × 2 draws × 2 models)</span>
+  </p>
+
+  <div class="controls">
+    <label class="ctl"><span>Cofactor</span>
+      <div class="seg" id="siteSeg"></div>
+    </label>
+    <label class="ctl"><span>Draw</span>
+      <div class="seg" id="sampleSeg"></div>
+    </label>
+    <label class="ctl"><span>Protein</span>
+      <div class="seg" id="styleSeg">
+        <button type="button" data-style="cartoon" aria-pressed="true">Cartoon</button>
+        <button type="button" data-style="trace" aria-pressed="false">Backbone</button>
+      </div>
+    </label>
+    <button type="button" class="btn" id="syncBtn">Match right view to left</button>
+    <button type="button" class="btn" id="resetBtn">Reset both</button>
+  </div>
+
+  <div class="pair">
+    <div class="panel" id="panel-base">
+      <div class="phead"><span class="pname">Untuned baseline</span>
+        <span class="ptag">atomflow.pt</span></div>
+      <div class="view" id="view-base"></div>
+      <div class="readout" id="read-base"></div>
+    </div>
+    <div class="panel" id="panel-stage2">
+      <div class="phead"><span class="pname">Stage 2 fine-tune</span>
+        <span class="ptag">step 2,000</span></div>
+      <div class="view" id="view-stage2"></div>
+      <div class="readout" id="read-stage2"></div>
+    </div>
+  </div>
+
+  <p class="legend">
+    <span><i class="sw" style="background:#7d8da1"></i>designed protein</span>
+    <span><i class="sw" style="background:#f0b429"></i>cofactor</span>
+    <span><i class="sw" style="background:#c026d3"></i>metal</span>
+    <span><i class="sw" style="background:#f85149"></i>clashing protein atom (&lt;2.05 Å of ligand, &lt;1.75 Å of metal)</span>
+  </p>
+
+  <section>
+    <h2>What the panels show</h2>
+    <p>The task is cofactor-templated binder design: hold an organometallic ligand fixed, generate
+    a protein around it. The baseline wraps a small pocket around the cofactor and leaves it
+    intact. The fine-tune pulls far more of the chain inward until protein atoms occupy the same
+    space as the ligand.</p>
+    <div class="note">
+      <p><b>The fine-tune did learn the objective it was trained on.</b> It places protein donor
+      atoms within 2.65 Å of the metal, where the baseline places none at all — matching the 42 %
+      drop in <code>coord_restraint</code> on validation. But it reaches that by collapsing the
+      chain onto the metal rather than by building a pocket around it. Nine donors at 2.65 Å of a
+      single mercury is not a coordination shell; mercury takes two to four.</p>
+    </div>
+    <p>Two numbers here carry less than they appear to. <b>Core RMSD</b> is near zero for every
+    design because the sampler Kabsch-projects the rigid core onto the reference conformer at each
+    of the 100 steps — it is imposed, not learned. For phenylmercury the whole ligand is that core,
+    so its ligand RMSD is equally uninformative.</p>
+  </section>
+
+  <section>
+    <h2>All eight designs</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th>Model</th><th>Cofactor</th><th>Draw</th><th>Pocket 6Å</th><th>Clashes</th>
+          <th>Violation</th><th>Donors 2.65Å</th><th>CB 4.5Å</th><th>Sampler s</th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <p class="legend" style="margin-top:10px">
+      <span>Pocket 6Å — residues within 6 Å of the ligand (100 = whole chain)</span>
+      <span>Violation — the sampler's own geometry check; above 20 triggers a retry</span>
+    </p>
+  </section>
+
+  <section>
+    <h2>Reading it</h2>
+    <ul>
+      <li><b>The separation is complete.</b> Every baseline design has zero clashes and a
+      violation near 3. Every fine-tuned design clashes (20–135) and scores 7.9–45.1. No overlap
+      on either measure across 4 designs each.</li>
+      <li><b>The sampler tried to reject the fine-tuned structures.</b> Sampling retries up to
+      three times whenever violation exceeds 20, then emits whatever it has. Two fine-tuned
+      designs ran 417 s and 513 s against a ~170 s baseline: that is the retry loop exhausting
+      its attempts and failing each time.</li>
+      <li><b>This is the generation-side view of a known trend.</b> Stage 2's validation curves
+      show smoothLDDT and FAPE degrading beyond noise while coordination terms improve. The
+      collapse is the same effect, far more visible than the loss numbers suggested.</li>
+      <li><b>A degenerate solution to a weighted objective.</b> The coordination term sits at
+      weight 1.5 with no exclusion term to oppose it, so pulling protein into the metal lowers
+      the loss until sterics are destroyed. That points at a concrete fix to test, rather than at
+      abandoning the fine-tune.</li>
+    </ul>
+    <div class="note">
+      <p><b>What this does not establish.</b> Two cofactors, two draws, one checkpoint, no
+      statistics. It is a strong qualitative signal, not a measured effect size. It also does not
+      separate "the fine-tune is harmful" from "this checkpoint, at 2.8 epochs, is unbalanced":
+      step 2,000 is well past step 734, which the selection rule actually recommends, and that
+      checkpoint has not been sampled. The paired denoising evaluation over all 111 Tier A test
+      sites is queued and will answer the second question properly.</p>
+    </div>
+  </section>
+</div>
+
+<script>
+const DATA = /*__DATA__*/;
+const SITES = {};
+Object.values(DATA).forEach(d => { SITES[d.site] = d.comp_id + " · " + (d.element || ""); });
+const siteIds = Object.keys(SITES);
+const samples = [...new Set(Object.values(DATA).map(d => d.sample))].sort();
+let cur = { site: siteIds[0], sample: samples[0], style: "cartoon" };
+const viewers = {};
+let ok3d = typeof $3Dmol !== "undefined";
+
+/* --- parse a PDB into protein / ligand atoms, then apply the evaluator's own clash rule:
+   a protein atom closer than 2.05 A to any ligand atom (1.75 A to a metal) is a severe clash. */
+const METALS = new Set(["RU","HG","FE","CO","NI","PD","PT","MN","CU","ZN","MO","W","RE","IR","RH","OS","AU","PB","SN","CR","V","TI"]);
+/* 3Dmol normalises the PDB element field to "Ru"/"Hg", so its selector needs that casing;
+   the uppercase set above matches the raw PDB columns our own parser reads. */
+const METALS_SEL = [...METALS].map(s => s.charAt(0) + s.slice(1).toLowerCase());
+function parsePDB(txt){
+  const prot = [], lig = [];
+  for (const line of txt.split("\n")){
+    if (line.startsWith("ATOM") || line.startsWith("HETATM")){
+      const x = parseFloat(line.slice(30,38)), y = parseFloat(line.slice(38,46)), z = parseFloat(line.slice(46,54));
+      if (!isFinite(x) || !isFinite(y) || !isFinite(z)) continue;
+      let el = line.slice(76,78).trim().toUpperCase();
+      if (!el) el = line.slice(12,16).trim().replace(/[^A-Za-z]/g,"").slice(0,2).toUpperCase();
+      (line.startsWith("ATOM") ? prot : lig).push({x,y,z,el});
+    }
+  }
+  return {prot, lig};
+}
+function clashAtoms(prot, lig){
+  const out = [];
+  for (const p of prot){
+    for (const l of lig){
+      const floor = METALS.has(l.el) ? 1.75 : 2.05;
+      const dx=p.x-l.x, dy=p.y-l.y, dz=p.z-l.z;
+      if (dx*dx+dy*dy+dz*dz < floor*floor){ out.push(p); break; }
+    }
+  }
+  return out;
+}
+
+function cssVar(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+
+function build(model){
+  const key = model + "__" + cur.site + "__s" + cur.sample;
+  const d = DATA[key];
+  const host = document.getElementById("view-" + model);
+  const read = document.getElementById("read-" + model);
+  if (!d){ read.innerHTML = ""; return; }
+
+  /* readout */
+  const sev = v => v === 0 ? "ok" : (v < 60 ? "warn" : "bad");
+  const vio = v => v < 5 ? "ok" : (v <= 20 ? "warn" : "bad");
+  read.innerHTML = [
+    ["Pocket 6Å", d.pocket, d.pocket > 40 ? "bad" : "ok"],
+    ["Clashes", d.clashes, sev(d.clashes)],
+    ["Violation", d.violation.toFixed(1), vio(d.violation)],
+    ["Donors 2.65Å", d.donors, d.donors > 4 ? "bad" : ""],
+  ].map(([l,v,c]) => `<div class="cell"><span>${l}</span><b class="${c}">${v}</b></div>`).join("");
+  document.getElementById("panel-" + model).classList.toggle("flag", d.clashes > 0);
+
+  if (!ok3d){ host.innerHTML = '<p class="fail">3D viewer library did not load — metrics below are unaffected.</p>'; return; }
+
+  let v = viewers[model];
+  if (!v){
+    v = viewers[model] = $3Dmol.createViewer(host, {backgroundColor: cssVar("--viewport")});
+  }
+  v.clear();
+  v.addModel(d.pdb, "pdb");
+  const protStyle = cur.style === "cartoon"
+    ? {cartoon:{color:"#7d8da1", thickness:0.3}}
+    : {line:{color:"#7d8da1"}};
+  v.setStyle({chain:"A"}, protStyle);
+  v.setStyle({chain:"B"}, {stick:{radius:0.17, colorscheme:"Jmol"}});
+  v.addStyle({chain:"B", elem:METALS_SEL}, {sphere:{scale:0.34, color:"#c026d3"}});
+
+  const {prot, lig} = parsePDB(d.pdb);
+  for (const c of clashAtoms(prot, lig)){
+    v.addSphere({center:{x:c.x,y:c.y,z:c.z}, radius:0.52, color:"#f85149", opacity:0.9});
+  }
+  v.zoomTo({chain:"B"});
+  v.zoom(0.42);
+  v.render();
+}
+
+function renderTable(){
+  const rows = Object.values(DATA).sort((a,b) =>
+    a.model.localeCompare(b.model) || a.site.localeCompare(b.site) || a.sample - b.sample);
+  document.getElementById("tbody").innerHTML = rows.map(d => `<tr class="${d.model==="stage2"?"s2":""}">
+    <td>${d.model === "base" ? "baseline" : "stage 2"}</td>
+    <td>${d.comp_id} (${d.element})</td>
+    <td>s${d.sample}</td>
+    <td>${d.pocket}</td>
+    <td class="${d.clashes>0?"bad":"ok"}">${d.clashes}</td>
+    <td class="${d.violation>20?"bad":""}">${d.violation.toFixed(1)}</td>
+    <td class="${d.donors>4?"bad":""}">${d.donors}</td>
+    <td>${d.cb_anchors}</td>
+    <td>${d.seconds}</td></tr>`).join("");
+}
+
+function segment(el, items, get, set){
+  el.innerHTML = items.map(([val,label]) =>
+    `<button type="button" data-v="${val}" aria-pressed="${get()==val}">${label}</button>`).join("");
+  el.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    set(b.dataset.v);
+    [...el.children].forEach(c => c.setAttribute("aria-pressed", String(c === b)));
+    draw();
+  });
+}
+function draw(){ build("base"); build("stage2"); }
+
+segment(document.getElementById("siteSeg"),
+  siteIds.map(s => [s, SITES[s]]), () => cur.site, v => { cur.site = v; });
+segment(document.getElementById("sampleSeg"),
+  samples.map(s => [s, "draw " + s]), () => cur.sample, v => { cur.sample = Number(v); });
+
+document.getElementById("styleSeg").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  cur.style = b.dataset.style;
+  [...e.currentTarget.children].forEach(c => c.setAttribute("aria-pressed", String(c === b)));
+  draw();
+});
+document.getElementById("syncBtn").addEventListener("click", () => {
+  if (viewers.base && viewers.stage2){
+    viewers.stage2.setView(viewers.base.getView()); viewers.stage2.render();
+  }
+});
+document.getElementById("resetBtn").addEventListener("click", draw);
+
+const mq = window.matchMedia("(prefers-color-scheme: dark)");
+mq.addEventListener("change", () => {
+  Object.values(viewers).forEach(v => { v.setBackgroundColor(cssVar("--viewport")); v.render(); });
+});
+
+renderTable();
+draw();
+</script>
