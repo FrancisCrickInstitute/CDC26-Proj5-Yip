@@ -26,8 +26,8 @@ it. We added an 18-dimension metal descriptor, wrote the training loop (the rele
 ships none), and added a term that asks the protein to grip the metal. **On held-out sites
 the result reproduces metal-containing ligands substantially better than stock** — ligand
 shape error −58%, bond error −45%, clashes −65%. **It is worse at placing the backbone
-relative to the metal**: it crowds the iron at 2.8–3.4 Å where a real haem protein holds the
-backbone 5.7–6.9 Å away. Metal binding is **not** solved.
+relative to the metal**: it crowds the iron at 2.14–3.71 Å where a real haem protein holds the
+backbone 5.68–6.86 Å away. Metal binding is **not** solved.
 
 ---
 
@@ -57,6 +57,8 @@ the protein as a pale Cα trace.
 | Figure | Shows | Caution |
 |---|---|---|
 | [anim_myoglobin.gif]({{artifact:3ea99b15-adf9-414a-b727-5deea1ee5d09}}) | **The headline comparison.** Real myoglobin, stock AtomFlow and our rebalanced model, all 151 residues, one common scale centred on the haem | — |
+| [myoglobin_vs_stock.gif]({{artifact:c4d23353-a7cc-44c1-8f41-936f62467b5d}}) | **Pairwise.** Real myoglobin beside stock AtomFlow alone | — |
+| [myoglobin_vs_ours.gif]({{artifact:dfd7f790-6340-47dc-b711-f8f3ee1a6cdf}}) | **Pairwise.** Real myoglobin beside our rebalanced model alone | The 3.63 Å caption is labelled *too close* on the figure itself — do not read it as an improvement |
 | [anim_native.gif]({{artifact:e2abb356-3e95-4fcf-9f0c-aee13ecdc3c6}}) | **The problem, stated.** The real haem we asked for (flat ring, Fe–N 2.06 Å) beside what stock AtomFlow built (Fe–N 2.55–3.06 Å, 7.7 Å RMSD) | — |
 | [anim_collapse.gif]({{artifact:21a58151-42dc-48fa-a36b-d067d7942938}}) | **The failure.** Before and after the first training run: radius 16.0 → 5.3 Å, backbone spacing 3.85 → 1.65 Å, which is physically impossible | — |
 | [anim_balanced.gif]({{artifact:c6935808-7d82-4251-a80e-8d75dd63ae02}}) | Stock AtomFlow beside the rebalanced model at 120 residues, labelled with nearest-donor distance and radius | **Do not present as a win.** The right-hand panel's 3.41 Å is *too close*, not better — a real haem protein holds the backbone 6–7 Å away. This figure was built for a claim we retracted (`RESULTS.md` §4). Use it to show the backbone recovering, not the metal distance |
