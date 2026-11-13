@@ -84,7 +84,12 @@ Reading so far:
 
 - **Tier A zero-shot transfer**, the actual target, has not been evaluated. All Stage 2 numbers
   above are B/C/D validation, a different chemistry from Tier A.
-- At ~2,750 steps Stage 2 will have seen about 0.4 epochs of its 6,271-site train set.
+- At ~2,750 optimizer steps Stage 2 will have seen about **2.8 epochs**: 2,750 × 8 (grad
+  accumulation, batch 1) ≈ 22,000 samples over a 7,839-sample plan (6,271 Stage 2 sites +
+  1,568 tmQM). This agrees with the log, where validation runs every 0.25 epoch and fires every
+  ~245 steps, so one epoch ≈ 980 steps. *Correction:* an earlier version of this report said
+  "about 0.4 epochs" because it left out the ×8 accumulation. Each training site has been seen
+  ~3 times, so the flat-to-worsening global metrics are not explained by too little exposure.
 
 ## Next steps
 
