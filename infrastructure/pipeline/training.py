@@ -294,17 +294,15 @@ def coordination_reference(item, feats, mol):
                 metal_rows.append(k); metal_els.append(sym)
     if not metal_rows:
         return None
+    # Token types index directly into residue_constants.resnames -- entity_constants builds
+    # token_types as rc.resnames + mc.token_names, so a protein token's three-letter name is
+    # rc.resnames[t]. There is no restypes_with_x / restype_1to3 in this package; assuming
+    # there was silently made every residue UNK, which found zero donors and quietly disabled
+    # the coordination term for every item.
+    import entity.residue_constants as rc
     tt = feats["token_type"]
     tt = tt.numpy() if hasattr(tt, "numpy") else np.asarray(tt)
-    three = ec.restypes_with_x if hasattr(ec, "restypes_with_x") else None
-    names = []
-    for t in tt:
-        t = int(t)
-        if three is not None and t < len(three):
-            names.append(ec.restype_1to3.get(three[t], "UNK")
-                         if hasattr(ec, "restype_1to3") else "UNK")
-        else:
-            names.append("UNK")
+    names = [rc.resnames[int(t)] if 0 <= int(t) < len(rc.resnames) else "UNK" for t in tt]
     don_el = protein_donor_elements(names)
     donor_rows = [k for k in range(len(is_mol))
                   if not is_mol[k] and don_el[k] in DONOR_ELEMENTS]
