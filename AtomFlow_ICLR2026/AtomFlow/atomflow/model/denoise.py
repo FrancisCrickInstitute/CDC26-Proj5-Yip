@@ -74,6 +74,19 @@ class FeatureEmbedder(nn.Module):
         self.linear_seq_z_j = Linear(seq_dim, c_z)
         self.linear_seq_s = Linear(seq_dim, c_m)
         self.linear_pair_z = Linear(pair_dim, c_z)
+        # PATCHED-METAL-PAIR: coordination channel, zero-initialised so the released model is
+        # reproduced exactly until these weights are trained. kwargs is used so an unpatched
+        # config (no metal_pair_dim) simply does not create the layer.
+        _mpd = kwargs.get("metal_pair_dim", 0)
+        if _mpd:
+            self.linear_metal_pair_z = Linear(_mpd, c_z)
+            import torch as _torch
+            with _torch.no_grad():
+                self.linear_metal_pair_z.weight.zero_()
+                if self.linear_metal_pair_z.bias is not None:
+                    self.linear_metal_pair_z.bias.zero_()
+        else:
+            self.linear_metal_pair_z = None
         distogram_lower = build_distogram_lower(**distogram_params)
         dist_dim = len(distogram_lower)
         if enable_sc:
@@ -121,6 +134,7 @@ class FeatureEmbedder(nn.Module):
         entity_type,
         sc_cb_pos=None,
         metal_feat=None,
+        metal_pair=None,
     ):
         t_emb = self.time_projector(t)
         if self.enable_sequence:
@@ -148,6 +162,9 @@ class FeatureEmbedder(nn.Module):
         pair_emb += seq_emb_i[..., None, :]
         pair_emb += seq_emb_j[..., None, :, :]
         pair_emb += self.linear_pair_z(pair_feat)
+        # Sibling of the line above: same target, separate weight, zero at initialisation.
+        if metal_pair is not None and self.linear_metal_pair_z is not None:
+            pair_emb += self.linear_metal_pair_z(metal_pair.type(pair_emb.dtype))
         if self.enable_sc:
             # print(calc_distogram(sc_cb_pos, self.distogram_lowers).shape)
             # print("sc_cb_pos")
@@ -503,7 +520,8 @@ class Denoise(nn.Module):
             extra_feat=batch["extra_feat"],
             pair_feat=batch["pair_feat"],
             entity_type=batch["entity_type"],
-            metal_feat=batch["metal_feat"] if "metal_feat" in batch else None
+            metal_feat=batch["metal_feat"] if "metal_feat" in batch else None,
+            metal_pair=batch["metal_pair"] if "metal_pair" in batch else None
         )
         pair_mask = batch["seq_mask"][..., :, None] * batch["seq_mask"][..., None, :]
 

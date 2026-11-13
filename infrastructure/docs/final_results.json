@@ -1,0 +1,93 @@
+{
+ "coord_on": {
+  "steps": 500,
+  "mse": [
+   727.2567,
+   537.6629
+  ],
+  "lig_total": [
+   0.1974,
+   0.1584
+  ],
+  "lig_bond_rmsd": [
+   0.2458,
+   0.2045
+  ],
+  "violation": [
+   22.272,
+   28.6193
+  ],
+  "graded_steps": 26,
+  "coord": [
+   1.7426,
+   0.3623
+  ],
+  "nearest": [
+   2.984,
+   1.401
+  ],
+  "cn3A": [
+   6.08,
+   7.62
+  ]
+ },
+ "coord_off": {
+  "steps": 500,
+  "mse": [
+   729.8572,
+   531.5735
+  ],
+  "lig_total": [
+   0.1974,
+   0.1646
+  ],
+  "lig_bond_rmsd": [
+   0.2436,
+   0.2146
+  ],
+  "violation": [
+   22.114,
+   28.0312
+  ],
+  "graded_steps": 0
+ },
+ "calibration": {
+  "gt_cb_metal_median": 4.75,
+  "gt_cb_metal_p10": 4.1,
+  "gt_cb_metal_p90": 5.61,
+  "gt_cb_metal_min": 0.91,
+  "threshold_used": 4.0,
+  "graded": 11,
+  "of_items": 163,
+  "target_used_donor_atom": 2.1,
+  "target_should_be_cbeta": 4.75,
+  "threshold_should_be": 6.0
+ },
+ "dataset": {
+  "items": 400,
+  "clusters": 60,
+  "largest_cluster": 59,
+  "kish_ess": 70.9,
+  "tier": "C",
+  "split": "train",
+  "min_metal_contacts": 2,
+  "rejected": {
+   "too_few_metal_protein_contacts": 1313,
+   "tier_not_requested": 761,
+   "split_is_excluded_similar_to_A": 363,
+   "split_is_test": 350,
+   "oversize": 112,
+   "split_is_val": 67,
+   "incomplete_ligand": 48
+  }
+ },
+ "parity": {
+  "HEM": "7db68d918278e3121b658fb040d630e2",
+  "ZN": "8d23d514bff06c1593ae87c8ebade161"
+ },
+ "jobs": {
+  "coord_on": 63968575,
+  "coord_off": 63968576,
+  "elapsed": "00:11:36"
+ }
+}

@@ -118,6 +118,12 @@ class FlowMatching(torch.nn.Module):
 
             is_mol = batch["entity_type"][..., ec.entity_type_order["molecule"]] == 1
             
+            # PATCHED-LIGAND-MODE: hold the supplied ligand conformer rigid when asked.
+            # The frame update below substitutes rigids_0 wherever fixed_mask is 1, so marking
+            # molecule tokens fixed keeps the ligand exactly as supplied and generates the
+            # protein around it. Default is unchanged (nothing fixed, ligand co-generated).
+            if getattr(self, "ligand_mode", "diffuse") == "fixed":
+                diffused_mask = diffused_mask * (~is_mol).to(diffused_mask.dtype)
             batch["diffused_mask"] = diffused_mask.to(batch_type)
             batch["fixed_mask"] = ((1 - diffused_mask) * batch["seq_mask"]).to(batch_type)
             batch["sc_cb_pos"] = torch.zeros_like(batch["pseudo_beta"]).to(batch_type)
@@ -237,6 +243,22 @@ class FlowMatching(torch.nn.Module):
             batch["atom14_atom_exists"]
             * atomtype_radius[batch["residx_atom14_to_atomFull"]]
         )
+        # --- BEGIN metal-aware ligand radii (07_patch_ligand_radii.py) ---
+        # Every ligand atom shares the atom type "*MolAtom", so the lookup above gave
+        # all of them the same 1.5 A placeholder. Replace it with a per-element radius
+        # taken per TOKEN (for molecule tokens token_type encodes the atomic number);
+        # metals carry their ionic radius, because a coordinated metal sits well inside
+        # its van der Waals contact distance. No tensor dimension changes: this is a
+        # torch.where over the same [..., N, 14] tensor, under the same existence mask.
+        token_radius = atom14_atom_radius.new_tensor(ec.token_radius)
+        lig_radius = token_radius[batch["token_type"].long()][..., None].expand_as(
+            atom14_atom_radius)
+        atom14_atom_radius = torch.where(
+            is_mol[..., None].bool().expand_as(atom14_atom_radius),
+            lig_radius * batch["atom14_atom_exists"],
+            atom14_atom_radius,
+        )
+        # --- END metal-aware ligand radii ---
 
         # Compute the between residue clash loss.
         # For ligand: no internal clash loss

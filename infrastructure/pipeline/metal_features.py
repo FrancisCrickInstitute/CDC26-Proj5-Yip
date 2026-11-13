@@ -22,6 +22,22 @@ The table below is curated reference chemistry, approximate by design: it exists
 the network a usable prior, not to be a reference work. Radii are ionic radii for the
 common oxidation state in roughly octahedral coordination; hardness is Pearson absolute
 hardness. Values are deliberately in one reviewable place so a chemist can correct them.
+
+Every row is audited by tests/test_metal_table_consistency.py, which checks geometry
+against coordination number, group and period against the atomic number, the d-electron
+count against group minus oxidation state, and the ionic radius against the Shannon
+(1976) effective CN-6 value. The conventions that audit enforces:
+  * ionic radii are Shannon effective radii at CN 6, high spin where the spin states
+    differ, even for rows whose preferred coordination number is not 6;
+  * d_electrons is the VALENCE d count, so s- and p-block rows carry 0 - Sn(II) and
+    Pb(II) do have a filled core d shell, but that is not what this field means;
+  * geometry and preferred coordination number must agree, with "other" the escape hatch
+    for coordination numbers that name no single geometry.
+The hardness column agrees with published Pearson absolute hardness for the listed ion on
+the s-block, group 10-12 and p-block rows. The values on V(IV), Cr(III), Mo(VI), W(VI),
+Ru(II) and Rh(III) were NOT checked against a numeric source and may belong to a different
+oxidation state (Cr(III) in particular looks like a Cr(II) value). They are left alone
+rather than replaced with a guess; hardness is a soft prior, not a geometric constraint.
 """
 import numpy as np
 
@@ -43,10 +59,18 @@ METAL_TABLE = {
     "FE": (8,  4, 2,  6, 0.78, 6, "octahedral",     7.2),
     "CO": (9,  4, 2,  7, 0.75, 6, "octahedral",     8.2),
     "NI": (10, 4, 2,  8, 0.69, 6, "octahedral",     8.5),
-    "CU": (11, 4, 2,  9, 0.73, 5, "square_planar",  8.3),
+    # Cu(II): CN 4 with square_planar, not CN 5. Square planar IS four-coordinate, so
+    # the old pair could not both be right. Protein Cu(II) is 4-6 coordinate with
+    # Jahn-Teller elongation of the axial pair: the equatorial four is the real geometric
+    # preference and the axial pair is the weak, variable part. The 4-coordinate reading
+    # keeps that information; CN 6 with "other" would discard the planarity and make Cu
+    # geometrically indistinguishable from Ca, Pb and Sn (audit 2026-11).
+    "CU": (11, 4, 2,  9, 0.73, 4, "square_planar",  8.3),
     "ZN": (12, 4, 2, 10, 0.74, 4, "tetrahedral",   10.9),
     "MO": (6,  5, 6,  0, 0.59, 6, "octahedral",     6.6),
     "W":  (6,  6, 6,  0, 0.60, 6, "octahedral",     6.5),
+    # Ru(II): Shannon has no Ru(II) entry; 0.68 A is the Shannon Ru(III) CN-6 radius,
+    # carried as a proxy and reported as unverified by the consistency test.
     "RU": (8,  5, 2,  6, 0.68, 6, "octahedral",     6.3),
     "RH": (9,  5, 3,  6, 0.67, 6, "octahedral",     6.0),
     "PD": (10, 5, 2,  8, 0.86, 4, "square_planar",  6.8),
@@ -56,6 +80,13 @@ METAL_TABLE = {
     "AU": (11, 6, 1, 10, 1.37, 2, "linear",         5.6),
     "HG": (12, 6, 2, 10, 1.02, 2, "linear",         7.7),
     "PB": (14, 6, 2,  0, 1.19, 6, "other",          8.5),
+    # Sn(II): UNVERIFIED, left at the value it has always had. A CN-6 Sn(II) radius could
+    # not be established from anything retrieved in session: the only thing confirmed was
+    # that the paper "On the effective ionic radii for the tin(II) cation" exists
+    # (ADS 2022JPCS..17110992S); no numeric value from it, and no Shannon CN-6 Sn(II)
+    # entry, was actually retrieved. An earlier revision of this row changed 1.18 -> 1.02 A
+    # citing that paper; the citation did not support the number and the change is retracted.
+    # The consistency test reports this row as unverified rather than asserting a radius.
     "SN": (14, 5, 2,  0, 1.18, 6, "other",          7.9),
 }
 TRANSITION = {"V","CR","MN","FE","CO","NI","CU","ZN","MO","W","RU","RH","PD","AG","CD",

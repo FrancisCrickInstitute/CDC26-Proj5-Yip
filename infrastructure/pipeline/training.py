@@ -88,7 +88,10 @@ def build_item_features(item, cfg, metal_features=True):
                 {"type": "molecule", "path": [item["ligand"]]},
             ],
             "is_distillation": False,
-            "resolution": float(item.get("resolution", 1.0)),
+            # The index now carries the real resolution from the manifest; it can be
+            # absent or null (not every entry has one), hence `or 1.0` rather than a
+            # default argument -- float(None) raises.
+            "resolution": float(item.get("resolution") or 1.0),
         },
         data_dir="",
         mode="train",
@@ -169,6 +172,7 @@ def predicted_token_positions(model_out):
 
 
 def step_loss(batch, model_out, fidelity=None, w_mse=1.0, w_ligand=1.0, w_violation=0.0,
+              coord=None, w_coord=0.0,
               fm=None):
     """Assemble the training loss. Returns (total, {term: float})."""
     import torch
@@ -199,6 +203,20 @@ def step_loss(batch, model_out, fidelity=None, w_mse=1.0, w_ligand=1.0, w_violat
         total = total + w_ligand * out["total"]
         for k, v in out.items():
             parts[("lig_" + k)] = float(v)
+
+    if coord is not None and w_coord > 0:
+        # The only term that asks the protein to grip the metal. The ligand fidelity terms
+        # above are rigid-motion invariant by construction and structurally cannot.
+        from pipeline.coordination_loss import coordination_loss
+        cl, cdiag = coordination_loss(
+            pred[0], coord["metal_rows"].to(pred.device),
+            coord["donor_rows"].to(pred.device), coord["target"].to(pred.device),
+            expect_contact=coord["expect_contact"])
+        total = total + w_coord * cl
+        parts["coord"] = float(cl)
+        parts["coord_nearest_donor"] = float(cdiag.get("min_nearest_donor", float("nan")))
+        parts["coord_number_3A"] = int(cdiag.get("coordination_number_3A", 0))
+        parts["coord_graded"] = bool(cdiag.get("graded", False))
 
     if w_violation > 0:
         if fm is None:
@@ -246,4 +264,61 @@ def ligand_reference(item, feats):
             "bond_len_range": [float(bond_len.min()), float(bond_len.max())] if len(bond_idx) else None,
             "max_sdf_vs_token_bond_diff": sdf_vs_token,
             "warnings": warnings}
+
+def coordination_reference(item, feats, mol):
+    """Token rows of metals and candidate protein donors, plus a per-metal target distance.
+
+    In TRAINING the residue identities are known, so donors are the real coordinating side
+    chains. At inference on a designed binder they are not -- every residue is UNK until
+    inverse folding -- which is why the pair feature treats the protein side as a candidate.
+
+    `expect_contact` is MEASURED from the reference structure, never assumed: four of five
+    sampled Tier A organometallic sites have no protein contact at all (nearest protein atom
+    4.45-5.67 A), and grading those against a coordination target would train the model to
+    break a correct answer.
+    """
+    import torch, numpy as np
+    import entity.entity_constants as ec
+    from pipeline.metal_features import METAL_TABLE
+    from pipeline.metal_pair_features import (target_distance, DONOR_ELEMENTS,
+                                              protein_donor_elements)
+    et = feats["entity_type"]
+    et = et.numpy() if hasattr(et, "numpy") else np.asarray(et)
+    is_mol = et[..., ec.entity_type_order["molecule"]] > 0.5
+    atoms = list(mol.GetAtoms())
+    metal_rows, metal_els, li = [], [], 0
+    for k in range(len(is_mol)):
+        if is_mol[k]:
+            sym = atoms[li].GetSymbol().strip().upper(); li += 1
+            if sym in METAL_TABLE:
+                metal_rows.append(k); metal_els.append(sym)
+    if not metal_rows:
+        return None
+    # Token types index directly into residue_constants.resnames -- entity_constants builds
+    # token_types as rc.resnames + mc.token_names, so a protein token's three-letter name is
+    # rc.resnames[t]. There is no restypes_with_x / restype_1to3 in this package; assuming
+    # there was silently made every residue UNK, which found zero donors and quietly disabled
+    # the coordination term for every item.
+    import entity.residue_constants as rc
+    tt = feats["token_type"]
+    tt = tt.numpy() if hasattr(tt, "numpy") else np.asarray(tt)
+    names = [rc.resnames[int(t)] if 0 <= int(t) < len(rc.resnames) else "UNK" for t in tt]
+    don_el = protein_donor_elements(names)
+    donor_rows = [k for k in range(len(is_mol))
+                  if not is_mol[k] and don_el[k] in DONOR_ELEMENTS]
+    if not donor_rows:
+        return None
+    gt = feats["pseudo_beta"]
+    tgt, nearest = [], float("inf")
+    for i, sym in zip(metal_rows, metal_els):
+        dd = sorted((float(torch.norm(gt[j] - gt[i])), don_el[j]) for j in donor_rows)
+        tgt.append(target_distance(sym, dd[0][1]))
+        nearest = min(nearest, dd[0][0])
+    return {"metal_rows": torch.tensor(metal_rows, dtype=torch.long),
+            "donor_rows": torch.tensor(donor_rows, dtype=torch.long),
+            "target": torch.tensor(tgt, dtype=torch.float32),
+            "expect_contact": bool(nearest <= 4.0),
+            "reference_nearest_donor": round(nearest, 3),
+            "n_metals": len(metal_rows), "n_donors": len(donor_rows),
+            "metals": metal_els}
 
