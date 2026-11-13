@@ -69,7 +69,18 @@ def load_weights(module, path: Path) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--atomflow-root", required=True)
-    ap.add_argument("--tierA-dir", required=True)
+    ap.add_argument("--tierA-dir", help="Tier A build dir; reads tierA_{test,val}.json")
+    ap.add_argument("--index", action="append",
+                    help="index json to take records from instead of the Tier A ones "
+                         "(repeatable); use with --data-dir")
+    ap.add_argument("--data-dir", help="root the --index ligand_path values resolve against")
+    ap.add_argument("--coord-guidance-scale", type=float, default=None,
+                    help="override cfg.gm.coord_guidance_scale (shipped default 0.20). The "
+                         "sampler applies this pull toward open metal coordination vectors at "
+                         "EVERY one of the 100 steps, independently of the trained weights, so "
+                         "0.0 separates a weights problem from a sampler problem.")
+    ap.add_argument("--no-preserve-core", action="store_true",
+                    help="disable the rigid-core Kabsch projection (shipped default: on)")
     ap.add_argument("--model", action="append", required=True, help="LABEL=PATH, repeatable")
     ap.add_argument("--site", action="append", required=True,
                     help="Tier A site id, repeatable (ligand taken from its ligand.sdf)")
@@ -95,10 +106,20 @@ def main() -> int:
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     out = Path(args.out_dir)
     (out / "pdb").mkdir(parents=True, exist_ok=True)
-    tdir = Path(args.tierA_dir)
 
-    index = {r["name"]: r for r in json.loads((tdir / "tierA_test.json").read_text())}
-    index.update({r["name"]: r for r in json.loads((tdir / "tierA_val.json").read_text())})
+    if args.index:
+        if not args.data_dir:
+            raise SystemExit("--index requires --data-dir")
+        tdir = Path(args.data_dir)
+        index = {}
+        for p in args.index:
+            index.update({r["name"]: r for r in json.loads(Path(p).read_text())})
+    else:
+        if not args.tierA_dir:
+            raise SystemExit("pass --tierA-dir, or --index with --data-dir")
+        tdir = Path(args.tierA_dir)
+        index = {r["name"]: r for r in json.loads((tdir / "tierA_test.json").read_text())}
+        index.update({r["name"]: r for r in json.loads((tdir / "tierA_val.json").read_text())})
     sites = []
     for s in args.site:
         if s not in index:
@@ -144,7 +165,10 @@ def main() -> int:
 
                     seed_all(args.seed + 7919 * k)      # noise draw inside sample()
                     with torch.no_grad():
-                        res = module.fm.sample(batch)
+                        res = module.fm.sample(
+                            batch,
+                            preserve_core=False if args.no_preserve_core else None,
+                            coord_guidance_scale=args.coord_guidance_scale)
 
                     full = res["prot_traj"]
                     final = {"prot_traj": full[:1], "denoise_traj": res["denoise_traj"],
@@ -152,8 +176,23 @@ def main() -> int:
                     pdb_str = get_generation_pdb(batch, final)
                     (out / "pdb" / f"{tag}.pdb").write_text(pdb_str)
                     if args.keep_traj:
+                        # get_generation_pdb() returns from INSIDE its frame loop
+                        # (atomflow_utils.py:486), so it emits only the first frame however
+                        # many you pass -- an earlier run's "_traj.pdb" files were silently
+                        # single-frame. Build the multi-model file one frame at a time and
+                        # number the MODEL records here; frame 0 is the FINAL structure
+                        # because sample() flips the stack before returning.
+                        chunks = []
+                        for fi in range(len(full)):
+                            one = get_generation_pdb(
+                                batch, {"prot_traj": full[fi:fi + 1],
+                                        "denoise_traj": res["denoise_traj"],
+                                        "violation": res["violation"]})
+                            body = "\n".join(l for l in one.splitlines()
+                                             if l.startswith(("ATOM", "HETATM", "TER")))
+                            chunks.append(f"MODEL     {fi:4d}\n{body}\nENDMDL")
                         (out / "pdb" / f"{tag}_traj.pdb").write_text(
-                            get_generation_pdb(batch, res))
+                            "\n".join(chunks) + "\nEND\n")
 
                     m = evaluate_generated_complex(pdb_text=pdb_str, ref_lig_coords=ref_lig,
                                                    core_group_id=cores)
@@ -162,7 +201,9 @@ def main() -> int:
                              a_subtype=rec.get("a_subtype"),
                              sampler_violation=res["violation"],
                              length=args.length, seconds=round(time.time() - t0, 1),
-                             pdb=f"pdb/{tag}.pdb")
+                             pdb=f"pdb/{tag}.pdb",
+                             coord_guidance_scale=args.coord_guidance_scale,
+                             preserve_core=not args.no_preserve_core)
                     results.append(m)
                     print(f"  {tag}: valid={m.get('valid')} "
                           f"pocket6A={m.get('pocket_residues_within_6A')} "
