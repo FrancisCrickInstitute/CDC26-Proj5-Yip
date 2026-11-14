@@ -29,6 +29,13 @@ from pathlib import Path
 
 import numpy as np
 import torch
+from rdkit import RDLogger
+
+# RDKit 2026.09 emits a GetValence deprecation warning through its C++ logger on every call
+# from the upstream featurisation, which PYTHONWARNINGS does not reach; it filled the
+# stage2_fix log to 100+ MB. Only the warning channel is muted: RDKit errors still print.
+# Module level so forked DataLoader workers inherit it.
+RDLogger.DisableLog("rdApp.warning")
 
 
 def main() -> int:
@@ -66,6 +73,10 @@ def main() -> int:
                          "almost never will at inference. Zeroing it for a fraction of samples "
                          "makes the model work in both regimes.")
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--resume-ckpt", default=None,
+                    help="Lightning checkpoint to resume from (restores weights, optimizer, "
+                         "global step and epoch). --init-ckpt is still loaded first but is "
+                         "overwritten by the resumed state.")
     args = ap.parse_args()
 
     root = Path(args.atomflow_root).resolve()
@@ -265,7 +276,7 @@ def main() -> int:
         val_check_interval=1.0 if args.smoke else 0.25,
         num_sanity_val_steps=0,
     )
-    trainer.fit(module, loader, val_loader)
+    trainer.fit(module, loader, val_loader, ckpt_path=args.resume_ckpt)
 
     # Skipped-record report. Worker processes keep their own counters, so the on-disk log
     # is the only aggregate that is actually true.

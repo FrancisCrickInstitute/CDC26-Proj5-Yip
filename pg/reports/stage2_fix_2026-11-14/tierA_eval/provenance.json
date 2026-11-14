@@ -1,0 +1,36 @@
+{
+ "models": {
+  "base": {
+   "path": "/nemo/project/proj-datachallenge/2026/proj5-yip/pg/organometallic/CDC26-Proj5-Yip-main/AtomFlow_ICLR2026/AtomFlow/checkpoint/atomflow.pt",
+   "loaded_as": "raw upstream checkpoint via weight surgery (new columns zero)"
+  },
+  "stage1_sel": {
+   "path": "/nemo/project/proj-datachallenge/2026/proj5-yip/pg/runs/stage1_tmqm/selection/atomflow_stage1_selected.pt",
+   "loaded_as": "organometallic-shaped state dict"
+  },
+  "stage2_s750": {
+   "path": "/nemo/project/proj-datachallenge/2026/proj5-yip/pg/runs/stage2/stage2-step=000750.ckpt",
+   "loaded_as": "lightning ckpt (global_step=750)"
+  },
+  "stage2_orig": {
+   "path": "/nemo/project/proj-datachallenge/2026/proj5-yip/pg/runs/stage2/stage2-step=002750.ckpt",
+   "loaded_as": "lightning ckpt (global_step=2750)"
+  },
+  "stage2_fix": {
+   "path": "/nemo/project/proj-datachallenge/2026/proj5-yip/pg/runs/stage2_fix/stage2-step=002750.ckpt",
+   "loaded_as": "lightning ckpt (global_step=2750)"
+  }
+ },
+ "baseline": "base",
+ "t_grid": [
+  0.1,
+  0.3,
+  0.5,
+  0.7,
+  0.9
+ ],
+ "draws": 2,
+ "seed": 2026,
+ "n_sites": 122,
+ "failures": {}
+}
