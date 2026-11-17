@@ -1,0 +1,83 @@
+[
+ {
+  "valid": true,
+  "num_ligand_atoms": 4,
+  "num_metals": 2,
+  "ligand_heavy_rmsd_A": 0.00034095626619561775,
+  "organometallic_core_rmsd_A": 0.00034095626619561775,
+  "pocket_residues_within_6A": 30,
+  "severe_intermolecular_clashes": 3,
+  "metals": [
+   {
+    "element": "FE",
+    "atomic_num": 26,
+    "intra_ligand_coord_count": 3,
+    "organometallic_mc_count": 0,
+    "mean_mc_bond_A": null,
+    "protein_donors_within_2p65A": 1,
+    "protein_cb_anchors_within_4p5A": 7,
+    "matched_polyhedron": "square_planar",
+    "polyhedron_angle_rmsd_deg": 34.05742394043889
+   },
+   {
+    "element": "FE",
+    "atomic_num": 26,
+    "intra_ligand_coord_count": 3,
+    "organometallic_mc_count": 0,
+    "mean_mc_bond_A": null,
+    "protein_donors_within_2p65A": 1,
+    "protein_cb_anchors_within_4p5A": 8,
+    "matched_polyhedron": "tetrahedral",
+    "polyhedron_angle_rmsd_deg": 35.62842308683381
+   }
+  ],
+  "model": "stage2_fix_s10000",
+  "site": "1rfs_FES",
+  "sample": 0,
+  "comp_id": null,
+  "metals_expected": null,
+  "a_subtype": null,
+  "sampler_violation": 1.3981258869171143,
+  "length": 100,
+  "seconds": 486.2,
+  "pdb": "pdb/stage2_fix_s10000__1rfs_FES__s0.pdb",
+  "coord_guidance_scale": null,
+  "preserve_core": true,
+  "coord_hints": null
+ },
+ {
+  "valid": true,
+  "num_ligand_atoms": 43,
+  "num_metals": 1,
+  "ligand_heavy_rmsd_A": 1.1322398689863522,
+  "organometallic_core_rmsd_A": 0.00045715950009009304,
+  "pocket_residues_within_6A": 46,
+  "severe_intermolecular_clashes": 32,
+  "metals": [
+   {
+    "element": "FE",
+    "atomic_num": 26,
+    "intra_ligand_coord_count": 4,
+    "organometallic_mc_count": 0,
+    "mean_mc_bond_A": null,
+    "protein_donors_within_2p65A": 1,
+    "protein_cb_anchors_within_4p5A": 9,
+    "matched_polyhedron": "trigonal_bipyramidal",
+    "polyhedron_angle_rmsd_deg": 16.687152148329627
+   }
+  ],
+  "model": "stage2_fix_s10000",
+  "site": "4h8p_HEM",
+  "sample": 0,
+  "comp_id": null,
+  "metals_expected": null,
+  "a_subtype": null,
+  "sampler_violation": 1.9349669218063354,
+  "length": 100,
+  "seconds": 1160.2,
+  "pdb": "pdb/stage2_fix_s10000__4h8p_HEM__s0.pdb",
+  "coord_guidance_scale": null,
+  "preserve_core": true,
+  "coord_hints": null
+ }
+]

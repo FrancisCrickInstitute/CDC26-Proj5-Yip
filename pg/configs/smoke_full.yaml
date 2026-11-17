@@ -1,0 +1,42 @@
+# Full-size smoke test: everything switched on at once.
+#   * all three sources mixed (SCOPe protein-only, PDBbind complexes, metal-ligand sites)
+#   * stage-1 model dimensions, triangular update on, 512-token budget
+#   * every loss term active: L_CFM positions + FAPE pp/pl/ll + distogram aux
+# The pl/ll FAPE terms and the metal-ligand tiers are exercised here for the first time.
+# Short run: proves it all composes and fits in memory, proves nothing scientific.
+data:
+  sources:
+    - {name: scope,    proportion: 0.34}
+    - {name: pdbbind,  proportion: 0.33}
+    - {name: finetune, proportion: 0.33, tiers: [B, C, D], usable_only: true}
+  split_col: split
+  train_split: train
+  val_split: val
+  max_tokens: 512
+  protein_only: false
+  cache_dir: /nemo/project/proj-datachallenge/2026/proj5-yip/pg/cache
+model: {c_s: 256, c_z: 128, n_blocks: 8, n_ipa: 4, n_head: 8, triangle: true, n_dist_bins: 64}
+loss:
+  clamp: 10.0
+  clamp_prob: 0.9
+  # MEASURED 2026-11-11: FAPE at the paper's weight (0.5) collapses training even with
+  # L_CFM present -- overfitting 10 real complexes goes flat at ~10-12 A at every t,
+  # worse than copying the input. L_CFM alone reaches 1.43 A at t=0.9. FAPE is therefore
+  # OFF by default; see pg/README.md. Paper values were pp/pl/ll = 0.5 (App. A.4).
+  alphas: {pos: 1.0, pp: 0.0, pl: 0.0, ll: 0.0, aux: 0.3, coord: 0.0}
+train:
+  out_dir: /nemo/project/proj-datachallenge/2026/proj5-yip/pg/runs/smoke_full
+  total_steps: 300
+  steps_per_epoch: 300
+  batch_size: 1
+  grad_accum: 10
+  num_workers: 6
+  lr: 1.0e-3
+  decay: 0.95
+  decay_every: 50000
+  clip_grad: 1.0
+  amp: true
+  log_every: 25
+  val_every: 150
+  ckpt_every: 1000000
+  seed: 2026

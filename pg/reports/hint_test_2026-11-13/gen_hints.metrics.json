@@ -1,0 +1,142 @@
+[
+ {
+  "valid": true,
+  "num_ligand_atoms": 13,
+  "num_metals": 1,
+  "ligand_heavy_rmsd_A": 0.5045161937087781,
+  "organometallic_core_rmsd_A": 0.0004352873449738328,
+  "pocket_residues_within_6A": 9,
+  "severe_intermolecular_clashes": 0,
+  "metals": [
+   {
+    "element": "RU",
+    "atomic_num": 44,
+    "intra_ligand_coord_count": 8,
+    "organometallic_mc_count": 6,
+    "mean_mc_bond_A": 2.295936706853968,
+    "protein_donors_within_2p65A": 0,
+    "protein_cb_anchors_within_4p5A": 1,
+    "matched_polyhedron": "haptic_sandwich_or_piano_stool",
+    "polyhedron_angle_rmsd_deg": null
+   }
+  ],
+  "model": "base",
+  "site": "1t3p_RU7",
+  "sample": 0,
+  "comp_id": "RU7",
+  "metals_expected": "RU",
+  "a_subtype": "transition_metal_organometallic",
+  "sampler_violation": 2.9408493041992188,
+  "length": 100,
+  "seconds": 165.8,
+  "pdb": "pdb/base__1t3p_RU7__s0.pdb",
+  "coord_guidance_scale": null,
+  "preserve_core": true,
+  "coord_hints": "34,67"
+ },
+ {
+  "valid": true,
+  "num_ligand_atoms": 7,
+  "num_metals": 1,
+  "ligand_heavy_rmsd_A": 0.00046790130184065724,
+  "organometallic_core_rmsd_A": 0.00046790130184065724,
+  "pocket_residues_within_6A": 6,
+  "severe_intermolecular_clashes": 0,
+  "metals": [
+   {
+    "element": "HG",
+    "atomic_num": 80,
+    "intra_ligand_coord_count": 1,
+    "organometallic_mc_count": 1,
+    "mean_mc_bond_A": 1.8855253909719698,
+    "protein_donors_within_2p65A": 0,
+    "protein_cb_anchors_within_4p5A": 0,
+    "matched_polyhedron": null,
+    "polyhedron_angle_rmsd_deg": null
+   }
+  ],
+  "model": "base",
+  "site": "1czs_PHG",
+  "sample": 0,
+  "comp_id": "PHG",
+  "metals_expected": "HG",
+  "a_subtype": "organo_main_group_Hg_Sn_Pb",
+  "sampler_violation": 3.2778680324554443,
+  "length": 100,
+  "seconds": 148.6,
+  "pdb": "pdb/base__1czs_PHG__s0.pdb",
+  "coord_guidance_scale": null,
+  "preserve_core": true,
+  "coord_hints": "34,67"
+ },
+ {
+  "valid": true,
+  "num_ligand_atoms": 13,
+  "num_metals": 1,
+  "ligand_heavy_rmsd_A": 1.2365168755004823,
+  "organometallic_core_rmsd_A": 0.0004932302026759127,
+  "pocket_residues_within_6A": 49,
+  "severe_intermolecular_clashes": 55,
+  "metals": [
+   {
+    "element": "RU",
+    "atomic_num": 44,
+    "intra_ligand_coord_count": 10,
+    "organometallic_mc_count": 8,
+    "mean_mc_bond_A": 2.2915399111351125,
+    "protein_donors_within_2p65A": 0,
+    "protein_cb_anchors_within_4p5A": 27,
+    "matched_polyhedron": "haptic_sandwich_or_piano_stool",
+    "polyhedron_angle_rmsd_deg": null
+   }
+  ],
+  "model": "stage2_s2750",
+  "site": "1t3p_RU7",
+  "sample": 0,
+  "comp_id": "RU7",
+  "metals_expected": "RU",
+  "a_subtype": "transition_metal_organometallic",
+  "sampler_violation": 8.221935272216797,
+  "length": 100,
+  "seconds": 324.4,
+  "pdb": "pdb/stage2_s2750__1t3p_RU7__s0.pdb",
+  "coord_guidance_scale": null,
+  "preserve_core": true,
+  "coord_hints": "34,67"
+ },
+ {
+  "valid": true,
+  "num_ligand_atoms": 7,
+  "num_metals": 1,
+  "ligand_heavy_rmsd_A": 0.0004523703428371991,
+  "organometallic_core_rmsd_A": 0.0004523703428371991,
+  "pocket_residues_within_6A": 49,
+  "severe_intermolecular_clashes": 14,
+  "metals": [
+   {
+    "element": "HG",
+    "atomic_num": 80,
+    "intra_ligand_coord_count": 1,
+    "organometallic_mc_count": 1,
+    "mean_mc_bond_A": 1.886508149995647,
+    "protein_donors_within_2p65A": 3,
+    "protein_cb_anchors_within_4p5A": 22,
+    "matched_polyhedron": "square_planar",
+    "polyhedron_angle_rmsd_deg": 40.163125610076385
+   }
+  ],
+  "model": "stage2_s2750",
+  "site": "1czs_PHG",
+  "sample": 0,
+  "comp_id": "PHG",
+  "metals_expected": "HG",
+  "a_subtype": "organo_main_group_Hg_Sn_Pb",
+  "sampler_violation": 8.866829872131348,
+  "length": 100,
+  "seconds": 406.0,
+  "pdb": "pdb/stage2_s2750__1czs_PHG__s0.pdb",
+  "coord_guidance_scale": null,
+  "preserve_core": true,
+  "coord_hints": "34,67"
+ }
+]

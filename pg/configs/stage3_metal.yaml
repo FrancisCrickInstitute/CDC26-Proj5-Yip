@@ -1,0 +1,46 @@
+# Stage 3 (this project, not the paper): fine-tune on metal-ligand sites, tiers B/C/D.
+#
+# Tier A is val/test only. `split` (NOT split_no_exclusion) keeps every protein homologous
+# to a Tier A site out of training -- using split_no_exclusion here would leak the test
+# proteins' homologs, which is the whole point of that column.
+#
+# This is the stage where the coordination head earns its keep: `coord` supervises which
+# residue coordinates each metal and at what distance, from metal_protein_contacts geometry.
+data:
+  sources:
+    - {name: finetune, proportion: 1.0, tiers: [B, C, D], usable_only: true}
+  split_col: split
+  train_split: train
+  val_split: val
+  max_tokens: 512
+  protein_only: false
+  cache_dir: /nemo/project/proj-datachallenge/2026/proj5-yip/pg/cache
+model: {c_s: 256, c_z: 128, n_blocks: 8, n_ipa: 4, n_head: 8, triangle: true, n_dist_bins: 64}
+loss:
+  clamp: 10.0
+  clamp_prob: 0.9      # fraction of batches with clamped FAPE; the rest are unclamped
+  # MEASURED 2026-11-11: FAPE at the paper's weight (0.5) collapses training even with
+  # L_CFM present -- overfitting 10 real complexes goes flat at ~10-12 A at every t,
+  # worse than copying the input. L_CFM alone reaches 1.43 A at t=0.9. FAPE is therefore
+  # OFF by default; see pg/README.md. Paper values were pp/pl/ll = 0.5 (App. A.4).
+  # coord: metal-protein coordination (contact BCE + distance). On here, off for stages
+  # 1-2 where there are few metal sites to learn from.
+  alphas: {pos: 1.0, pp: 0.0, pl: 0.0, ll: 0.0, aux: 0.3, coord: 1.0}
+train:
+  out_dir: /nemo/project/proj-datachallenge/2026/proj5-yip/pg/runs/stage3_metal
+  init_from: /nemo/project/proj-datachallenge/2026/proj5-yip/pg/runs/stage2_complex/final.pt
+  total_steps: 10000
+  steps_per_epoch: 1000
+  batch_size: 1
+  grad_accum: 10
+  num_workers: 8
+  lr: 3.0e-4              # lower than pre-training: small, redundant fine-tune set
+  decay: 0.95
+  decay_every: 50000
+  clip_grad: 1.0
+  amp: true
+  log_every: 50
+  val_every: 1000
+  val_items: 200
+  ckpt_every: 1000
+  seed: 2026

@@ -1,0 +1,22 @@
+--- atomflow/gm/flow/utils.py.bak	2026-11-12 14:25:19.479341000 +0000
++++ atomflow/gm/flow/utils.py	2026-11-12 14:25:19.724584000 +0000
+@@ -748,9 +748,16 @@
+     rigids_0,
+     diffused_mask
+ ):
+-    pred_dist_mat = torch.linalg.norm(
+-        rigids_pred[..., None, :, 4:] - rigids_pred[..., None, 4:], dim=-1
+-    )
++    # PATCHED: torch.linalg.norm has a 0/0 gradient where its input is exactly zero, and
++    # the diagonal of this difference is identically zero. The diagonal IS masked out below,
++    # but masking the FORWARD value does not help -- in backward, 0 * NaN = NaN. The result
++    # was a non-finite gradient in 1098 of 1100 parameters while the loss VALUE stayed
++    # finite, so training silently could not take a single step (measured on both
++    # ligand-only tmQM and real protein+ligand records). sqrt(sum of squares + eps) has a
++    # finite gradient everywhere and shifts the forward value by ~1e-6 A on the diagonal
++    # only, which is masked anyway.
++    _pred_delta = rigids_pred[..., None, :, 4:] - rigids_pred[..., None, 4:]
++    pred_dist_mat = torch.sqrt((_pred_delta ** 2).sum(-1) + 1e-12)
+ 
+     gt_dist_mat = torch.linalg.norm(
+         rigids_0[..., None, :, 4:] - rigids_0[..., None, 4:], dim=-1

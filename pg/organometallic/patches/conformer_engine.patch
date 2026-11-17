@@ -1,0 +1,16 @@
+--- atomflow/entity/conformer_engine.py.bak	2026-11-12 13:50:46.663122000 +0000
++++ atomflow/entity/conformer_engine.py	2026-11-12 13:50:47.045331000 +0000
+@@ -21,6 +21,13 @@
+ import numpy as np
+ from rdkit import Chem
+ from rdkit.Chem import AllChem, rdDistGeom
++
++# PATCHED: RDKit 2026.09 moved DoTriangleSmoothing out of rdkit.Chem.rdDistGeom
++# into rdkit.DistanceGeometry. Rebind it so both layouts work; without this the
++# whole SMILES -> 3D embedding path raises AttributeError on modern RDKit.
++if not hasattr(rdDistGeom, "DoTriangleSmoothing"):
++    from rdkit import DistanceGeometry as _DG
++    rdDistGeom.DoTriangleSmoothing = _DG.DoTriangleSmoothing
+ from rdkit.Geometry import Point3D
+ 
+ from entity import organometallic_constants as oc

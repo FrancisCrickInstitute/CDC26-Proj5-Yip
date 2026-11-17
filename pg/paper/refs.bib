@@ -1,0 +1,468 @@
+% Bibliography for the organometallic AtomFlow preprint.
+%
+% Every entry here was confirmed against a retrieved record (DOI, arXiv page, or
+% publisher page) rather than written from memory. Items that still need a human
+% check before submission are marked CHECK: and listed in paper/README.md.
+%
+% Four attribution traps worth knowing about, all handled correctly below:
+%  1. Skalse et al. is "Reward GAMING" in the NeurIPS proceedings and "Reward
+%     HACKING" on arXiv. The proceedings title is used here.
+%  2. Ho & Salimans classifier-free guidance was never a NeurIPS conference paper;
+%     only a short version appeared at a 2021 workshop. Cited as arXiv 2022.
+%  3. "Genie" does not appear in the title of the Genie paper.
+%  4. Krakovna et al. specification gaming is a blog post, not a paper.
+
+% ---------------- the model this work extends ----------------
+
+@article{liu2024atomflow,
+  title         = {Design of Ligand-Binding Proteins with Atomic Flow Matching},
+  author        = {Liu, Junqi and Li, Shaoning and Shi, Chence and Yang, Zhi and Tang, Jian},
+  journal       = {arXiv preprint arXiv:2409.12080},
+  year          = {2024},
+  eprint        = {2409.12080},
+  archivePrefix = {arXiv},
+  primaryClass  = {q-bio.BM},
+  note          = {A version was presented at the ICLR 2025 GEM workshop}
+}
+
+% ---------------- structure prediction backbone ----------------
+
+@article{jumper2021alphafold,
+  title   = {Highly accurate protein structure prediction with {AlphaFold}},
+  author  = {Jumper, John and Evans, Richard and Pritzel, Alexander and Green, Tim and Figurnov, Michael and Ronneberger, Olaf and Tunyasuvunakool, Kathryn and Bates, Russ and {\v{Z}}{\'\i}dek, Augustin and Potapenko, Anna and Bridgland, Alex and Meyer, Clemens and Kohl, Simon A. A. and Ballard, Andrew J. and Cowie, Andrew and Romera-Paredes, Bernardino and Nikolov, Stanislav and Jain, Rishub and Adler, Jonas and Back, Trevor and Petersen, Stig and Reiman, David and Clancy, Ellen and Zielinski, Michal and Steinegger, Martin and Pacholska, Michalina and Berghammer, Tamas and Bodenstein, Sebastian and Silver, David and Vinyals, Oriol and Senior, Andrew W. and Kavukcuoglu, Koray and Kohli, Pushmeet and Hassabis, Demis},
+  journal = {Nature},
+  volume  = {596},
+  number  = {7873},
+  pages   = {583--589},
+  year    = {2021},
+  doi     = {10.1038/s41586-021-03819-2}
+}
+
+@article{abramson2024alphafold3,
+  title   = {Accurate structure prediction of biomolecular interactions with {AlphaFold} 3},
+  author  = {Abramson, Josh and Adler, Jonas and Dunger, Jack and Evans, Richard and Green, Tim and Pritzel, Alexander and Ronneberger, Olaf and Willmore, Lindsay and Ballard, Andrew J. and Bambrick, Joshua and Bodenstein, Sebastian W. and Evans, David A. and Hung, Chia-Chun and O'Neill, Michael and Reiman, David and Tunyasuvunakool, Kathryn and Wu, Zachary and {\v{Z}}emgulyt{\.e}, Akvil{\.e} and Arvaniti, Eirini and Beattie, Charles and Bertolli, Ottavia and Bridgland, Alex and Cherepanov, Alexey and Congreve, Miles and Cowen-Rivers, Alexander I. and Cowie, Andrew and Figurnov, Michael and Fuchs, Fabian B. and Gladman, Hannah and Jain, Rishub and Khan, Yousuf A. and Low, Caroline M. R. and Perlin, Kuba and Potapenko, Anna and Savy, Pascal and Singh, Sukhdeep and Stecula, Adrian and Thillaisundaram, Ashok and Tong, Catherine and Yakneen, Sergei and Zhong, Ellen D. and Zielinski, Michal and {\v{Z}}{\'\i}dek, Augustin and Bapst, Victor and Kohli, Pushmeet and Jaderberg, Max and Hassabis, Demis and Jumper, John M.},
+  journal = {Nature},
+  volume  = {630},
+  number  = {8016},
+  pages   = {493--500},
+  year    = {2024},
+  doi     = {10.1038/s41586-024-07487-w}
+}
+
+@article{ahdritz2024openfold,
+  title   = {{OpenFold}: retraining {AlphaFold2} yields new insights into its learning mechanisms and capacity for generalization},
+  author  = {Ahdritz, Gustaf and Bouatta, Nazim and Floristean, Christina and Kadyan, Sachin and Xia, Qinghui and Gerecke, William and O'Donnell, Timothy J. and Berenberg, Daniel and Fisk, Ian and Zanichelli, Niccol{\`o} and Zhang, Bo and Nowaczynski, Arkadiusz and Wang, Bei and Stepniewska-Dziubinska, Marta M. and Zhang, Shang and Ojewole, Adegoke and Guney, Murat Efe and Biderman, Stella and Watkins, Andrew M. and Ra, Stephen and Lorenzo, Pablo Ribalta and Nivon, Lucas and Weitzner, Brian and Ban, Yih-En Andrew and Chen, Shiyang and Zhang, Minjia and Li, Conglong and Song, Shuaiwen Leon and He, Yuxiong and Sorger, Peter K. and Mostaque, Emad and Zhang, Zhao and Bonneau, Richard and AlQuraishi, Mohammed},
+  journal = {Nature Methods},
+  volume  = {21},
+  number  = {8},
+  pages   = {1514--1524},
+  year    = {2024},
+  doi     = {10.1038/s41592-024-02272-z}
+}
+
+% ---------------- flow matching ----------------
+
+@inproceedings{lipman2023flowmatching,
+  title     = {Flow Matching for Generative Modeling},
+  author    = {Lipman, Yaron and Chen, Ricky T. Q. and Ben-Hamu, Heli and Nickel, Maximilian and Le, Matt},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2023},
+  eprint    = {2210.02747},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{liu2023rectifiedflow,
+  title     = {Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow},
+  author    = {Liu, Xingchao and Gong, Chengyue and Liu, Qiang},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2023},
+  eprint    = {2209.03003},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{albergo2023interpolants,
+  title     = {Building Normalizing Flows with Stochastic Interpolants},
+  author    = {Albergo, Michael S. and Vanden-Eijnden, Eric},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2023},
+  eprint    = {2209.15571},
+  archivePrefix = {arXiv}
+}
+
+% ---------------- protein structure generative models ----------------
+
+@article{watson2023rfdiffusion,
+  title   = {De novo design of protein structure and function with {RFdiffusion}},
+  author  = {Watson, Joseph L. and Juergens, David and Bennett, Nathaniel R. and Trippe, Brian L. and Yim, Jason and Eisenach, Helen E. and Ahern, Woody and Borst, Andrew J. and Ragotte, Robert J. and Milles, Lukas F. and Wicky, Basile I. M. and Hanikel, Nikita and Pellock, Samuel J. and Courbet, Alexis and Sheffler, William and Wang, Jue and Venkatesh, Preetham and Sappington, Isaac and Torres, Susana V{\'a}zquez and Lauko, Anna and De Bortoli, Valentin and Mathieu, Emile and Ovchinnikov, Sergey and Barzilay, Regina and Jaakkola, Tommi S. and DiMaio, Frank and Baek, Minkyung and Baker, David},
+  journal = {Nature},
+  volume  = {620},
+  number  = {7976},
+  pages   = {1089--1100},
+  year    = {2023},
+  doi     = {10.1038/s41586-023-06415-8}
+}
+
+@article{ingraham2023chroma,
+  title   = {Illuminating protein space with a programmable generative model},
+  author  = {Ingraham, John B. and Baranov, Max and Costello, Zak and Barber, Karl W. and Wang, Wujie and Ismail, Ahmed and Frappier, Vincent and Lord, Dana M. and Ng-Thow-Hing, Christopher and Van Vlack, Erik R. and Tie, Shan and Xue, Vincent and Cowles, Sarah C. and Leung, Alan and Rodrigues, Jo{\~a}o V. and Morales-Perez, Claudio L. and Ayoub, Alex M. and Green, Robin and Puentes, Katherine and Oplinger, Frank and Panwar, Nishant V. and Obermeyer, Fritz and Root, Adam R. and Beam, Andrew L. and Poelwijk, Frank J. and Grigoryan, Gevorg},
+  journal = {Nature},
+  volume  = {623},
+  number  = {7989},
+  pages   = {1070--1078},
+  year    = {2023},
+  doi     = {10.1038/s41586-023-06728-8}
+}
+
+@inproceedings{yim2023framediff,
+  title     = {{SE(3)} diffusion model with application to protein backbone generation},
+  author    = {Yim, Jason and Trippe, Brian L. and De Bortoli, Valentin and Mathieu, Emile and Doucet, Arnaud and Barzilay, Regina and Jaakkola, Tommi},
+  booktitle = {Proceedings of the 40th International Conference on Machine Learning (ICML)},
+  series    = {PMLR},
+  volume    = {202},
+  pages     = {40001--40039},
+  year      = {2023},
+  eprint    = {2302.02277},
+  archivePrefix = {arXiv}
+}
+
+@article{yim2023frameflow,
+  title         = {Fast protein backbone generation with {SE(3)} flow matching},
+  author        = {Yim, Jason and Campbell, Andrew and Foong, Andrew Y. K. and Gastegger, Michael and Jim{\'e}nez-Luna, Jos{\'e} and Lewis, Sarah and Satorras, Victor Garcia and Veeling, Bastiaan S. and Barzilay, Regina and Jaakkola, Tommi and No{\'e}, Frank},
+  journal       = {arXiv preprint arXiv:2310.05297},
+  year          = {2023},
+  eprint        = {2310.05297},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{bose2024foldflow,
+  title     = {{SE(3)}-Stochastic Flow Matching for Protein Backbone Generation},
+  author    = {Bose, Avishek Joey and Akhound-Sadegh, Tara and Huguet, Guillaume and Fatras, Kilian and Rector-Brooks, Jarrid and Liu, Chenghao and Nica, Andrei Cristian and Korablyov, Maksym and Bronstein, Michael and Tong, Alexander},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2024},
+  eprint    = {2310.02391},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{lin2023genie,
+  title     = {Generating Novel, Designable, and Diverse Protein Structures by Equivariantly Diffusing Oriented Residue Clouds},
+  author    = {Lin, Yeqing and AlQuraishi, Mohammed},
+  booktitle = {Proceedings of the 40th International Conference on Machine Learning (ICML)},
+  series    = {PMLR},
+  volume    = {202},
+  year      = {2023},
+  eprint    = {2301.12485},
+  archivePrefix = {arXiv},
+  note      = {The model is named Genie in the text}
+}
+
+@article{dauparas2022proteinmpnn,
+  title   = {Robust deep learning-based protein sequence design using {ProteinMPNN}},
+  author  = {Dauparas, Justas and Anishchenko, Ivan and Bennett, Nathaniel and Bai, Hua and Ragotte, Robert J. and Milles, Lukas F. and Wicky, Basile I. M. and Courbet, Alexis and de Haas, Rob J. and Bethel, Neville and Leung, Philip J. Y. and Huddy, Timothy F. and Pellock, Sam and Tischer, Doug and Chan, Frederick and Koepnick, Bruce and Nguyen, Hannah and Kang, Alex and Sankaran, Banumathi and Bera, Asim K. and King, Neil P. and Baker, David},
+  journal = {Science},
+  volume  = {378},
+  number  = {6615},
+  pages   = {49--56},
+  year    = {2022},
+  doi     = {10.1126/science.add2187}
+}
+
+% ---------------- all-atom and cofactor-aware design ----------------
+
+@article{krishna2024rfaa,
+  title   = {Generalized biomolecular modeling and design with {RoseTTAFold} All-Atom},
+  author  = {Krishna, Rohith and Wang, Jue and Ahern, Woody and Sturmfels, Pascal and Venkatesh, Preetham and Kalvet, Indrek and Lee, Gyu Rie and Morey-Burrows, Felix S. and Anishchenko, Ivan and Humphreys, Ian R. and McHugh, Ryan and Vafeados, Dionne and Li, Xinting and Sutherland, George A. and Hitchcock, Andrew and Hunter, C. Neil and Kang, Alex and Brackenbrough, Evans and Bera, Asim K. and Baek, Minkyung and DiMaio, Frank and Baker, David},
+  journal = {Science},
+  volume  = {384},
+  number  = {6693},
+  pages   = {eadl2528},
+  year    = {2024},
+  doi     = {10.1126/science.adl2528}
+}
+
+@article{polizzi2020vdm,
+  title   = {A defined structural unit enables de novo design of small-molecule-binding proteins},
+  author  = {Polizzi, Nicholas F. and DeGrado, William F.},
+  journal = {Science},
+  volume  = {369},
+  number  = {6508},
+  pages   = {1227--1233},
+  year    = {2020},
+  doi     = {10.1126/science.abb8330}
+}
+
+@article{hou2025porphyrin,
+  title   = {De novo design of porphyrin-containing proteins as efficient and stereoselective catalysts},
+  author  = {Hou, Kaipeng and Huang, Wei and Qi, Miao and Tugwell, Thomas H. and Alturaifi, Turki M. and Chen, Yuda and Zhang, Xingjie and Lu, Lei and Mann, Samuel I. and Liu, Peng and Yang, Yang and DeGrado, William F.},
+  journal = {Science},
+  volume  = {388},
+  number  = {6747},
+  pages   = {665--670},
+  year    = {2025},
+  doi     = {10.1126/science.adt7268}
+}
+
+% CHECK: Nature online-first 2025-12-03 but issued in volume 649 (2026). DOI unambiguous.
+@article{kim2026metallohydrolases,
+  title   = {Computational design of metallohydrolases},
+  author  = {Kim, Donghyo and Woodbury, Seth M. and Ahern, Woody and Tischer, Doug and Kang, Alex and Joyce, Emily and Bera, Asim K. and Hanikel, Nikita and Salike, Saman and Krishna, Rohith and Yim, Jason and Pellock, Samuel J. and Lauko, Anna and Kalvet, Indrek and Hilvert, Donald and Baker, David},
+  journal = {Nature},
+  volume  = {649},
+  number  = {8095},
+  pages   = {246--253},
+  year    = {2026},
+  doi     = {10.1038/s41586-025-09746-w}
+}
+
+@article{lu2009metalloproteins,
+  title   = {Design of functional metalloproteins},
+  author  = {Lu, Yi and Yeung, Natasha and Sieracki, Nathan and Marshall, Nicholas M.},
+  journal = {Nature},
+  volume  = {460},
+  number  = {7257},
+  pages   = {855--862},
+  year    = {2009},
+  doi     = {10.1038/nature08304}
+}
+
+@article{yu2014metalloenzymes,
+  title   = {Protein Design: Toward Functional Metalloenzymes},
+  author  = {Yu, Fangting and Cangelosi, Virginia M. and Zastrow, Melissa L. and Tegoni, Matteo and Plegaria, Jefferson S. and Tebo, Alison G. and Mocny, Catherine S. and Ruckthong, Leela and Qayyum, Hira and Pecoraro, Vincent L.},
+  journal = {Chemical Reviews},
+  volume  = {114},
+  number  = {7},
+  pages   = {3495--3578},
+  year    = {2014},
+  doi     = {10.1021/cr400458x}
+}
+
+% ---------------- data ----------------
+
+@article{balcells2020tmqm,
+  title   = {The {tmQM} Dataset---Quantum Geometries and Properties of 86k Transition Metal Complexes},
+  author  = {Balcells, David and Skjelstad, Bastian Bjerkem},
+  journal = {Journal of Chemical Information and Modeling},
+  volume  = {60},
+  number  = {12},
+  pages   = {6135--6146},
+  year    = {2020},
+  doi     = {10.1021/acs.jcim.0c01041}
+}
+
+% CHECK: DOI, authors, journal, volume and pages confirmed; the title string was not
+% printed verbatim by any retrieved record. Confirm at the DOI before submitting.
+@article{kneiding2023tmqmg,
+  title   = {Deep learning metal complex properties with natural quantum graphs},
+  author  = {Kneiding, Hannes and Lukin, Ruslan and Lang, Lucas and Reine, Simen and Pedersen, Thomas Bondo and De Bin, Riccardo and Balcells, David},
+  journal = {Digital Discovery},
+  volume  = {2},
+  pages   = {618--633},
+  year    = {2023},
+  doi     = {10.1039/D2DD00129B}
+}
+
+% ---------------- metrics and structure validation ----------------
+
+@article{mariani2013lddt,
+  title   = {{lDDT}: a local superposition-free score for comparing protein structures and models using distance difference tests},
+  author  = {Mariani, Valerio and Biasini, Marco and Barbato, Alessandro and Schwede, Torsten},
+  journal = {Bioinformatics},
+  volume  = {29},
+  number  = {21},
+  pages   = {2722--2728},
+  year    = {2013},
+  doi     = {10.1093/bioinformatics/btt473}
+}
+
+@article{chen2010molprobity,
+  title   = {{MolProbity}: all-atom structure validation for macromolecular crystallography},
+  author  = {Chen, Vincent B. and Arendall, W. Bryan and Headd, Jeffrey J. and Keedy, Daniel A. and Immormino, Robert M. and Kapral, Gary J. and Murray, Laura W. and Richardson, Jane S. and Richardson, David C.},
+  journal = {Acta Crystallographica Section D},
+  volume  = {66},
+  number  = {1},
+  pages   = {12--21},
+  year    = {2010},
+  doi     = {10.1107/S0907444909042073}
+}
+
+@article{williams2018molprobity,
+  title   = {{MolProbity}: More and better reference data for improved all-atom structure validation},
+  author  = {Williams, Christopher J. and Headd, Jeffrey J. and Moriarty, Nigel W. and Prisant, Michael G. and Videau, Lizbeth L. and Deis, Lindsay N. and Verma, Vishal and Keedy, Daniel A. and Hintze, Bradley J. and Chen, Vincent B. and Jain, Swati and Lewis, Steven M. and Arendall, W. Bryan and Snoeyink, Jack and Adams, Paul D. and Lovell, Simon C. and Richardson, Jane S. and Richardson, David C.},
+  journal = {Protein Science},
+  volume  = {27},
+  number  = {1},
+  pages   = {293--315},
+  year    = {2018},
+  doi     = {10.1002/pro.3330}
+}
+
+@article{harding2006metaldistances,
+  title   = {Small revisions to predicted distances around metal sites in proteins},
+  author  = {Harding, Marjorie M.},
+  journal = {Acta Crystallographica Section D},
+  volume  = {62},
+  number  = {6},
+  pages   = {678--682},
+  year    = {2006},
+  doi     = {10.1107/S0907444906014594}
+}
+
+@article{zheng2008metalmining,
+  title   = {Data mining of metal ion environments present in protein structures},
+  author  = {Zheng, Heping and Chruszcz, Maksymilian and Lasota, Piotr and Lebioda, Lukasz and Minor, Wladek},
+  journal = {Journal of Inorganic Biochemistry},
+  volume  = {102},
+  number  = {9},
+  pages   = {1765--1776},
+  year    = {2008},
+  doi     = {10.1016/j.jinorgbio.2008.05.006}
+}
+
+% ---------------- loss is not sample quality ----------------
+
+@inproceedings{theis2016note,
+  title     = {A note on the evaluation of generative models},
+  author    = {Theis, Lucas and van den Oord, A{\"a}ron and Bethge, Matthias},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2016},
+  eprint    = {1511.01844},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{nichol2021improved,
+  title     = {Improved Denoising Diffusion Probabilistic Models},
+  author    = {Nichol, Alexander Quinn and Dhariwal, Prafulla},
+  booktitle = {Proceedings of the 38th International Conference on Machine Learning (ICML)},
+  series    = {PMLR},
+  volume    = {139},
+  pages     = {8162--8171},
+  year      = {2021},
+  eprint    = {2102.09672},
+  archivePrefix = {arXiv}
+}
+
+% CHECK: recent arXiv preprint; confirm it is still the best recent citation for
+% "loss improves while sample quality does not" before submitting.
+@article{razafindralambo2026ensembles,
+  title         = {When Are Two Scores Better Than One? Investigating Ensembles of Diffusion Models},
+  author        = {Razafindralambo, Rapha{\"e}l and Sun, R{\'e}my and Precioso, Fr{\'e}d{\'e}ric and Garreau, Damien and Mattei, Pierre-Alexandre},
+  journal       = {arXiv preprint arXiv:2601.11444},
+  year          = {2026},
+  eprint        = {2601.11444},
+  archivePrefix = {arXiv}
+}
+
+% ---------------- degenerate solutions to a specified objective ----------------
+
+@article{amodei2016concrete,
+  title         = {Concrete Problems in {AI} Safety},
+  author        = {Amodei, Dario and Olah, Chris and Steinhardt, Jacob and Christiano, Paul and Schulman, John and Man{\'e}, Dan},
+  journal       = {arXiv preprint arXiv:1606.06565},
+  year          = {2016},
+  eprint        = {1606.06565},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{skalse2022rewardgaming,
+  title     = {Defining and Characterizing Reward Gaming},
+  author    = {Skalse, Joar and Howe, Nikolaus H. R. and Krasheninnikov, Dmitrii and Krueger, David},
+  booktitle = {Advances in Neural Information Processing Systems 35 (NeurIPS)},
+  year      = {2022},
+  eprint    = {2209.13085},
+  archivePrefix = {arXiv},
+  note      = {The arXiv version is titled ``Defining and Characterizing Reward Hacking''}
+}
+
+@misc{krakovna2020specification,
+  title        = {Specification gaming: the flip side of {AI} ingenuity},
+  author       = {Krakovna, Victoria and Uesato, Jonathan and Mikulik, Vladimir and Rahtz, Matthew and Everitt, Tom and Kumar, Ramana and Kenton, Zac and Leike, Jan and Legg, Shane},
+  howpublished = {DeepMind blog post},
+  year         = {2020},
+  url          = {https://deepmind.google/discover/blog/specification-gaming-the-flip-side-of-ai-ingenuity/}
+}
+
+% ---------------- fine-tuning and forgetting ----------------
+
+@article{kirkpatrick2017ewc,
+  title   = {Overcoming catastrophic forgetting in neural networks},
+  author  = {Kirkpatrick, James and Pascanu, Razvan and Rabinowitz, Neil and Veness, Joel and Desjardins, Guillaume and Rusu, Andrei A. and Milan, Kieran and Quan, John and Ramalho, Tiago and Grabska-Barwinska, Agnieszka and Hassabis, Demis and Clopath, Claudia and Kumaran, Dharshan and Hadsell, Raia},
+  journal = {Proceedings of the National Academy of Sciences},
+  volume  = {114},
+  number  = {13},
+  pages   = {3521--3526},
+  year    = {2017},
+  doi     = {10.1073/pnas.1611835114}
+}
+
+@incollection{mccloskey1989catastrophic,
+  title     = {Catastrophic Interference in Connectionist Networks: The Sequential Learning Problem},
+  author    = {McCloskey, Michael and Cohen, Neal J.},
+  booktitle = {The Psychology of Learning and Motivation},
+  editor    = {Bower, Gordon H.},
+  volume    = {24},
+  pages     = {109--165},
+  publisher = {Academic Press},
+  year      = {1989}
+}
+
+% ---------------- guidance ----------------
+
+@inproceedings{dhariwal2021guidance,
+  title     = {Diffusion Models Beat {GAN}s on Image Synthesis},
+  author    = {Dhariwal, Prafulla and Nichol, Alexander},
+  booktitle = {Advances in Neural Information Processing Systems 34 (NeurIPS)},
+  year      = {2021},
+  eprint    = {2105.05233},
+  archivePrefix = {arXiv}
+}
+
+@article{ho2022cfg,
+  title         = {Classifier-Free Diffusion Guidance},
+  author        = {Ho, Jonathan and Salimans, Tim},
+  journal       = {arXiv preprint arXiv:2207.12598},
+  year          = {2022},
+  eprint        = {2207.12598},
+  archivePrefix = {arXiv},
+  note          = {A short version appeared at the NeurIPS 2021 Workshop on Deep Generative Models and Downstream Applications}
+}
+
+% ---------------- software ----------------
+
+@inproceedings{paszke2019pytorch,
+  title     = {{PyTorch}: An Imperative Style, High-Performance Deep Learning Library},
+  author    = {Paszke, Adam and Gross, Sam and Massa, Francisco and Lerer, Adam and Bradbury, James and Chanan, Gregory and Killeen, Trevor and Lin, Zeming and Gimelshein, Natalia and Antiga, Luca and Desmaison, Alban and K{\"o}pf, Andreas and Yang, Edward and DeVito, Zachary and Raison, Martin and Tejani, Alykhan and Chilamkurthy, Sasank and Steiner, Benoit and Fang, Lu and Bai, Junjie and Chintala, Soumith},
+  booktitle = {Advances in Neural Information Processing Systems 32 (NeurIPS)},
+  pages     = {8026--8037},
+  year      = {2019},
+  eprint    = {1912.01703},
+  archivePrefix = {arXiv}
+}
+
+@article{harris2020numpy,
+  title   = {Array programming with {NumPy}},
+  author  = {Harris, Charles R. and Millman, K. Jarrod and van der Walt, St{\'e}fan J. and Gommers, Ralf and Virtanen, Pauli and Cournapeau, David and Wieser, Eric and Taylor, Julian and Berg, Sebastian and Smith, Nathaniel J. and Kern, Robert and Picus, Matti and Hoyer, Stephan and van Kerkwijk, Marten H. and Brett, Matthew and Haldane, Allan and del R{\'i}o, Jaime Fern{\'a}ndez and Wiebe, Mark and Peterson, Pearu and G{\'e}rard-Marchant, Pierre and Sheppard, Kevin and Reddy, Tyler and Weckesser, Warren and Abbasi, Hameer and Gohlke, Christoph and Oliphant, Travis E.},
+  journal = {Nature},
+  volume  = {585},
+  number  = {7825},
+  pages   = {357--362},
+  year    = {2020},
+  doi     = {10.1038/s41586-020-2649-2}
+}
+
+% CHECK: replace with the Zenodo DOI of the PyTorch Lightning version actually used.
+@misc{falcon2019lightning,
+  title        = {{PyTorch Lightning}},
+  author       = {Falcon, William and {The PyTorch Lightning team}},
+  howpublished = {Zenodo},
+  year         = {2019},
+  doi          = {10.5281/zenodo.3828935},
+  note         = {\url{https://github.com/Lightning-AI/pytorch-lightning}}
+}
+
+% CHECK: RDKit has no canonical paper. Add the Zenodo DOI of the release used.
+@misc{rdkit,
+  title        = {{RDKit}: Open-source cheminformatics},
+  author       = {Landrum, Greg and {RDKit contributors}},
+  howpublished = {\url{https://www.rdkit.org}},
+  note         = {No canonical publication; cite the Zenodo DOI of the release used},
+  year         = {2026}
+}

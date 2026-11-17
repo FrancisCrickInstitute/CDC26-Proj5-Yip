@@ -1,0 +1,46 @@
+# Stage 1 (tmQM warm-up): validation analysis
+
+- metrics: `/nemo/project/proj-datachallenge/2026/proj5-yip/pg/runs/stage1_tmqm/lightning_logs/version_0/metrics.csv`
+- validation evaluations: 40 (steps 249–9999)
+- final export: atomflow_stage1_tmqm.pt
+- step checkpoints: 40, last `stage1-step=010000.ckpt`
+- checkpoint used to initialise Stage 2: val step 3749 (`stage1-step=003750.ckpt`)
+- recommended checkpoint by the smoothlddt-constrained rule: val step 3749 (smoothed val/loss 2.2709, smoothlddt 0.6316 vs threshold 0.6321; 13/40 admissible)
+
+| metric | first | last | best (step) | start~ | end~ | change | slope /1k ± SE | t |
+|---|---|---|---|---|---|---|---|---|
+| val/coord_fape | 0.7576 | 0.7520 | 0.7508 (5999) | 0.7588 | 0.7518 | -0.9% | -0.0005 ± 0.0001 | -6.9 |
+| val/distogram | 3.5800 | 3.3192 | 3.3007 (8499) | 3.6104 | 3.3358 | -7.6% | -0.0256 ± 0.0021 | -11.9 |
+| val/fape | 0.5579 | 0.5294 | 0.5294 (9999) | 0.5634 | 0.5319 | -5.6% | -0.0028 ± 0.0003 | -10.2 |
+| val/loss | 2.3246 | 2.2212 | 2.2203 (8499) | 2.3398 | 2.2290 | -4.7% | -0.0099 ± 0.0009 | -11.2 |
+| val/smoothlddt | 0.6278 | 0.6401 | 0.6250 (499) | 0.6276 | 0.6410 | +2.1% | +0.0016 ± 0.0002 | +10.4 |
+
+[Stage 1 (tmQM warm-up)] wrote /nemo/project/proj-datachallenge/2026/proj5-yip/pg/runs/stage1_tmqm/analysis
+# Stage 2 (B/C/D + 20% tmQM): validation analysis
+
+- metrics: `/nemo/project/proj-datachallenge/2026/proj5-yip/pg/runs/stage2/lightning_logs/version_0/metrics.csv`
+- validation evaluations: 7 (steps 244–1714)
+- final export: NONE (run did not finish)
+- step checkpoints: 6, last `stage2-step=001500.ckpt`
+- recommended checkpoint by the smoothlddt-constrained rule: val step 734 (smoothed val/loss 5.6021, smoothlddt 0.7264 vs threshold 0.7404; 4/7 admissible)
+
+| metric | first | last | best (step) | start~ | end~ | change | slope /1k ± SE | t |
+|---|---|---|---|---|---|---|---|---|
+| val/coord_fape | 0.6364 | 0.6217 | 0.5770 (1469) | 0.6172 | 0.6041 | -2.1% | -0.0157 ± 0.0142 | -1.1 |
+| val/coord_restraint | 1.3174 | 0.3778 | 0.3778 (1714) | 1.0691 | 0.6178 | -42.2% | -0.5790 ± 0.1960 | -3.0 |
+| val/distogram | 1.7422 | 1.7820 | 1.6179 (489) | 1.6647 | 1.7652 | +6.0% | +0.0717 ± 0.0492 | +1.5 |
+| val/fape | 2.2242 | 2.4675 | 2.0372 (734) | 2.1306 | 2.3713 | +11.3% | +0.1909 ± 0.0942 | +2.0 |
+| val/loss | 6.4106 | 4.9534 | 4.9319 (734) | 5.7251 | 5.3894 | -5.9% | -0.6675 ± 0.4068 | -1.6 |
+| val/smoothlddt | 0.7262 | 0.7529 | 0.7217 (489) | 0.7235 | 0.7517 | +3.9% | +0.0232 ± 0.0074 | +3.1 |
+| val/violation | 20.1250 | 13.9465 | 13.7912 (734) | 16.4213 | 17.6780 | +7.7% | -0.3051 ± 2.6180 | -0.1 |
+
+start~/end~ = mean of the first/last 3 evaluations. All metrics are losses (lower is better). |t| > ~2.5 is a trend beyond evaluation noise.
+[Stage 2 (B/C/D + 20% tmQM)] wrote /nemo/project/proj-datachallenge/2026/proj5-yip/pg/runs/stage2/analysis
+step,val/coord_fape,val/coord_restraint,val/distogram,val/fape,val/loss,val/smoothlddt,val/violation
+244,0.6364437341690063,1.3174419403076172,1.7422466278076172,2.2241976261138916,6.410594940185547,0.7261801958084106,20.124967575073242
+489,0.6159881949424744,1.1871979236602783,1.617862343788147,2.1303656101226807,5.832767009735107,0.721714198589325,15.347895622253418
+734,0.5991990566253662,0.7027220129966736,1.6339256763458252,2.037179708480835,4.931886196136475,0.7225752472877502,13.791171073913574
+979,0.604842483997345,1.213374376296997,1.6593273878097534,2.2804901599884033,6.041635036468506,0.7350587248802185,15.4666748046875
+1224,0.6135481595993042,1.0268820524215698,1.784913182258606,2.414851665496826,6.039594650268555,0.759793221950531,17.245500564575195
+1469,0.5770489573478699,0.4487127363681793,1.7288591861724854,2.231544017791748,5.175137042999268,0.7424933314323425,21.8419189453125
+1714,0.6216703057289124,0.3778199553489685,1.781975269317627,2.4674758911132812,4.953421115875244,0.7529230117797852,13.946507453918457
