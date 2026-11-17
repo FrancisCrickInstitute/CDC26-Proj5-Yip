@@ -1,0 +1,111 @@
+{
+  "run": "/nemo/project/proj-datachallenge/2026/proj5-yip/pg/runs/stage2",
+  "metrics": "/nemo/project/proj-datachallenge/2026/proj5-yip/pg/runs/stage2/lightning_logs/version_0/metrics.csv",
+  "n_val": 11,
+  "outcome": {
+    "last_step_ckpt": "stage2-step=002750.ckpt",
+    "n_step_ckpts": 11,
+    "log_highlights": [
+      "wrote /nemo/project/proj-datachallenge/2026/proj5-yip/pg/runs/stage1_tmqm/selection/atomflow_stage1_selected.pt",
+      "loaded ALREADY-UPGRADED checkpoint /nemo/project/proj-datachallenge/2026/proj5-yip/pg/runs/stage1_tmqm/selection/atomflow_stage1_selected.pt",
+      "trainable 5,735,992 / 5,736,024 params (freeze_pair_stack=False)",
+      "Non-trainable params: 32                                                        ",
+      "[2026-11-13T14:38:29.075] error: *** JOB 63953938 ON ga133 CANCELLED AT 2026-11-13T14:38:29 DUE TO TIME LIMIT ***"
+    ]
+  },
+  "per_metric": {
+    "val/coord_fape": {
+      "first": 0.6364437341690063,
+      "last": 0.5708730220794678,
+      "best": 0.5571956038475037,
+      "best_step": 2449,
+      "smoothed_start": 0.617210328578949,
+      "smoothed_end": 0.5742251475652059,
+      "change_pct": -6.964429955783654,
+      "slope_per_1k": -0.02272114461782027,
+      "slope_se": 0.0062453865885938094,
+      "t": -3.6380685639727686
+    },
+    "val/coord_restraint": {
+      "first": 1.3174419403076172,
+      "last": 0.34715843200683594,
+      "best": 0.30267536640167236,
+      "best_step": 2449,
+      "smoothed_start": 1.0691206256548564,
+      "smoothed_end": 0.3694759209950765,
+      "change_pct": -65.44113805972404,
+      "slope_per_1k": -0.40495791550248805,
+      "slope_se": 0.08281793349696452,
+      "t": -4.889737021961925
+    },
+    "val/distogram": {
+      "first": 1.7422466278076172,
+      "last": 1.671038031578064,
+      "best": 1.5477432012557983,
+      "best_step": 2449,
+      "smoothed_start": 1.6646782159805298,
+      "smoothed_end": 1.6397970914840698,
+      "change_pct": -1.4946506933055808,
+      "slope_per_1k": -0.013905787954525064,
+      "slope_se": 0.0291084648822722,
+      "t": -0.47772316440479984
+    },
+    "val/fape": {
+      "first": 2.2241976261138916,
+      "last": 2.18642520904541,
+      "best": 1.9187369346618652,
+      "best_step": 2449,
+      "smoothed_start": 2.1305809815724692,
+      "smoothed_end": 2.1287099520365396,
+      "change_pct": -0.0878178089503432,
+      "slope_per_1k": -0.016255051395225168,
+      "slope_se": 0.06342946055189982,
+      "t": -0.2562697404926661
+    },
+    "val/loss": {
+      "first": 6.410594940185547,
+      "last": 4.528780460357666,
+      "best": 4.036576271057129,
+      "best_step": 2449,
+      "smoothed_start": 5.725082715352376,
+      "smoothed_end": 4.5110823313395185,
+      "change_pct": -21.20494051129419,
+      "slope_per_1k": -0.7200275060197198,
+      "slope_se": 0.17347208013888693,
+      "t": -4.1506823774940855
+    },
+    "val/smoothlddt": {
+      "first": 0.7261801958084106,
+      "last": 0.6899535059928894,
+      "best": 0.6481299996376038,
+      "best_step": 2449,
+      "smoothed_start": 0.7234898805618286,
+      "smoothed_end": 0.6864254077275594,
+      "change_pct": -5.12301192180969,
+      "slope_per_1k": -0.019689793931752277,
+      "slope_se": 0.010846792905051332,
+      "t": -1.8152641157722091
+    },
+    "val/violation": {
+      "first": 20.124967575073242,
+      "last": 13.797860145568848,
+      "best": 11.936802864074707,
+      "best_step": 2449,
+      "smoothed_start": 16.421344757080078,
+      "smoothed_end": 14.117877324422201,
+      "change_pct": -14.02727649125529,
+      "slope_per_1k": -1.4191681290380584,
+      "slope_se": 1.0936286152482395,
+      "t": -1.29766916231972
+    }
+  },
+  "recommended": {
+    "val_step": 2694,
+    "smoothlddt_baseline": 0.7234898805618286,
+    "smoothlddt_threshold": 0.761622472733717,
+    "admissible": 11,
+    "smoothed_val_loss": 4.2826783657073975,
+    "smoothed_smoothlddt": 0.6690417528152466,
+    "fallback": false
+  }
+}

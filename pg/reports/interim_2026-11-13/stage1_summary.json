@@ -1,0 +1,115 @@
+{
+  "run": "/nemo/project/proj-datachallenge/2026/proj5-yip/pg/runs/stage1_tmqm",
+  "metrics": "/nemo/project/proj-datachallenge/2026/proj5-yip/pg/runs/stage1_tmqm/lightning_logs/version_0/metrics.csv",
+  "n_val": 40,
+  "outcome": {
+    "final_export": "atomflow_stage1_tmqm.pt",
+    "last_step_ckpt": "stage1-step=010000.ckpt",
+    "n_step_ckpts": 40,
+    "log_highlights": [
+      "  trainable columns  144: 164 of  167  model.feature_embedder.linear_seq_z_i.weight",
+      "  trainable columns  144: 164 of  167  model.feature_embedder.linear_seq_z_j.weight",
+      "  trainable columns  144: 164 of  167  model.feature_embedder.linear_seq_s.weight",
+      "  trainable columns    5:   9 of    9  model.feature_embedder.linear_pair_z.weight",
+      "  tensors with requires_grad: 4; params in them 86,656 / 5,736,024; EFFECTIVE trainable (masked columns only) 10,752 (0.187% of the model)",
+      "Non-trainable params: 5.6 M                                                     ",
+      "PASS: only the new organometallic columns changed; every protein-learned weight is bit-identical.",
+      "wrote /nemo/project/proj-datachallenge/2026/proj5-yip/pg/runs/stage1_tmqm/atomflow_stage1_tmqm.pt"
+    ]
+  },
+  "per_metric": {
+    "val/coord_fape": {
+      "first": 0.7575778961181641,
+      "last": 0.7519952654838562,
+      "best": 0.7508296966552734,
+      "best_step": 5999,
+      "smoothed_start": 0.7588287194569906,
+      "smoothed_end": 0.751845916112264,
+      "change_pct": -0.9202081004160437,
+      "slope_per_1k": -0.0005350660875188031,
+      "slope_se": 7.720547491820486e-05,
+      "t": -6.930416373782785
+    },
+    "val/distogram": {
+      "first": 3.5799996852874756,
+      "last": 3.3192148208618164,
+      "best": 3.3007190227508545,
+      "best_step": 8499,
+      "smoothed_start": 3.6104127566019693,
+      "smoothed_end": 3.335787534713745,
+      "change_pct": -7.6064771648628495,
+      "slope_per_1k": -0.025629647364088563,
+      "slope_se": 0.002148666949280762,
+      "t": -11.928161957658329
+    },
+    "val/fape": {
+      "first": 0.5579007267951965,
+      "last": 0.52936851978302,
+      "best": 0.52936851978302,
+      "best_step": 9999,
+      "smoothed_start": 0.5634421308835348,
+      "smoothed_end": 0.5318784316380819,
+      "change_pct": -5.601941621929794,
+      "slope_per_1k": -0.0027736744334952695,
+      "slope_se": 0.0002724634038008428,
+      "t": -10.17998892622911
+    },
+    "val/loss": {
+      "first": 2.324613094329834,
+      "last": 2.2212002277374268,
+      "best": 2.2203004360198975,
+      "best_step": 8499,
+      "smoothed_start": 2.3397785822550454,
+      "smoothed_end": 2.2290170987447104,
+      "change_pct": -4.733844661642498,
+      "slope_per_1k": -0.009940220759465143,
+      "slope_se": 0.00088417726015646,
+      "t": -11.242339299368734
+    },
+    "val/smoothlddt": {
+      "first": 0.6278471350669861,
+      "last": 0.6401395201683044,
+      "best": 0.6250019669532776,
+      "best_step": 499,
+      "smoothed_start": 0.6275955438613892,
+      "smoothed_end": 0.640958567460378,
+      "change_pct": 2.129241313086864,
+      "slope_per_1k": 0.0015798030159039518,
+      "slope_se": 0.00015208052625439715,
+      "t": 10.387937593412126
+    }
+  },
+  "selected_for_stage2": {
+    "val_step": 3749,
+    "ckpt_step": 3750,
+    "ckpt": "/nemo/project/proj-datachallenge/2026/proj5-yip/pg/runs/stage1_tmqm/stage1-step=003750.ckpt",
+    "rule": "lowest smoothed val/loss among smoothlddt-admissible evaluations",
+    "smoothlddt_baseline": 0.6275955438613892,
+    "sigma": 0.0027749434086656345,
+    "tolerance": 0.004531463610886841,
+    "smoothed": {
+      "val/loss": 2.270925203959147,
+      "val/smoothlddt": 0.6316230893135071,
+      "val/distogram": 3.4463935693105063,
+      "val/fape": 0.5438074866930643,
+      "val/coord_fape": 0.7547757228215536
+    },
+    "unconstrained_best_val_step": 9749,
+    "exported": "/nemo/project/proj-datachallenge/2026/proj5-yip/pg/runs/stage1_tmqm/selection/atomflow_stage1_selected.pt",
+    "tensors_differing_from_final": [
+      "model.feature_embedder.linear_seq_z_i.weight",
+      "model.feature_embedder.linear_seq_z_j.weight",
+      "model.feature_embedder.linear_seq_s.weight",
+      "model.feature_embedder.linear_pair_z.weight"
+    ]
+  },
+  "recommended": {
+    "val_step": 3749,
+    "smoothlddt_baseline": 0.6275955438613892,
+    "smoothlddt_threshold": 0.632127007472276,
+    "admissible": 13,
+    "smoothed_val_loss": 2.270925203959147,
+    "smoothed_smoothlddt": 0.6316230893135071,
+    "fallback": false
+  }
+}

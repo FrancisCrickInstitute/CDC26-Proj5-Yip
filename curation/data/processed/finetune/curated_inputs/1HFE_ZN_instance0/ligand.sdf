@@ -1,0 +1,18 @@
+
+     RDKit          3D
+
+  0  0  0  0  0  0  0  0  0  0999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 1 0 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 Zn -20.701000 15.033000 20.268000 0 CHG=2 VAL=-1
+M  V30 END ATOM
+M  V30 END CTAB
+M  END
+>  <unknown_formal_charge_indices>  (1) 
+[]
+
+>  <formal_charge_policy>  (1) 
+Explicit CCD values; unknown encoded as 0 with mask; no oxidation-state inference
+
+$$$$

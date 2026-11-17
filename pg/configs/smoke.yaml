@@ -1,0 +1,37 @@
+# Tiny end-to-end run: a few hundred items, small model, ~200 steps. For checking the
+# pipeline runs and the loss falls, NOT for any scientific claim.
+data:
+  sources:
+    - {name: scope,   proportion: 0.5, limit: 400}
+    - {name: pdbbind, proportion: 0.5, limit: 400}
+  split_col: split_no_exclusion
+  train_split: train
+  val_split: val
+  max_tokens: 256
+  protein_only: true
+  cache_dir: /nemo/project/proj-datachallenge/2026/proj5-yip/pg/cache
+model: {c_s: 128, c_z: 64, n_blocks: 2, n_ipa: 2, n_head: 4, triangle: true, n_dist_bins: 48}
+loss:
+  clamp: 10.0
+  clamp_prob: 0.9      # fraction of batches with clamped FAPE; the rest are unclamped
+  # MEASURED 2026-11-11: FAPE at the paper's weight (0.5) collapses training even with
+  # L_CFM present -- overfitting 10 real complexes goes flat at ~10-12 A at every t,
+  # worse than copying the input. L_CFM alone reaches 1.43 A at t=0.9. FAPE is therefore
+  # OFF by default; see pg/README.md. Paper values were pp/pl/ll = 0.5 (App. A.4).
+  alphas: {pos: 1.0, pp: 0.0, pl: 0.0, ll: 0.0, aux: 0.3, coord: 0.0}
+train:
+  out_dir: /nemo/project/proj-datachallenge/2026/proj5-yip/pg/runs/smoke
+  total_steps: 200
+  steps_per_epoch: 200
+  batch_size: 1
+  grad_accum: 1
+  num_workers: 4
+  lr: 1.0e-3
+  decay: 0.95
+  decay_every: 50000
+  clip_grad: 1.0
+  amp: true
+  log_every: 10
+  val_every: 100
+  ckpt_every: 100000
+  seed: 2026

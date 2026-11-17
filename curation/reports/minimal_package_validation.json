@@ -1,0 +1,10 @@
+{
+  "python_files": 12,
+  "curation_python_files": 9,
+  "m1_related_python_files": 3,
+  "manifest_rows": 7,
+  "files_identical_to_tested_release": 118,
+  "all_manifest_paths_exist": true,
+  "structure_or_code_changed_during_repackaging": false,
+  "github_modified": false
+}

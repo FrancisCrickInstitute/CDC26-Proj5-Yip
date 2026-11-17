@@ -1,0 +1,19 @@
+# Curation handoff validation only. Run with --modules m1.
+paths:
+  data: ../data
+  runs: ../validation_runs
+m1_preprocess:
+  sources: [finetune]
+  split_col: split
+  splits: []
+  tiers: []
+  a_subtypes: []
+  require_metal: true
+  fits_512: true
+  require_ligand_complete: true
+  require_curation_contract: true
+  max_resolution: 3.0
+  format: sdf
+  limit: 0
+m3_train:
+  backend: none

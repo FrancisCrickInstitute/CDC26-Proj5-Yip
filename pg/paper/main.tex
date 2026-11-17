@@ -1,0 +1,942 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\usepackage{microtype}
+
+\captionsetup{font=small,labelfont=bf}
+\sisetup{detect-weight=true,detect-family=true}
+
+\newcommand{\code}[1]{\texttt{\small #1}}
+
+\title{\bfseries Coordination-Aware Featurisation for Atomic Flow Matching:\\
+Extending AtomFlow to Organometallic Cofactors}
+
+% TODO before submission: replace the collective byline with the individual author list.
+% Order and affiliations go here; Prajwal Ghimire remains first and corresponding author.
+\author{%
+  Prajwal Ghimire\thanks{Correspondence: \href{mailto:prajwal.ghimire@crick.ac.uk}%
+  {prajwal.ghimire@crick.ac.uk}}\\[2pt]
+  \normalsize and the Crick Data Challenge 2026 Project 5 Team\\[6pt]
+  \normalsize The Francis Crick Institute, 1 Midland Road, London NW1 1AT, United Kingdom%
+}
+
+% Pinned rather than \today so the date does not drift on every rebuild.
+\date{17 November 2026}
+
+\begin{document}
+\maketitle
+
+% =====================================================================
+\begin{abstract}
+\noindent
+Generative models of protein structure have begun to treat small molecules as first-class
+tokens, but transition-metal centres remain outside what their featurisations can express.
+We examine AtomFlow \citep{liu2024atomflow}, a flow-matching model over unified
+protein--ligand tokens, and show by inspection of its released configuration that a metal
+enters only as an \emph{untyped geometric point}: the $80$ per-token input descriptors are
+RDKit topological and valence features containing no atomic number, electronegativity or
+radius; the per-element token type exists in the code but is switched off in the released
+model; and the five pair channels encode organic bond orders alone, with dative bonds mapped
+onto the ``unspecified'' channel. Coordination chemistry is therefore not merely unlearned
+but unrepresentable.
+
+We close that gap with a minimal, auditable extension. Four input projections are widened and
+the new columns zero-filled, adding $20$ organometallic token descriptors and $4$ pair
+channels while reproducing the upstream checkpoint bit-exactly on day zero. A two-stage
+schedule follows: a ligand-only warm-up on tmQM \citep{balcells2020tmqm} that trains
+\num{10752} parameters ($0.187\%$ of the model) under a column-slice gradient mask, then a
+metal-generic co-diffusion fine-tune on protein--cofactor complexes. The warm-up behaves
+exactly as designed --- the new columns grow monotonically from zero while every frozen
+parameter remains bit-identical across all $47$ checkpoints --- and the warmed-up model is
+statistically indistinguishable from the base model on held-out denoising.
+
+The second stage is where the interesting failure lives. It learns its stated objective,
+reducing the validation coordination restraint by $65.4\%$, while the structures it generates
+degrade catastrophically: mean severe clashes rise from $0$ to $131$ over the same seeds, as
+the chain collapses onto the metal to satisfy a distance restraint. Validation loss and
+generation quality move in \emph{opposite} directions, so selecting a checkpoint by validation
+loss selects close to the worst one. We trace the mechanism quantitatively: the steric term
+does contain protein--cofactor repulsion, but it is weighted $0.05$ against the restraint's
+$1.5$, and it inverts with noise level, so at the high-noise region where sampling begins the
+fine-tuned model is $\sim3\times$ worse than baseline while the summed loss still improves.
+Raising the steric weight tenfold restores physical plausibility ($131\to4.2$ mean clashes);
+an ablation attributes most of the recovery to that reweighting and a further $2$--$3\times$
+to blanking the coordination hint during training. Finally we show that the fine-tune's own
+objective is, on this generator's output, \emph{unmeasurable}: the model emits backbone and
+C$\beta$ only, so ten of the twelve atom types a metal-coordination metric counts can never be
+produced, and the two that can --- backbone N and O --- register only once the chain has collapsed
+onto the cofactor. Across every run, donor counts $\ge3$ co-occur with $14$--$278$ severe clashes,
+while every sterically corrected arm records $0$--$2$. Apparent coordination and structural sanity
+are anti-correlated by construction. We release the extension, the diagnosis and all negative
+results.
+\end{abstract}
+
+\vspace{0.5em}
+\noindent\textbf{Keywords:} flow matching; protein design; organometallic cofactors; metal
+coordination; objective specification; model selection
+
+% =====================================================================
+\section{Background}
+
+\subsection{Why metals are hard for current generative models}
+
+De novo protein design has moved quickly from backbone generation
+\citep{watson2023rfdiffusion,ingraham2023chroma,yim2023framediff,lin2023genie} to models that
+place a protein around a specified non-protein moiety
+\citep{krishna2024rfaa,liu2024atomflow}. Flow matching
+\citep{lipman2023flowmatching,liu2023rectifiedflow,albergo2023interpolants} has largely
+displaced score-based diffusion in this setting because its straight interpolant paths admit
+short, deterministic samplers \citep{yim2023frameflow,bose2024foldflow}.
+
+Metalloproteins are an obvious target: roughly a third of structurally characterised proteins
+bind a metal, and metal centres carry the chemistry in a large fraction of enzymes
+\citep{lu2009metalloproteins,yu2014metalloenzymes}. Recent successes are real but narrow ---
+designed metallohydrolases built from DFT-derived active-site geometries
+\citep{kim2026metallohydrolases}, and porphyrin-binding catalysts with histidine ligation
+\citep{hou2025porphyrin} --- and they lean on explicit, hand-specified site geometry rather
+than on a generative model that understands coordination. The same is true of the
+pre-deep-learning precedent: binding sites are specified as local geometric units assembled by
+hand \citep{polizzi2020vdm}. Empirical surveys of metal environments in deposited structures
+supply the target geometry such approaches rely on, and also warn how often deposited sites are
+incomplete or mis-assigned \citep{zheng2008metalmining,harding2006metaldistances}.
+
+The obstacle is representational. A metal is not a heavy carbon. Its coordination number,
+preferred polyhedron, oxidation state, $d$-electron count and donor preference (the hard/soft
+acid--base character) determine what geometry a binding site must present, and none of these
+is a function of molecular topology alone. A featurisation built from RDKit bond orders and
+valence counts --- which is what protein--ligand generative models typically inherit --- is
+blind to all of it.
+
+\subsection{What this paper does}
+
+We take AtomFlow as given and ask what the smallest honest extension is that lets it
+\emph{represent} coordination, then report what happens when it is trained. The contributions
+are:
+
+\begin{enumerate}\itemsep2pt
+  \item \textbf{A documented negative capability result} (Section~\ref{sec:cannot}): the
+    released AtomFlow featurisation cannot express metal identity or metal--protein
+    coordination, established from its configuration and tensor shapes rather than from
+    benchmark performance. The claim itself originates in this project's planning document; what
+    we add is the verification.
+  \item \textbf{A coordination-aware extension} (Section~\ref{sec:surgery}) that adds $20$
+    token descriptors and $4$ pair channels by widening four weight matrices and zero-filling,
+    with bit-exact day-zero parity against the upstream checkpoint.
+  \item \textbf{A two-stage training schedule} (Sections~\ref{sec:stage1}--\ref{sec:stage2})
+    whose first stage trains only the new columns, verified by column-norm tracking and
+    bit-identity assertions on everything else.
+  \item \textbf{A quantitative diagnosis of a degenerate objective}
+    (Section~\ref{sec:diagnosis}): the collapse is reproduced to three decimal places by a loss
+    decomposition, and the steric weight at which the ranking flips is located empirically.
+  \item \textbf{A fix and its ablation} (Section~\ref{sec:fix}), with every arm sampled on
+    identical sites and seeds.
+  \item \textbf{Two methodological warnings} (Sections~\ref{sec:ceiling}
+    and~\ref{sec:discussion}): on this model, checkpoint selection by validation loss is
+    anti-correlated with generation quality --- the concrete structural-biology instance of a
+    long-standing caution about evaluating generative models by likelihood
+    \citep{theis2016note,nichol2021improved} --- and the coordination metric we adopted from the
+    structural-biology literature is, on a backbone-only generator, anti-correlated with success
+    over most of its range.
+\end{enumerate}
+
+% =====================================================================
+\section{Methods}
+
+\subsection{Base model architecture}
+\label{sec:arch}
+
+AtomFlow represents a complex as a sequence of tokens: one per protein residue and one per
+ligand heavy atom. The operating variable throughout is \code{pseudo\_beta} --- C$\beta$ for
+protein tokens, the single atom position for molecule tokens. The released configuration
+(\num{5725272} parameters) composes OpenFold primitives \citep{ahdritz2024openfold,jumper2021alphafold}
+as follows.
+
+\begin{itemize}\itemsep2pt
+  \item \textbf{Feature embedder.} Builds the single representation as
+    \[
+      \mathrm{concat}\bigl[\,t_{\mathrm{emb}}(64),\ \mathrm{extra\_feat}(80),\
+      \mathrm{entity\_type}(2),\ \mathrm{fixed\_mask}(1)\,\bigr],
+    \]
+    i.e.\ $147$ input channels projected to $c_s=256$; and a pair input of $5$ channels
+    projected to $c_z=128$, plus relative-position encoding with $65$ bins.
+  \item \textbf{Input stack.} A distogram of the noisy coordinates is embedded to $c_t=64$ and
+    refined by a $2$-block pair stack, then pooled by pointwise attention.
+  \item \textbf{Core.} A $16$-block pair stack at $c_z=128$ with $4$ heads. Each block applies
+    triangular attention (starting and ending node) and triangular multiplication (outgoing and
+    incoming) plus a pair transition --- $18$ triangular blocks in total including the input
+    stack.
+  \item \textbf{Structure module.} Invariant point attention with $12$ heads, $c_{\mathrm{ipa}}=16$,
+    $4$ query/key points and $8$ value points, applied for $4$ iterations.
+  \item \textbf{Heads.} A distogram head over $90$ bins; the velocity/denoised-coordinate output.
+\end{itemize}
+
+Three properties of the released configuration are easy to misreport and matter for
+reproduction. First, an Evoformer stack is present in the configuration but
+\emph{never instantiated}: the core selector is set to the pair-stack branch, so the $16$-block
+pair stack is the core and the Evoformer parameters are dead configuration. Second, the four
+structure-module iterations share one parameter set rather than being four distinct blocks.
+Third, because only the pair representation is refined by the core, the single representation
+passes from the embedder to the structure module without an intervening update. The side-chain
+angle head is disabled and $\psi$ is fixed.
+
+\subsection{Flow-matching formulation}
+\label{sec:flow}
+
+The prior draws isotropic Gaussian noise scaled by $\sigma_{\mathrm{data}}=10$ and
+Kabsch-aligns it onto the ground-truth coordinates, which removes the global rigid-body
+component from the prior. The interpolant is linear,
+\begin{equation}
+  x_t \;=\; (1-t)\,x_{\mathrm{data}} \;+\; t\,x_{\mathrm{noise}},
+  \label{eq:interp}
+\end{equation}
+with the convention --- opposite to much of the flow-matching literature --- that $t=1$ is pure
+noise and $t=0$ is data. Training draws $t\sim\mathcal{U}(0.02,1.0)$ independently per example.
+Self-conditioning is used with probability $0.5$ during training and at every step of sampling.
+
+Sampling integrates a $100$-point linear schedule from $t=1$ to $t=0$ ($99$ model evaluations)
+with the deterministic update
+\begin{equation}
+  x_s \;\leftarrow\; \tfrac{s}{t}\,x_t \;+\; \bigl(1-\tfrac{s}{t}\bigr)\,\hat{x}_{\mathrm{data}},
+  \label{eq:step}
+\end{equation}
+after re-aligning the running noise onto the current prediction. Apart from the initial draw
+the trajectory is deterministic, which is what makes the paired comparisons in
+Section~\ref{sec:results} exact.
+
+\paragraph{Coordinate guidance.} A post-hoc edit, applied outside the network once per sampling
+step and independent of the trained weights. For each metal, target protein tokens are chosen
+(explicit hints first, otherwise the nearest unused tokens to an anchor placed
+\SI{3.65}{\angstrom} from the metal along an open coordination direction), and each selected
+C$\beta$ is moved toward its anchor by $\min(0.20\,|\delta|,\ \SI{0.35}{\angstrom})$, only when
+$|\delta|>\SI{0.40}{\angstrom}$ and only in the window $0.08\le t\le 0.88$. The default scale is
+$0.20$. Despite the name this is \emph{not} classifier or classifier-free guidance
+\citep{dhariwal2021guidance,ho2022cfg}: no gradient and no conditional model are involved, and
+the edit is applied to coordinates after the network has produced them. Setting the scale to
+zero is the control that separates a weights problem from a sampler problem, and we use it in
+Section~\ref{sec:diagnosis}.
+
+\paragraph{Rejection loop.} The sampler re-runs the entire trajectory from a fresh noise draw
+while the final steric \emph{violation} loss is non-finite or exceeds $20.0$, up to three
+attempts, emitting the last attempt regardless. Sampling wall-time is therefore a side-channel
+indicator of whether the loop fired.
+
+\subsection{Loss}
+\label{sec:loss}
+
+The training objective is a weighted sum of six terms. Table~\ref{tab:loss} gives the effective
+weights. One implementation detail is worth recording because it makes the shipped
+configuration misleading: the weight lookups use an \code{or}-fallback, so a configured weight
+of $0.0$ silently becomes the hard-coded default. The two configurations we compare therefore
+differ in exactly one effective weight.
+
+\begin{table}[t]
+\centering
+\caption{Effective loss weights. \code{coord\_fape} has no weight of its own: it enters as
+$w_{\mathrm{fape}}\times 0.5$ inside the FAPE term. The fine-tuning configuration differs from
+the shipped one in the steric weight alone.}
+\label{tab:loss}
+\small
+\begin{tabular}{llcc}
+\toprule
+term & what it measures & shipped & fine-tuning \\
+\midrule
+\code{fape}            & frame-aligned point error, clamp \SI{10}{\angstrom} & 1.0 & 1.0 \\
+\code{coord\_fape}     & FAPE restricted to tokens within \SI{5.5}{\angstrom} of a metal & 0.5 & 0.5 \\
+\code{distogram}       & cross-entropy over 90 distance bins & 0.3 & 0.3 \\
+\code{smoothlddt}      & $1-\mathrm{lDDT}$ \citep{mariani2013lddt}, 4 thresholds & 0.5 & 0.5 \\
+\code{coord\_restraint}& metal--donor distance well (Eq.~\ref{eq:restraint}) & 1.5 & 1.5 \\
+\code{violation}       & steric clash + peptide geometry & 0.1 & \textbf{0.05} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The coordination restraint.} A flat-bottomed well on the predicted C$\beta$-to-metal
+distance, with the well chosen so that a C$\beta$ at $3.10$--\SI{4.35}{\angstrom} corresponds to
+a donor atom at a physical $1.9$--\SI{2.3}{\angstrom} metal--ligand bond
+\citep{harding2006metaldistances}:
+\begin{equation}
+  \mathcal{L}_{\mathrm{coord}}
+  \;=\;
+  \frac{\sum_{(p,m)} h_{pm}\bigl[\,\mathrm{relu}(d_{\min}-d_{pm}) + \mathrm{relu}(d_{pm}-d_{\max})\,\bigr]}
+       {\sum_{(p,m)} h_{pm} + \varepsilon},
+  \qquad d_{\min}=3.10,\ d_{\max}=4.35~\si{\angstrom},
+  \label{eq:restraint}
+\end{equation}
+where $h_{pm}\in\{0,1\}$ is the \code{PROT\_METAL\_HINT} pair channel. The restraint is computed
+over exactly the pairs that channel marks, and over nothing else.
+
+\paragraph{The steric term.} We state this precisely because it is the crux of
+Section~\ref{sec:diagnosis} and is easy to get wrong. The \code{violation} term is the sum of an
+all-pairs soft-sphere clash loss and three peptide bond/angle terms. The clash loss operates over
+a single atom tensor that holds protein and cofactor atoms alike, with no entity-type mask, so
+\textbf{every protein-atom/cofactor-atom pair is included by construction}: protein--cofactor
+repulsion is present, not absent. Its threshold is $r_i+r_j-\SI{0.5}{\angstrom}$, with
+per-element van der Waals radii for cofactor atoms and, for any pair involving a metal, a floor
+of \SI{1.80}{\angstrom} so that genuine coordination is not scored as a clash. There is no
+attractive protein--cofactor term here; attraction lives only in Eq.~\ref{eq:restraint} and in
+the sampler's coordinate guidance.
+
+\subsection{What the base model cannot represent}
+\label{sec:cannot}
+
+The $80$ base per-token descriptors are built from fifteen RDKit properties: chirality,
+total degree, formal charge, implicit valence, hydrogen count, radical electrons, hybridisation,
+aromaticity, ring count, and ring-membership for sizes $3$ to $8$. \emph{None} encodes atomic
+number, element, period, group, electronegativity or radius. Two carbons and two irons with the
+same local connectivity are indistinguishable in this vector.
+
+Element identity does exist in the code as a per-element token type, but the released
+configuration disables the sequence branch, so the token type is passed in and discarded. The
+released tensor shapes corroborate this: the single input is $147 = 64+80+2+1$ channels, leaving
+no room for a $119$-way element one-hot, and the pair input is exactly the five organic bond
+orders. Decisively, RDKit's four dative bond types are all mapped onto the
+``unspecified'' pair channel, so even a perceived dative $M\!\leftarrow\!L$ bond is collapsed into
+the same channel as \emph{no information}, and there is no inter-entity channel of any kind.
+
+The accurate statement is therefore: a metal \emph{is} present as an untyped geometric point ---
+it is diffused, it enters FAPE and the distogram, and it has a steric radius --- but nothing
+tells the network which element it is or that it is coordinated. Coordination chemistry cannot
+be expressed by the base model.
+
+\subsection{Coordination-aware featurisation by weight surgery}
+\label{sec:surgery}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_architecture.pdf}
+\caption{\textbf{The extension.} (a) Base AtomFlow, unchanged and frozen below the input layer.
+(b) Everything this work adds is either an input column or a loss term: $20$ organometallic
+token descriptors and $4$ pair channels (one of which is the coordination hint that also serves
+as the restraint's mask), plus the coordination restraint and the steric term. The restraint is
+weighted $1.5$ against the steric term's $0.05$; repulsion is present but $30\times$ cheaper to
+violate, which is the degeneracy exploited in Section~\ref{sec:diagnosis}. (c) The two-stage
+schedule, with Tier A held out entirely.}
+\label{fig:arch}
+\end{figure}
+
+No modules are added. Four weight matrices are widened and the new columns zero-filled
+(Figure~\ref{fig:arch}a,b):
+
+\begin{center}
+\small
+\begin{tabular}{lll}
+\toprule
+tensor & shape & placement \\
+\midrule
+\code{linear\_seq\_s.weight}   & $[256,147]\to[256,167]$ & spliced at columns $144\!:\!164$ \\
+\code{linear\_seq\_z\_i.weight} & $[128,147]\to[128,167]$ & spliced at columns $144\!:\!164$ \\
+\code{linear\_seq\_z\_j.weight} & $[128,147]\to[128,167]$ & spliced at columns $144\!:\!164$ \\
+\code{linear\_pair\_z.weight}  & $[128,5]\to[128,9]$     & appended at columns $5\!:\!9$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The splice position is forced by the concatenation order of Section~\ref{sec:arch}: the new
+descriptors extend \code{extra\_feat} from $80$ to $100$, which sits immediately before the
+entity-type and fixed-mask channels, so appending at the end would misalign them.
+
+\paragraph{The 20 token descriptors} encode, per atom: metal and metalloid flags; period and
+IUPAC group; oxidation state; $d$-electron count; covalent and van der Waals radii; Pauling
+electronegativity; a three-way hard/soft acid--base one-hot; effective coordination number;
+open coordination sites; and a six-way ideal-geometry one-hot (linear, trigonal, tetrahedral,
+square planar, octahedral, haptic sandwich). Each continuous quantity is normalised by a fixed
+constant. Non-metals take a fallback branch using formal charge and degree.
+
+\paragraph{The 4 pair channels} are dative coordination ($M\!\leftarrow\!$N/O/S/P/Se/halide),
+organometallic $M$--C (sigma, carbene, carbonyl, cyano, alkynyl), haptic $\pi$
+($\eta^2$--$\eta^8$), and \code{PROT\_METAL\_HINT}, an off-diagonal protein-residue-to-metal
+coordination hint.
+
+\paragraph{Zero initialisation} means the widened model reproduces the upstream checkpoint
+bit-exactly on day zero, so a trained model is precisely ``upstream AtomFlow plus a learned
+organometallic correction''. This is asserted by a unit test that loads the raw upstream
+checkpoint into a legacy-shaped embedder and compares.
+
+\subsection{Stage 1: ligand-only warm-up}
+\label{sec:stage1}
+
+Stage 1 trains \emph{only} the new columns on tmQM \citep{balcells2020tmqm}, a corpus of
+transition-metal complexes with GFN2-xTB geometries. We keep complexes of $4$--$160$ atoms
+(median $63$) and split grouped by stoichiometry, giving \num{102557} training and \num{5434}
+validation complexes.
+
+Freezing cannot be expressed as \code{requires\_grad} on a module: freezing the layer would
+freeze the new columns too, and leaving it trainable would train the $147$ protein-learned
+columns alongside the $20$ new ones. We therefore disable gradients everywhere, re-enable them
+on the four widened tensors, and attach a backward hook that zeroes every gradient column
+outside the new slice. The effective trainable count is
+\begin{equation}
+  20\times(256+128+128) \;+\; 4\times 128 \;=\; 10\,240 + 512 \;=\; 10\,752,
+\end{equation}
+which is $0.187\%$ of the \num{5736024}-parameter widened model. We note this explicitly because
+the naive count --- the total size of the four tensors carrying \code{requires\_grad} --- is
+\num{86656}, about eight times larger, and the gradient mask holds the remaining \num{75904}
+bit-identical.
+
+Optimisation uses AdamW (learning rate \num{1e-4}, weight decay \num{1e-4}), cosine annealing to
+$0.1\times$ the initial rate over \num{10000} optimiser steps, gradient clipping at $1.0$ and
+full \code{float32}. Batch size is pinned to $1$ --- the feature embedder tiles the time
+embedding with a three-element specification against a two-dimensional tensor, which broadcasts
+only at $B=1$ --- with gradient accumulation of $8$. Validation and checkpointing run every $250$
+optimiser steps; epoch-end scheduling is useless here because a single epoch over \num{102557}
+complexes at batch size $1$ never completes within the job's time limit.
+
+\paragraph{Checkpoint selection.} Fixed before the curve was seen. With $\tilde{x}_i$ the centred
+three-point rolling mean, $L$ the validation loss and $S$ the smooth lDDT loss, define
+a baseline $B=\frac{1}{3}\sum_{i\le3}S_i$, a noise scale
+$\sigma=\mathrm{SD}(\{S_{i+1}-S_i\})/\sqrt{2}$, a tolerance $\tau=2\sigma\sqrt{2/3}$, and an
+admissible set $A=\{i:\tilde{S}_i\le B+\tau\}$. Select $i^{*}=\arg\min_{i\in A}\tilde{L}_i$,
+falling back to $\arg\min_i \tilde{S}_i$ if $A=\varnothing$. The rule exists because on this
+validation subset the loss falls largely through the distogram term while local geometry drifts
+worse, so the final checkpoint may trade geometry for distogram fit.
+
+\subsection{Stage 2: metal-generic co-diffusion}
+\label{sec:stage2}
+
+Stage 2 fine-tunes the whole model on protein--cofactor complexes drawn from the PDB, filtered
+to resolution $\le\SI{3.0}{\angstrom}$, complete ligands and $\le512$ tokens: \num{6271} training
+and $143$ validation sites in $641$ and $35$ sequence clusters respectively, with no cluster
+overlap. Twenty per cent of each epoch is ligand-only tmQM on a deterministic schedule, to resist
+forgetting the Stage 1 representation \citep{mccloskey1989catastrophic,kirkpatrick2017ewc};
+validation remains pure Stage 2. Optimiser settings follow Stage 1, with \num{10000} optimiser
+steps and nothing frozen. The coordination hint is perceived from ground-truth coordinates: the
+channel is set for every protein-token/metal pair whose closest donor atom lies within
+\SI{2.65}{\angstrom}.
+
+A held-out tier of cofactor sites, \textbf{Tier A} ($111$ test sites in $25$ clusters), is
+excluded from Stage 2 entirely and used only for zero-shot evaluation.
+
+\paragraph{The split was audited, not assumed.} The shared data package carries two split columns
+that are not interchangeable: one holds out every site sharing an MMseqs2 cluster with a Tier A
+site, the other keeps them in training and lets the model see Tier A homologues. Training under
+the wrong one cannot be repaired afterwards, because the contamination is already in the weights.
+We therefore audited our indices against the manifest rather than trusting them. All $6{,}271$
+training sites carry \code{split = train} under \emph{both} columns; the $641$ training and $35$
+validation clusters share none; the $111$ Tier A test sites are all \code{split = test}; and the
+number of training sites sharing a cluster with any Tier A site is \textbf{zero}. The Tier A
+results in Section~\ref{sec:results} are therefore genuinely zero-shot.
+
+\subsection{Generation and evaluation}
+\label{sec:eval}
+
+Generation designs a $100$-residue chain around a fixed cofactor. The random number generator is
+reseeded twice per (ligand, sample) so that every checkpoint receives an identical batch and
+identical initial noise; combined with the deterministic sampler
+(Section~\ref{sec:flow}) this makes every cross-checkpoint comparison exactly paired. The rigid
+organometallic core is projected onto its reference conformer at every sampling step, so core
+RMSD is partly imposed by construction and we do not report it as evidence of learning.
+
+Generated complexes are scored with four quantities. A \textbf{severe intermolecular clash} is a
+protein-atom/cofactor-atom pair closer than \SI{2.05}{\angstrom} (\SI{1.75}{\angstrom} if the
+cofactor atom is a metal); it is a pair count, not an atom count, and it is a different and
+stricter definition from the training-time steric term, which uses summed van der Waals radii.
+It is a deliberately blunt instrument compared with full all-atom validation
+\citep{chen2010molprobity,williams2018molprobity}, chosen because it needs no sequence and no
+side chains, which generated backbones do not have.
+\textbf{Pocket residues} are distinct protein residues with any atom within \SI{6}{\angstrom} of
+the cofactor. \textbf{Protein donors} counts donor-capable protein atoms within
+\SI{2.65}{\angstrom} of a metal --- this is the quantity the fine-tune exists to produce.
+\textbf{Sampler violation} is the training-time steric loss returned by the rejection loop.
+
+Tier A is evaluated as a paired denoising task rather than generatively: $t$ is fixed on a grid,
+noise is reseeded per (site, $t$, draw) so every model denoises identical inputs,
+self-conditioning is disabled for all models, and comparisons are made at the \emph{cluster}
+level with a $5000$-resample percentile bootstrap over clusters. The primary metrics
+(overall loss and the coordination restraint) and the ``better iff the $95\%$ interval lies
+entirely below zero'' rule were pre-specified.
+
+\paragraph{Implementation.} Models are implemented in PyTorch \citep{paszke2019pytorch} with
+PyTorch Lightning \citep{falcon2019lightning}; cheminformatics uses RDKit \citep{rdkit} and
+numerical work NumPy \citep{harris2020numpy}. Training ran on single A100 GPUs under SLURM in
+12-hour allocations, with resumption from the highest completed step.
+
+\paragraph{Two defects found and fixed.} Gradients were non-finite for $1098$ of $1100$
+parameter tensors while the loss \emph{value} was finite: the smooth lDDT term round-tripped
+rigid transforms through a quaternion conversion whose gradient is non-finite for some
+rotations, although the term reads only translations. Feeding translations directly fixed it.
+Separately, mmCIF chain identifiers longer than one character were truncated when writing PDB,
+which failed $101$ of $6414$ sites and, for $12$ of them, silently merged two chains onto one
+identifier. Chains are now renamed to enumerated single characters with the mapping retained.
+
+% =====================================================================
+\section{Results}
+\label{sec:results}
+
+\subsection{The surgery is exact and the freeze holds}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_surgery.pdf}
+\caption{\textbf{Stage 1 does exactly what it was designed to do.} (a) The norm of the new input
+columns, zero by construction at step $0$, grows monotonically and saturates. (b) The drift of
+the frozen columns is exactly $0$ at every checkpoint of both runs --- not small, but bitwise
+zero. (c) Stage 1 validation loss.}
+\label{fig:surgery}
+\end{figure}
+
+Figure~\ref{fig:surgery} reports the direct measurement rather than the training loss, which at
+batch size $1$ over complexes of $19$--$160$ atoms cannot resolve what \num{10752} parameters are
+doing. The new-column norm rises from exactly $0$ to $6.838$ over \num{10000} steps, with
+per-checkpoint increments decaying from $0.311$ to $0.034$ --- learning, then saturating. The
+frozen columns hold a norm of $226.707854$ with drift of exactly $0.00\mathrm{e}{+}00$ at all
+$47$ checkpoints across both runs. The selection rule chose step $3750$, with $13$ of $40$
+evaluations admissible, at a cost of $+0.042$ validation loss relative to the unconstrained
+optimum.
+
+The warmed-up model is also \emph{behaviourally} indistinguishable from base: on Tier A paired
+denoising every metric differs by at most $0.043$ with intervals spanning zero, and in generation
+it produces $0$ clashes with violation $3.06$--$3.18$ and pockets of $6$--$8$ residues, matching
+base. This exonerates the input-channel surgery and the frozen warm-up: whatever goes wrong next
+is Stage 2's doing.
+
+\subsection{Stage 2 learns its objective and destroys the structures}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_anticorrelation.pdf}
+\caption{\textbf{Validation and generation move in opposite directions.} (a,b) During Stage 2 the
+validation loss falls by $21.2\%$ and the coordination restraint --- the term the fine-tune
+exists to optimise --- by $65.4\%$. (c) Structures generated from those same checkpoints, on
+identical sites and seeds, degrade monotonically. Bars are means over $2$ Tier A sites $\times$ $2$
+draws; circles are the individual structures.}
+\label{fig:anti}
+\end{figure}
+
+Stage 2 reached step $2750$ of \num{10000} within its compute budget. By its own validation
+metrics it worked: loss $-21.2\%$, coordination restraint $-65.4\%$, metal-sphere FAPE $-7.0\%$,
+with global FAPE flat.
+
+Generating from those checkpoints tells the opposite story (Figure~\ref{fig:anti}c). Over two
+Tier A cofactors and two draws each, with seeds held identical across checkpoints, mean severe
+clashes go $0 \to 73.3 \to 131.0$ for base, step $2000$ and step $2750$; mean sampler violation
+$3.1 \to 23.8 \to 31.0$; mean pocket size $9.3 \to 74.5 \to 83.8$. Extended to four cofactors,
+the step-$2750$ checkpoint produces $58$--$695$ clashes per structure against base's $0$--$3$.
+
+The mechanism is visible in the fourth metric. The fine-tuned model \emph{does} achieve the
+objective --- $22$ protein donors within \SI{2.65}{\angstrom} across four structures, against $1$
+for base --- but it achieves it by collapsing the chain onto the metal. Nine donor atoms at
+\SI{2.65}{\angstrom} of a single mercury is not a coordination shell; it is a knot. Sampling time
+rose from $\sim\SI{170}{\second}$ to $319$--\SI{795}{\second}, the signature of the rejection loop
+exhausting its three attempts and emitting anyway.
+
+Because validation improves monotonically while structures degrade monotonically, the
+pre-specified selection rule recommends a checkpoint near the \emph{worst} available for the
+actual design task.
+
+\subsection{Diagnosis}
+\label{sec:diagnosis}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_diagnosis.pdf}
+\caption{\textbf{Why the summed loss cannot see the collapse.} (a) The steric term inverts with
+noise level: the fine-tuned model is better than base at low $t$ and roughly $3\times$ worse at
+$t=0.99$, which is exactly where sampling begins. Bands are interquartile ranges over $24$ sites.
+(b) Clash count along the sampling trajectory. With guidance on, clashes peak late and grow;
+with guidance off they peak early and partially resolve. (c) Weighted change in each loss term at
+$t=0.99$: the coordination gain outweighs the steric failure by roughly $10$ to $1$.}
+\label{fig:diag}
+\end{figure}
+
+Five controlled experiments (Figure~\ref{fig:diag}) identify the mechanism.
+
+\paragraph{The steric term inverts with noise level.} Evaluated on a fixed $t$ grid over $24$
+held-out sites, the fine-tuned model's steric violation is \emph{better} than base up to
+$t\approx0.5$ and about $3\times$ worse by $t=0.99$ ($16.5\to50.3$). Sampling starts at $t=1$, so
+generation begins in the regime where the fine-tune is worst --- and a training objective that
+samples $t\sim\mathcal{U}(0.02,1)$ averages that regime away.
+
+\paragraph{The weighting makes the trade rational.} Decomposing the change in loss at $t=0.99$
+reproduces the total to three decimal places: the coordination restraint contributes $-18.13$ and
+the steric term $+1.76$, with every other term below $0.15$. With weights $1.5$ against $0.05$, a
+$20\times$ coordination gain outweighs a $3\times$ steric failure by about $10$ to $1$. Sweeping
+the steric weight, the point at which the ranking flips is $w^{*}\approx0.52$, roughly ten times
+the shipped value. The collapse is thus not a bug but the correct solution to the stated problem:
+a textbook degenerate optimum of a proxy objective
+\citep{amodei2016concrete,skalse2022rewardgaming,krakovna2020specification}.
+
+\paragraph{The damage is in the weights; guidance prevents recovery.} At $t\approx1$, before
+guidance has acted, the fine-tuned model already produces $47$--$245$ clashes against $2$--$7$ for
+base and Stage 1 --- so the weights initiate the collapse. Disabling coordinate guidance at
+generation reduces clashes by $2.2$--$4.8\times$ ($278\to58$ and $58\to26$) but not to zero, and
+changes the trajectory shape: with guidance off, clashes peak early ($t\approx0.82$--$0.86$) and
+partially resolve; with guidance on they peak at $t\approx0.02$--$0.05$ and grow $4.6\times$. Two
+compounding causes, not one.
+
+\paragraph{It is not extrapolation.} Generating on Stage 2's \emph{own} validation cofactors is
+worse, not better: heme gives $695$ clashes with a pocket of $100$ of $100$ residues against
+base's $0$. Tier A is therefore not the decisive test, and we do not present it as one.
+
+\paragraph{The restraint is inactive exactly when it is needed.} The coordination hint channel is
+filled from ground-truth coordinates during training, but at generation there is no ground truth,
+so without explicit hints the channel is all-zero and the restraint --- the term that improved by
+$65.4\%$ --- is \emph{identically zero while sampling}. Supplying hints at generation recovers
+only partially and unevenly ($278\to55$, $58\to14$, $71\to28$) and does nothing at all for heme
+($695\to689$), while base with hints is unchanged at $0$. The train/generate mismatch is a
+contributing cause, not the primary one.
+
+\subsection{The fix, and which half of it works}
+\label{sec:fix}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_ablation.pdf}
+\caption{\textbf{Reweighting carries the fix; hint dropout adds to it.} (a) Severe clashes per
+site, log scale, all arms on identical sites and seeds. (b) Validation steric violation separates
+the three training runs in the same order as the structures. (c) The summed validation loss does
+not: over the steps both corrected arms cover, their losses differ by about $1\%$ while their
+steric violation differs by $93\%$.}
+\label{fig:fix}
+\end{figure}
+
+Two changes were made together: the steric weight was raised $0.05\to0.5$ (just below the
+measured $w^{*}$), and the coordination hint was blanked on half of training steps so the model
+cannot rely on a feature that vanishes at generation. A second run changed the weight alone,
+giving a clean attribution. All arms were sampled at the same optimiser step on the same four
+cofactors with the same seeds (Table~\ref{tab:arms}, Figure~\ref{fig:fix}).
+
+\begin{table}[t]
+\centering
+\caption{Severe clashes per generated structure (sample 0), identical sites and seeds. Mean
+sampler violation and pocket size over the four sites are given for context. The last column
+counts structures placing at least one protein donor within \SI{2.65}{\angstrom} of the metal.}
+\label{tab:arms}
+\small
+\begin{tabular}{lccccccc}
+\toprule
+& \multicolumn{4}{c}{severe clashes} & mean & mean & donors \\
+\cmidrule(lr){2-5}
+arm & Ru & Hg & [2Fe--2S] & heme & violation & pocket & $\ge1$ \\
+\midrule
+base (upstream)                 & 0 & 0 & 3 & 0 & 3.21 & 7.8 & 1/4 \\
+original fine-tune, step 2750   & 278 & 58 & 71 & 695 & 44.70 & 91.2 & 4/4 \\
+reweight only, step 5000        & 7 & 2 & 3 & 39 & 2.69 & 35.8 & 1/4 \\
+reweight + hint dropout, step 5000 & \textbf{3} & \textbf{1} & \textbf{1} & \textbf{12} & \textbf{1.36} & 29.5 & 0/4 \\
+reweight + hint dropout, step 10000 & 3 & 0 & 3 & 32 & 1.52 & 31.2 & 3/4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Reweighting does most of the work.} Alone it reduces clashes by $18$--$90\times$
+($278/58/71/695 \to 7/2/3/39$) and brings sampler violation to $1.4$--$3.7$, below base's
+$2.8$--$3.7$. Sampling time returns to $97$--\SI{351}{\second}, confirming the rejection loop
+largely stopped firing.
+
+\paragraph{Hint dropout is not inert.} The arm with both changes beats the reweighting-only arm
+at \emph{every one} of the six structures, by roughly $2$--$3\times$, and its validation steric
+violation runs at $3.04$ against $5.86$ over the same step range. We had pre-registered the
+opposite prediction --- that the two arms would coincide and the dropout could be dropped --- and
+we withdraw it.
+
+\paragraph{Validation loss cannot tell the two arms apart.} Over the steps both arms cover, the
+summed validation loss is $8.31$ and $8.40$, about $1\%$ apart, while validation steric violation
+is $3.04$ and $5.86$, $93\%$ apart (Figure~\ref{fig:fix}b,c). The summed objective is blind to
+precisely the quantity that separates the structures.
+
+\paragraph{More training does not help.} Trained to \code{max\_steps}, the corrected arm gives
+$3/0/3/32$ clashes against step $5000$'s $3/1/1/12$: three sites a wash, heme nearly tripled.
+Validation again gives no warning --- steric violation at step $9799$ is $2.99$ against $\sim2.8$
+near step $5000$, both inside the run's own scatter over $43$ evaluations.
+
+\subsection{Zero-shot transfer and generated structures}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{figures/fig6_structures.pdf}
+\caption{\textbf{Generated complexes, identical camera per row.} Each row is one cofactor; each
+column one checkpoint. Backbone trace coloured by arm, cofactor in grey, metal in gold. The
+collapse of the original fine-tune and its recovery under reweighting are visible directly; so is
+the fact that the corrected arms build a loose shell rather than a coordination sphere.}
+\label{fig:struct}
+\end{figure}
+
+On Tier A paired denoising (Table~\ref{tab:tiera}) the corrected fine-tune improves the steric
+term dramatically against base ($\Delta=-7.41$, $95\%$ CI $[-7.92,-6.90]$), improves the
+coordination restraint ($\Delta=-1.11$) and the overall loss ($\Delta=-1.90$), but is
+\emph{worse} on global FAPE ($+0.134$, interval excluding zero) and on local geometry
+($+0.055$). Zero-shot transfer to never-fine-tuned cofactors is therefore partial: the model
+carries its coordination behaviour across, and pays for it in backbone accuracy.
+
+\begin{table}[t]
+\centering
+\caption{Tier A zero-shot denoising, $111$ held-out sites in $25$ clusters, never fine-tuned on.
+$\Delta$ is against base with a $95\%$ cluster bootstrap interval; all columns are losses, so
+negative is better. \checkmark marks an interval entirely below zero.}
+\label{tab:tiera}
+\small
+\begin{tabular}{lcccc}
+\toprule
+model & loss & coord.\ restraint & violation & FAPE \\
+\midrule
+base (upstream)        & 6.187 & 1.763 & 10.222 & 1.857 \\
+Stage 1 selected       & 6.186 \,($-0.001$) & 1.756 \,($-0.007$) & 10.247 \,($+0.024$) & 1.861 \,($+0.004$) \\
+Stage 2 original, 2750 & 3.893 \,($-2.294$)\checkmark & 0.257 \,($-1.506$)\checkmark & 9.608 \,($-0.614$) & 1.847 \,($-0.010$) \\
+Stage 2 corrected, 2750& 4.289 \,($-1.898$)\checkmark & 0.649 \,($-1.114$)\checkmark & \textbf{2.817} \,($-7.405$)\checkmark & 1.991 \,($+0.134$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:struct} shows the structures themselves. The honest reading is that the corrected
+arms build a plausible cavity around the cofactor --- pockets of $19$--$46$ residues against
+base's $5$--$11$ --- without the crowding that produced the original's $65$--$100$-residue
+collapse. Whether they build a coordination shell cannot be read off these structures at all, for
+the reason given in Section~\ref{sec:ceiling}.
+
+\subsection{The objective is not unmet --- it is unmeasurable}
+\label{sec:ceiling}
+
+Across all three corrected arms, no generated structure places more than two protein donors
+within \SI{2.65}{\angstrom} of the metal, against $3$--$10$ for the collapsed model. Read naively
+that says the fine-tune failed at its own objective. It does not, and the reason is a ceiling in
+the generator that we should have identified before adopting the metric.
+
+\paragraph{The model cannot emit a side-chain donor.} \code{compute\_backbone} fills five of the
+$37$ atom slots per protein token --- N, CA, C, O and C$\beta$ --- and leaves the remaining $32$
+exactly zero; the writer masks zero coordinates away, and the residue type defaults to zero, so
+every residue is emitted as alanine. This is structural, not incidental: the side-chain angle head
+is disabled and $\psi$ is fixed (Section~\ref{sec:arch}), and sequence design exists only as a
+separate downstream step we did not run. We verified it across all $52$ generated structures in
+this work, spanning twelve run directories: the union of all ATOM names is exactly
+$\{\text{N},\text{CA},\text{C},\text{O},\text{C}\beta\}$ and the union of all residue names is
+$\{\text{ALA}\}$.
+
+\paragraph{So ten of the twelve atom types the metric counts can never appear.} The donor
+criterion (Section~\ref{sec:eval}) counts ND1, NE2, SG, OD1, OD2, OE1, OE2, SD, OG, OG1, O and N.
+Only the backbone O and N are reachable. Every side-chain donor that actually performs metal
+coordination in real metalloproteins --- histidine, cysteine, aspartate, glutamate, methionine,
+serine, threonine --- is outside the output space.
+
+\paragraph{And the two reachable atoms register only under collapse.} A backbone N or O reaches
+\SI{2.65}{\angstrom} of a metal when the chain wraps it. Across every generation run in this work
+the association is monotone (Table~\ref{tab:ceiling}): every structure with three or more donors
+carries $14$--$278$ severe clashes and sampler violation $7.9$--$54.0$, while every sterically
+corrected arm records $0$--$2$ donors with violation $1.2$--$3.7$.
+
+\begin{table}[t]
+\centering
+\caption{Donor count against structural quality, pooled over all $52$ generated structures. The
+metric rewards exactly the collapse the correction removes.}
+\label{tab:ceiling}
+\small
+\begin{tabular}{cccl}
+\toprule
+donors $<\SI{2.65}{\angstrom}$ & severe clashes & sampler violation & arm \\
+\midrule
+$9$--$10$ & 58--85  & 18.3--51.4 & original fine-tune \\
+$3$--$4$  & 135--278 & 29.1--54.0 & original fine-tune \\
+$2$       & 689      & 56.5       & original + coordination hints \\
+$0$--$2$  & 0--39    & 1.2--3.7   & corrected arms (all three) \\
+$0$--$1$  & 0--3     & 2.8--3.7   & base \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The corrected arms therefore score low on this metric \emph{because} their sterics improved, not
+as evidence against coordination. The step-\num{10000} observation we would otherwise have
+reported as encouraging --- five of six structures placing one donor, against one of six at step
+$5000$ --- is a backbone atom moving closer to the metal, which on this evidence is a mild warning
+rather than progress.
+
+\paragraph{What follows.} Whether the extension learned coordination is \emph{not determined} by
+this work, in either direction. Settling it requires side-chain placement --- a sequence-design
+step such as \citet{dauparas2022proteinmpnn} followed by repacking --- and a metric defined over
+side-chain donors and realised coordination geometry rather than over whatever atoms the generator
+happens to emit. We state this as a defect in our evaluation design, not as a result.
+
+\paragraph{A related reading artefact.} Several rows of our uncorrected results carry sampler
+violation far above the rejection loop's threshold of $20.0$ ($29.1$ to $56.5$). By
+Section~\ref{sec:flow} that means the loop ran all three permitted attempts, failed each time, and
+emitted the last structure regardless. Those rows are structures the sampler's own acceptance
+criterion rejected. The corrected arms ($1.2$--$3.7$) pass on the first attempt.
+
+% =====================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Representation was necessary and is not sufficient.} The extension does what it set
+out to do. Coordination chemistry is now expressible: the model receives oxidation state,
+$d$-electron count, donor preference and ideal geometry per atom, and dative, organometallic and
+haptic bonds as distinct pair channels rather than as ``unspecified''. The warm-up learns those
+columns while provably disturbing nothing else, and the resulting model is indistinguishable from
+upstream AtomFlow until it is fine-tuned. Having a representation is a precondition for learning
+coordination. Whether it produced coordination we cannot say, because the generator's output space
+does not contain the atoms that would show it (Section~\ref{sec:ceiling}).
+
+\paragraph{Measure what the generator can emit.} The ceiling we hit is a general trap and it is
+worth stating as a rule. We adopted a donor-distance criterion from the structural-biology
+literature, where it is the right measurement, without checking it against the generator's output
+space. Ten of its twelve atom types were unreachable, and the two that remained were reachable
+only through the failure mode we were trying to remove --- so the metric was anti-correlated with
+success over most of its range. A metric for a generative model has to be defined over what that
+model actually produces; otherwise, as here, a genuine improvement reads as a regression.
+
+\paragraph{The failure is a specification failure, not an optimisation failure.} Stage 2 did not
+fail to minimise its objective --- it minimised it very effectively. A flat-bottomed distance
+restraint between protein and metal, weighted $30\times$ above the steric term that opposes it,
+has an optimum in which the chain wraps the metal. The model found it. This is the structural
+biology instance of a pattern named elsewhere as reward gaming or specification gaming
+\citep{amodei2016concrete,skalse2022rewardgaming,krakovna2020specification}: the literal
+specification was satisfied and the intended outcome was not. The practical lesson is narrow and
+transferable --- an attractive geometric restraint needs an exclusion term of comparable weight,
+and ``comparable'' should be measured, not guessed. Here the measured flip point was $\sim10\times$
+the shipped weight.
+
+\paragraph{Validation loss is the wrong model-selection signal here.} Three times in this project
+the summed validation loss failed to track generation quality: it improved monotonically while
+structures collapsed; it was flat across a checkpoint range in which heme clashes tripled; and it
+differed by $1\%$ between two arms whose structures differ by $2$--$3\times$. The caution that
+likelihood and sample quality are largely independent in high dimensions is old
+\citep{theis2016note} and has a diffusion-specific precedent \citep{nichol2021improved}, but it is
+not yet standard practice in structure generation, where checkpoint selection by validation loss
+is routine; recent work in image diffusion continues to find interventions that improve the
+score-matching loss without improving sample quality \citep{razafindralambo2026ensembles}. A
+single decomposed term --- here the steric violation --- tracked structure quality in every case
+where the summed loss did not. We would now select checkpoints on a physical
+plausibility metric computed on \emph{generated} structures, and treat the training loss as a
+diagnostic rather than a criterion.
+
+\paragraph{Evaluate where you sample.} The steric term inverted with noise level, and the
+inversion was invisible to a training objective that averages over $t\sim\mathcal{U}(0.02,1)$ and
+to a validation protocol that did the same. Because sampling begins at $t=1$, the only region
+that matters for generation was the one region where the fine-tune was worse. Any evaluation of a
+flow or diffusion model intended for generation should be resolved by noise level, not averaged
+over it.
+
+\paragraph{Concurrent work within the same project.} This extension was built alongside three
+other efforts in the same team, and several of its components were arrived at independently
+elsewhere. We record that here rather than claim priority. The premise of
+Section~\ref{sec:cannot} --- that AtomFlow's network never sees which element a ligand atom is,
+because the token-type one-hot is dropped and the $80$ RDKit descriptors make Zn$^{2+}$,
+Mg$^{2+}$ and Ca$^{2+}$ bit-identical --- was stated in the project's own planning document before
+this work began; our contribution is to verify it from the released configuration and tensor
+shapes. The donor-distance criterion we adopt was likewise proposed there. A parallel effort within the team applies the same
+zero-initialisation technique to the input projections, with an $18$-dimensional metal descriptor
+that overlaps ours on roughly half its fields. A second colleague built an adapter-based
+alternative --- a separate zero-initialised
+module summed into both tracks, which leaves every upstream tensor untouched and is cleanly
+revertible --- together with a geometry loss scoring metal--donor distances, L--M--L angle cosines
+and square-planar planarity, and a continuous-shape-measure labeller over sixteen ideal polyhedra.
+That geometry loss is close to what we propose above as future work; it has not been trained on
+experimental sites. Independently, a colleague's analysis of the \emph{base} code found that its
+clash term keys every ligand atom's radius on the first letter of its atom name, giving a uniform
+\SI{1.5}{\angstrom} placeholder that penalises genuine coordination below
+\SI{2.55}{\angstrom} --- the same protein--cofactor tension we diagnose, from the opposite sign. We
+confirmed that the archive used here supersedes that path whenever a metal token is present, via
+per-element radii and a \SI{1.80}{\angstrom} metal floor, so our weighting analysis is not
+confounded by it.
+
+\paragraph{Relation to existing metal-aware design.} RoseTTAFold All-Atom
+\citep{krishna2024rfaa} and AlphaFold3 \citep{abramson2024alphafold3} represent metals natively
+rather than by extension, and recent designed metalloenzymes
+\citep{kim2026metallohydrolases,hou2025porphyrin} reach experimentally validated activity using
+explicit, pre-specified active-site geometry. Our contribution is not competitive with those on
+outcome. It is complementary in two ways: it shows what minimum representational change lets an
+existing protein--ligand flow model carry coordination information, and it documents in detail a
+failure mode that a restraint-driven approach to metal sites will encounter.
+
+% =====================================================================
+\section{Limitations}
+
+\begin{enumerate}\itemsep2pt
+  \item \textbf{Small generation samples.} The per-arm comparisons rest on four cofactor sites
+    with one or two draws each. The direction is consistent across every structure, which is what
+    the reading rests on, but no effect size here is measured. Heme, which carries the
+    ``more training does not help'' conclusion, is a single draw.
+  \item \textbf{Whether the objective was achieved is undetermined, in either direction.} The
+    generator emits backbone and C$\beta$ only, so the coordination metric we adopted cannot see
+    a side-chain donor (Section~\ref{sec:ceiling}). This paper reports a representational
+    extension and a diagnosis, not a working design method for metalloproteins, and not a
+    demonstration that the extension fails to learn coordination.
+  \item \textbf{Stage 1 model selection rests on a biased subset.} The validation subset is the
+    first $200$ records of the tmQM validation file, which are early transition metals
+    (groups $3$--$7$) only. Fe, Ni, Pd, Pt and Ru are absent from it, while several appear in the
+    generation test set.
+  \item \textbf{Two training runs reached step $5000$ by different timeout and resume paths.}
+    Optimiser state is restored on resume, so this is a weak confound on the ablation rather than
+    a clean one.
+  \item \textbf{Core geometry is partly imposed.} The rigid organometallic core is projected onto
+    its reference conformer at every sampling step, so core RMSD is not evidence of learning.
+  \item \textbf{Sampling wall-time is not a reliable signal across runs.} It diagnosed the
+    rejection loop within a run, but a later comparison showed a $2$--$5\times$ slowdown at
+    unchanged violation, attributable to node speed.
+  \item \textbf{No sequence design or self-consistency check.} We score generated backbones
+    geometrically. We do not design sequences for them \citep{dauparas2022proteinmpnn} or test
+    whether a structure predictor refolds those sequences onto the designed backbone, which is
+    the standard designability criterion in this literature \citep{lin2023genie}. A structure
+    with zero clashes is not thereby a designable protein. This omission is also what caps the
+    coordination metric (Section~\ref{sec:ceiling}), so running the design step is the single
+    change that would most improve this evaluation.
+  \item \textbf{Stage 2 was compute-bound.} The original run reached step $2750$ of \num{10000};
+    the corrected arm reached \num{10000} only by chaining four $12$-hour jobs. The original
+    fine-tune was never trained to completion, so comparisons against it are at unequal steps.
+\end{enumerate}
+
+% =====================================================================
+\section{Conclusion}
+
+AtomFlow cannot represent a metal centre: its token descriptors carry no element identity and its
+pair channels carry no coordination. We closed that gap with $20$ token descriptors and $4$ pair
+channels added by zero-initialised weight surgery, preserving the upstream checkpoint exactly,
+and a two-stage schedule whose warm-up trains \num{10752} parameters and leaves every other
+weight bitwise unchanged. That part works and is reusable.
+
+The fine-tune that follows is where the result lies. It optimises its coordination objective by
+collapsing the protein onto the metal, because the restraint outweighs the opposing steric term
+by $30\times$ and because the steric term inverts precisely at the noise levels where sampling
+begins. Validation loss improves throughout, so selection by validation loss picks nearly the
+worst checkpoint available. Raising the steric weight to just below the measured flip point
+recovers physical plausibility --- mean severe clashes fall from $131$ to $4.2$ --- and an
+ablation attributes most of that to the reweighting, with a further $2$--$3\times$ from blanking
+the coordination hint during training.
+
+Whether the coordination shell was built, we cannot say. The generator emits backbone and
+C$\beta$ only, so the metric we adopted could never register a side-chain donor, and the backbone
+atoms it could register appear at coordinating distance only when the chain has collapsed. That is
+a defect in our evaluation design rather than a result, and it leaves the central question open.
+
+Three things follow for the next attempt. Replace the flat-bottomed pairwise restraint with a term
+that scores the \emph{geometry} of the realised coordination sphere --- donor count and polyhedron
+angles against the ideal geometry the model is now told about --- so that one close contact is not
+rewarded like a correct octahedron. Run a side-chain placement step before scoring, so that the
+metric has side-chain donors to find. And select checkpoints on a physical-plausibility metric
+computed on generated structures rather than on validation loss, which on this model has now
+failed to track generation quality three separate times.
+
+% =====================================================================
+\section*{Data and code availability}
+
+All training, generation, diagnosis and evaluation code, every run's metrics, the generated
+structures and the scripts that produce every figure in this paper are available in the project
+repository. Each result section corresponds to a dated report directory containing the exact
+job scripts, raw metrics and provenance records.
+
+\section*{Acknowledgements}
+
+This work was carried out as Project 5 of the 2026 Crick Data Challenge. We thank the Crick
+Scientific Computing team for support on the NEMO cluster. Computation used NEMO's GPU and CPU
+partitions.
+
+\section*{Author contributions}
+
+P.G.\ designed and implemented the organometallic extension, the two-stage training schedule,
+the diagnosis and the evaluation protocol, ran all experiments and wrote the manuscript. The
+Crick Data Challenge 2026 Project 5 Team contributed to project scoping and discussion.
+
+\section*{Competing interests}
+
+The authors declare no competing interests.
+
+\bibliographystyle{unsrtnat}
+\bibliography{refs}
+
+\end{document}

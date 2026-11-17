@@ -1,0 +1,14 @@
+--- atomflow/openfold/model/structure_module.py.bak	2026-11-12 12:27:24.820223000 +0000
++++ atomflow/openfold/model/structure_module.py	2026-11-12 12:27:25.113157000 +0000
+@@ -41,7 +41,10 @@
+     flatten_final_dims,
+ )
+ 
+-attn_core_inplace_cuda = importlib.import_module("attn_core_inplace_cuda")
++try:
++    attn_core_inplace_cuda = importlib.import_module("attn_core_inplace_cuda")
++except ImportError:  # PATCHED: OpenFold CUDA ext not built in this env.
++    attn_core_inplace_cuda = None
+ 
+ 
+ class AngleResnetBlock(nn.Module):

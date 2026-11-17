@@ -1,0 +1,480 @@
+{
+  "schema_version": "SiteRecord/2",
+  "record_id": "4INS_ZN_assembly3_instance0",
+  "status": "curated_unreviewed",
+  "pdb_id": "4INS",
+  "comp_id": "ZN",
+  "assembly": 3,
+  "altloc": "A",
+  "metal_index": 0,
+  "atoms": [
+    {
+      "chain": "B1",
+      "resname": "ZN",
+      "resid": 101,
+      "icode": "",
+      "atom": "ZN",
+      "element": "ZN",
+      "is_metal": true,
+      "xyz": [
+        -0.002,
+        -0.004,
+        7.891
+      ],
+      "occupancy": 0.33000001311302185,
+      "b_iso": 10.399999618530273,
+      "donor_role": "not_donor",
+      "formal_charge": 2,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:ZN:ZN:_chem_comp_atom.charge"
+    }
+  ],
+  "edges": [],
+  "geometry": null,
+  "geometry_full_shell": {
+    "coordination_number": 6,
+    "best_shape": "octahedral",
+    "best_cshm": 2.273,
+    "cshm_scores": {
+      "octahedral": 2.273,
+      "trigonal_prismatic": 17.533
+    },
+    "angles_deg": [
+      74.8,
+      74.8,
+      74.9,
+      90.2,
+      90.2,
+      90.4,
+      93.7,
+      93.9,
+      93.9,
+      98.7,
+      98.8,
+      98.9,
+      163.0,
+      163.1,
+      163.2
+    ],
+    "donors": [
+      {
+        "label": "HIS10.NE2",
+        "element": "N",
+        "source": "protein",
+        "distance_A": 2.102
+      },
+      {
+        "label": "HIS10.NE2",
+        "element": "N",
+        "source": "protein",
+        "distance_A": 2.106
+      },
+      {
+        "label": "HIS10.NE2",
+        "element": "N",
+        "source": "protein",
+        "distance_A": 2.109
+      },
+      {
+        "label": "HOH213.O",
+        "element": "O",
+        "source": "water",
+        "distance_A": 2.188
+      },
+      {
+        "label": "HOH213.O",
+        "element": "O",
+        "source": "water",
+        "distance_A": 2.19
+      },
+      {
+        "label": "HOH213.O",
+        "element": "O",
+        "source": "water",
+        "distance_A": 2.193
+      }
+    ],
+    "basis": "all donors within 2.8 A, ligand + protein + water",
+    "provisional": true,
+    "note": "protein donors here are still candidate_only; this geometry is a measurement for review, never a training target."
+  },
+  "protein_candidates": [
+    {
+      "chain": "B2",
+      "resname": "HIS",
+      "resid": 10,
+      "icode": "",
+      "atom": "NE2",
+      "xyz": [
+        -0.0186978542,
+        -1.84561437,
+        6.878
+      ],
+      "element": "N",
+      "residue_class": "polymer",
+      "is_water": false,
+      "distance_A": 2.102,
+      "status": "candidate_only"
+    },
+    {
+      "chain": "B1",
+      "resname": "HIS",
+      "resid": 10,
+      "icode": "",
+      "atom": "NE2",
+      "xyz": [
+        -1.589,
+        0.939,
+        6.878
+      ],
+      "element": "N",
+      "residue_class": "polymer",
+      "is_water": false,
+      "distance_A": 2.106,
+      "status": "candidate_only"
+    },
+    {
+      "chain": "B3",
+      "resname": "HIS",
+      "resid": 10,
+      "icode": "",
+      "atom": "NE2",
+      "xyz": [
+        1.60769785,
+        0.906614367,
+        6.878
+      ],
+      "element": "N",
+      "residue_class": "polymer",
+      "is_water": false,
+      "distance_A": 2.109,
+      "status": "candidate_only"
+    },
+    {
+      "chain": "B2",
+      "resname": "HOH",
+      "resid": 213,
+      "icode": "",
+      "atom": "O",
+      "xyz": [
+        -1.29234899,
+        -0.83158588,
+        9.452
+      ],
+      "element": "O",
+      "residue_class": "water",
+      "is_water": true,
+      "distance_A": 2.188,
+      "status": "candidate_only"
+    },
+    {
+      "chain": "B3",
+      "resname": "HOH",
+      "resid": 213,
+      "icode": "",
+      "atom": "O",
+      "xyz": [
+        1.36634899,
+        -0.70341412,
+        9.452
+      ],
+      "element": "O",
+      "residue_class": "water",
+      "is_water": true,
+      "distance_A": 2.19,
+      "status": "candidate_only"
+    },
+    {
+      "chain": "B1",
+      "resname": "HOH",
+      "resid": 213,
+      "icode": "",
+      "atom": "O",
+      "xyz": [
+        -0.074,
+        1.535,
+        9.452
+      ],
+      "element": "O",
+      "residue_class": "water",
+      "is_water": true,
+      "distance_A": 2.193,
+      "status": "candidate_only"
+    },
+    {
+      "chain": "B1",
+      "resname": "HOH",
+      "resid": 224,
+      "icode": "",
+      "atom": "O",
+      "xyz": [
+        -0.023,
+        -0.033,
+        11.206
+      ],
+      "element": "O",
+      "residue_class": "water",
+      "is_water": true,
+      "distance_A": 3.315,
+      "status": "candidate_only"
+    },
+    {
+      "chain": "B2",
+      "resname": "HOH",
+      "resid": 224,
+      "icode": "",
+      "atom": "O",
+      "xyz": [
+        0.0400788383,
+        -0.00341858429,
+        11.206
+      ],
+      "element": "O",
+      "residue_class": "water",
+      "is_water": true,
+      "distance_A": 3.315,
+      "status": "candidate_only"
+    },
+    {
+      "chain": "B3",
+      "resname": "HOH",
+      "resid": 224,
+      "icode": "",
+      "atom": "O",
+      "xyz": [
+        -0.0170788383,
+        0.0364185843,
+        11.206
+      ],
+      "element": "O",
+      "residue_class": "water",
+      "is_water": true,
+      "distance_A": 3.315,
+      "status": "candidate_only"
+    }
+  ],
+  "counts": {
+    "atoms": 1,
+    "ligand_internal_donors": 0,
+    "protein_candidates": 3,
+    "water_candidates": 6
+  },
+  "cluster": null,
+  "qc_flags": [
+    "MULTIPLE_INSTANCES(2)_used_index_0",
+    "PARTIAL_OCCUPANCY(0.33)",
+    "NO_LIGAND_INTERNAL_DONORS_geometry_undetermined",
+    "DEPOSITED_ASSEMBLY_PROTEIN_METAL_CONTACTS_VERIFIED"
+  ],
+  "provenance": {
+    "structure": {
+      "url": "file:///mnt/c/Users/ChenL/Documents/ChatGPT/Crick%20challenge/metalprep_recovery_20261112/Curation_Reproducible_20261112/final_run/sample_runs/4INS_ZN_assembly3_instance0/assembly_evidence/4INS_assembly3.cif",
+      "path": "/mnt/c/Users/ChenL/Documents/ChatGPT/Crick challenge/metalprep_recovery_20261112/Curation_Reproducible_20261112/final_run/sample_runs/4INS_ZN_assembly3_instance0/assembly_evidence/4INS_assembly3.cif",
+      "sha256": "a38822fbe13297b9663e01cb3dcfb0f748c7bb432e49365f232fc165cd41fa9b",
+      "bytes": 271474,
+      "source_kind": "user_supplied_structure"
+    },
+    "ccd": {
+      "url": "https://files.rcsb.org/ligands/download/ZN.cif",
+      "path": "/mnt/c/Users/ChenL/Documents/ChatGPT/Crick challenge/metalprep_recovery_20261112/Curation_Reproducible_20261112/raw_sources/ZN.cif",
+      "sha256": "dfd90cb88732a63f688150e3768c67b26dc9e9dfcd43037e125781a7e9cd9667",
+      "bytes": 3409,
+      "downloaded_utc": "2026-11-12T16:16:45.302324+00:00"
+    },
+    "fragments": []
+  },
+  "review": {
+    "reviewed": false,
+    "reviewer": null,
+    "coordination_labels": [],
+    "note": "protein_candidates are distances only; a human must review before any becomes a coordination label."
+  },
+  "assembly_repair": {
+    "assembly_id": "3",
+    "chain_origin": {
+      "A1": "A",
+      "B1": "B",
+      "C1": "C",
+      "D1": "D",
+      "A2": "A",
+      "B2": "B",
+      "C2": "C",
+      "D2": "D",
+      "A3": "A",
+      "B3": "B",
+      "C3": "C",
+      "D3": "D"
+    },
+    "assembly_details": false,
+    "removed_duplicate_ions": [
+      {
+        "chain": "B2",
+        "resname": "ZN",
+        "resid": 101,
+        "icode": "",
+        "atom": "ZN",
+        "xyz": [
+          0.0044641016152,
+          0.0002679491924,
+          7.891
+        ],
+        "occupancy": 0.33000001311302185,
+        "retained_atom": {
+          "chain": "B1",
+          "resname": "ZN",
+          "resid": 101,
+          "icode": "",
+          "atom": "ZN",
+          "xyz": [
+            -0.002,
+            -0.004,
+            7.891
+          ],
+          "occupancy": 0.33000001311302185
+        },
+        "evidence": "same source ion transformed onto crystallographic special position"
+      },
+      {
+        "chain": "D2",
+        "resname": "ZN",
+        "resid": 101,
+        "icode": "",
+        "atom": "ZN",
+        "xyz": [
+          0.0,
+          0.0,
+          -8.039
+        ],
+        "occupancy": 0.33000001311302185,
+        "retained_atom": {
+          "chain": "D1",
+          "resname": "ZN",
+          "resid": 101,
+          "icode": "",
+          "atom": "ZN",
+          "xyz": [
+            0.0,
+            0.0,
+            -8.039
+          ],
+          "occupancy": 0.33000001311302185
+        },
+        "evidence": "same source ion transformed onto crystallographic special position"
+      },
+      {
+        "chain": "B3",
+        "resname": "ZN",
+        "resid": 101,
+        "icode": "",
+        "atom": "ZN",
+        "xyz": [
+          -0.0024641016152,
+          0.0037320508076,
+          7.891
+        ],
+        "occupancy": 0.33000001311302185,
+        "retained_atom": {
+          "chain": "B1",
+          "resname": "ZN",
+          "resid": 101,
+          "icode": "",
+          "atom": "ZN",
+          "xyz": [
+            -0.002,
+            -0.004,
+            7.891
+          ],
+          "occupancy": 0.33000001311302185
+        },
+        "evidence": "same source ion transformed onto crystallographic special position"
+      },
+      {
+        "chain": "D3",
+        "resname": "ZN",
+        "resid": 101,
+        "icode": "",
+        "atom": "ZN",
+        "xyz": [
+          0.0,
+          0.0,
+          -8.039
+        ],
+        "occupancy": 0.33000001311302185,
+        "retained_atom": {
+          "chain": "D1",
+          "resname": "ZN",
+          "resid": 101,
+          "icode": "",
+          "atom": "ZN",
+          "xyz": [
+            0.0,
+            0.0,
+            -8.039
+          ],
+          "occupancy": 0.33000001311302185
+        },
+        "evidence": "same source ion transformed onto crystallographic special position"
+      }
+    ],
+    "input_entry_sha256": "05f3c80f9e87d76f781d8d37d890c8c5707daaa41e3334fbb91e047ae63c8b38",
+    "coordinate_policy": "deposited operator transforms; retain first special-position image without averaging",
+    "expanded_structure": "/mnt/c/Users/ChenL/Documents/ChatGPT/Crick challenge/metalprep_recovery_20261112/Curation_Reproducible_20261112/final_run/sample_runs/4INS_ZN_assembly3_instance0/assembly_evidence/4INS_assembly3.cif"
+  },
+  "assembly_contacts": {
+    "verified": true,
+    "expected": [
+      {
+        "id": "metalc1",
+        "chain": "B",
+        "resname": "HIS",
+        "resid": "10",
+        "atom": "NE2",
+        "distance": 2.106
+      },
+      {
+        "id": "metalc2",
+        "chain": "B",
+        "resname": "HIS",
+        "resid": "10",
+        "atom": "NE2",
+        "distance": 2.102
+      },
+      {
+        "id": "metalc3",
+        "chain": "B",
+        "resname": "HIS",
+        "resid": "10",
+        "atom": "NE2",
+        "distance": 2.109
+      }
+    ],
+    "observed": [
+      {
+        "chain": "B",
+        "expanded_chain": "B1",
+        "resname": "HIS",
+        "resid": "10",
+        "atom": "NE2",
+        "distance": 2.1057034454072587
+      },
+      {
+        "chain": "B",
+        "expanded_chain": "B2",
+        "resname": "HIS",
+        "resid": "10",
+        "atom": "NE2",
+        "distance": 2.101901830753611
+      },
+      {
+        "chain": "B",
+        "expanded_chain": "B3",
+        "resname": "HIS",
+        "resid": "10",
+        "atom": "NE2",
+        "distance": 2.108676052332703
+      }
+    ],
+    "scope": "deposited protein-metal contacts; not a universal coordination-number assumption"
+  }
+}

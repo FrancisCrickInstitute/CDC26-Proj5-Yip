@@ -1,0 +1,22 @@
+--- atomflow/gm/flow/flow.py.bak	2026-11-12 14:27:36.665775000 +0000
++++ atomflow/gm/flow/flow.py	2026-11-12 14:27:36.838309000 +0000
+@@ -521,8 +521,17 @@
+             dgram_loss = fape_loss.new_zeros(())
+ 
+         # Smooth lDDT loss
+-        rigids_0_7 = gt_bb_rigid.to_tensor_7()
+-        rigids_pred_7 = Rigid.from_tensor_4x4(rigids_pred_4x4).to_tensor_7()
++        # PATCHED: smoothlddt_loss reads ONLY [..., 4:] -- the translations. Building the
++        # full tensor_7 runs rotation-matrix -> quaternion (rot_to_quat), whose gradient is
++        # non-finite for some rotations: measured, it put NaN into 1098 of 1100 parameter
++        # gradients while the loss VALUE stayed finite, so no training step could ever be
++        # taken. fape is unaffected because it consumes rigids_pred_4x4 directly. Feed the
++        # translations straight from the 4x4 and pad the unused quaternion slots.
++        def _trans_as_tensor7(t3):
++            return torch.cat([t3.new_zeros(t3.shape[:-1] + (4,)), t3], dim=-1)
++
++        rigids_0_7 = _trans_as_tensor7(gt_bb_rigid.to_tensor_4x4()[..., :3, 3])
++        rigids_pred_7 = _trans_as_tensor7(rigids_pred_4x4[..., :3, 3])
+         lddt_loss = utils.smoothlddt_loss(
+             rigids_pred=rigids_pred_7,
+             rigids_0=rigids_0_7,

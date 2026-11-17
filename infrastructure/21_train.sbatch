@@ -36,6 +36,9 @@ if [ "${METAL:-1}" = "1" ]; then
   CHECKPOINT="${CHECKPOINT:-$WORK/checkpoints/atomflow_metal_zeroinit.pt}"
 fi
 if [ -n "${CHECKPOINT:-}" ]; then EXTRA+=(--checkpoint "$CHECKPOINT"); fi
+# Evaluation-only passes (LR=0) legitimately read a val/test index; the trainer refuses
+# those by default, so the override has to be asked for explicitly, never defaulted on.
+if [ "${ALLOW_NONTRAIN:-0}" = "1" ]; then EXTRA+=(--allow-nontrain-index); fi
 echo "ITEMS=$ITEMS STEPS=${STEPS:-200} OVERFIT=${OVERFIT:-2} LR=${LR:-1e-4} METAL=${METAL:-1}"
 cd "$AF"
 python "$INFRA/20_train_atomflow.py" \

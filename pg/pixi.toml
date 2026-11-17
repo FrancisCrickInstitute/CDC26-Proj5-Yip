@@ -1,0 +1,31 @@
+# Private env for pg/ work: the team deps from ../pixi.toml plus torch (CUDA) and training extras.
+# The shared project env (../.pixi) is left untouched.
+[workspace]
+channels = ["conda-forge"]
+name = "proj5-pg"
+platforms = ["linux-64"]
+version = "0.1.0"
+
+# Declared here (not on the platforms entry: pixi rejects a virtual package on an entry
+# whose name equals its subdir) so the env also solves on a CPU node, which has no
+# __cuda virtual package. The GPU nodes all provide a CUDA 12 driver.
+[system-requirements]
+cuda = "12.0"
+
+[tasks]
+
+[dependencies]
+python = "3.11.*"
+# --- same as the team env ---
+gemmi = ">=0.7.5,<0.8"
+rdkit = ">=2026.9.1,<2027"
+pandas = ">=3.1.0,<4"
+numpy = ">=2.4.6,<3"
+pyarrow = ">=26.0.0,<27"
+tqdm = ">=4.70.1,<5"
+# --- training ---
+pytorch-gpu = ">=2.5"
+cuda-version = "12.*"
+einops = ">=0.8"
+tensorboard = ">=2.18"
+pyyaml = ">=6"

@@ -6,10 +6,11 @@ import torch
 from pipeline.metal_surgery import widen, widen_checkpoint, SEQ_MATRICES
 from pipeline.metal_features import METAL_FEAT_DIM
 
-CKPT = ("/nemo/project/proj-datachallenge/2026/proj5-yip/ruan_mar/CDC26-Proj5-Yip/"
-        "AtomFlow_ICLR2026/AtomFlow/checkpoint/atomflow.pt")
-OUT = ("/nemo/project/proj-datachallenge/2026/proj5-yip/ruan_mar/checkpoints/"
-       "atomflow_metal_zeroinit.pt")
+CKPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
+                    "AtomFlow_ICLR2026", "AtomFlow", "checkpoint", "atomflow.pt")
+# the zero-init checkpoint is consumed by 11_generate.sbatch / 21_train.sbatch; override with AF_WORK
+OUT = os.path.join(os.environ.get("AF_WORK", "/nemo/project/proj-datachallenge/2026/proj5-yip/ruan_mar"),
+                   "checkpoints", "atomflow_metal_zeroinit.pt")
 
 
 def main():

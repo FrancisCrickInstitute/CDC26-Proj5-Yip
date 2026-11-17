@@ -185,6 +185,17 @@ class FlowMatching(torch.nn.Module):
                 })
 
             violation = self.calculate_loss(batch, model_out)["violation"]
+            # PATCHED-METAL (R5): a NaN violation score makes `while violation > 20`
+            # evaluate False, so the retry gate below silently reports success on a
+            # structure it never actually checked. Fail loudly instead of accepting
+            # an unscored result.
+            if not torch.isfinite(torch.as_tensor(violation)).all():
+                raise FloatingPointError(
+                    "violation score is not finite ({!r}) after sampling iteration {}; "
+                    "the quality gate cannot be evaluated. This usually means a "
+                    "degenerate frame or a non-finite coordinate reached the loss."
+                    .format(violation, cnt)
+                )
 
         flip = lambda x: np.flip(np.stack(x), (0,))
         all_bb_prots = flip(all_bb_prots)

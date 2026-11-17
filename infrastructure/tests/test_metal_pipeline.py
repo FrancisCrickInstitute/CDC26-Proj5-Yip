@@ -11,7 +11,7 @@ Expected before the unblock patch (from plan.md's verified taxonomy):
   SF4 / FES / MOS / cisplatin      -> already passed (plain SINGLE bonds)
 """
 import os, sys, traceback
-AF = "/nemo/project/proj-datachallenge/2026/proj5-yip/ruan_mar/CDC26-Proj5-Yip/AtomFlow_ICLR2026/AtomFlow"
+AF = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "AtomFlow_ICLR2026", "AtomFlow")
 sys.path.insert(0, os.path.join(AF, "atomflow"))
 os.chdir(AF)
 

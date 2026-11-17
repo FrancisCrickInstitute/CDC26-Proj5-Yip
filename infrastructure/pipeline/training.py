@@ -50,6 +50,26 @@ import json, os, time
 
 LIGAND_MODES = ("diffuse", "fixed")
 
+# Coordination targets in C-BETA space, measured from the training structures themselves:
+# nearest C-beta to a bound metal is median 4.75 A (p10 4.10, p90 5.61). The gate is set just
+# above p90 so a genuinely coordinated site is admitted, while Tier A organometallics -- whose
+# metal is held by its own ligand and sits 4.45-5.67 A from ANY protein atom -- still fall out.
+CBETA_TARGET = 4.67
+CBETA_GATE = 6.0
+# Half-width of the flat-bottomed band around the target. Set from the spread of the dominant
+# population: HEM C-beta p10-p90 is 4.20-5.67 A, so +-0.75 A covers the bulk without pinning.
+CBETA_BAND = 0.75
+# One target per ligand, measured over this training index (nearest C-beta to the metal,
+# median). A single global number is wrong because the populations differ by more than the
+# band: a haem iron sits at the centre of a large flat ring and is approached from further out
+# than a bare ion. Counts are the number of metal sites each median was taken over.
+CBETA_TARGET_BY_COMP = {
+    "HEM": 5.54,   # n=128, p10 4.20, p90 5.67; real myoglobin 1A6M measures 5.68
+    "HEC": 4.40,   # n=231, p10 4.11, p90 5.57
+    "HEB": 5.03,   # n=2
+    "FEC": 4.16,   # n=3
+}
+
 
 def logit_normal_t(n, device, generator=None):
     """Timestep sampler from the paper: t = sigmoid(z), z ~ N(0,1).
@@ -211,12 +231,15 @@ def step_loss(batch, model_out, fidelity=None, w_mse=1.0, w_ligand=1.0, w_violat
         cl, cdiag = coordination_loss(
             pred[0], coord["metal_rows"].to(pred.device),
             coord["donor_rows"].to(pred.device), coord["target"].to(pred.device),
-            expect_contact=coord["expect_contact"])
+            expect_contact=coord["expect_contact"],
+            band=coord.get("band", CBETA_BAND))
         total = total + w_coord * cl
         parts["coord"] = float(cl)
         parts["coord_nearest_donor"] = float(cdiag.get("min_nearest_donor", float("nan")))
         parts["coord_number_3A"] = int(cdiag.get("coordination_number_3A", 0))
         parts["coord_graded"] = bool(cdiag.get("graded", False))
+        parts["coord_signed_dev"] = float(cdiag.get("mean_signed_deviation", float("nan")))
+        parts["coord_n_too_close"] = int(cdiag.get("n_too_close", 0))
 
     if w_violation > 0:
         if fm is None:
@@ -312,13 +335,22 @@ def coordination_reference(item, feats, mol):
     tgt, nearest = [], float("inf")
     for i, sym in zip(metal_rows, metal_els):
         dd = sorted((float(torch.norm(gt[j] - gt[i])), don_el[j]) for j in donor_rows)
-        tgt.append(target_distance(sym, dd[0][1]))
+        # MEASURED, not assumed. A protein token sits at the C-BETA position, not at the
+        # side-chain donor atom, so the donor-atom coordination distance (~2.1 A) is the wrong
+        # target by roughly a factor of two. Measured over this training set, the true nearest
+        # C-beta-to-metal distance is median 4.75 A (p10 4.10, p90 5.61). Aiming at 2.1 A pulled
+        # C-beta to 1.40 A -- closer than a C-beta can physically sit -- and the matching 4.0 A
+        # gate below sat under the 10th percentile, so only 11 of 163 sites were ever graded.
+        tgt.append(float(CBETA_TARGET_BY_COMP.get(
+            str(item.get("comp_id") or "").upper(), CBETA_TARGET)))
         nearest = min(nearest, dd[0][0])
     return {"metal_rows": torch.tensor(metal_rows, dtype=torch.long),
             "donor_rows": torch.tensor(donor_rows, dtype=torch.long),
             "target": torch.tensor(tgt, dtype=torch.float32),
-            "expect_contact": bool(nearest <= 4.0),
+            "expect_contact": bool(nearest <= CBETA_GATE),
+            "band": CBETA_BAND,
             "reference_nearest_donor": round(nearest, 3),
             "n_metals": len(metal_rows), "n_donors": len(donor_rows),
             "metals": metal_els}
+
 

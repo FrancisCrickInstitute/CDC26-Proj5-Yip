@@ -1,0 +1,23 @@
+{
+  "run_id": "guarded_m1",
+  "config": "/mnt/c/Users/ChenL/Documents/ChatGPT/Crick challenge/metalprep_recovery_20261112/Curation_Reproducible_20261112/final_run/m1_input/infrastructure/configs/curation_handoff.yaml",
+  "modules": {
+    "m1": {
+      "name": "m1_preprocess",
+      "ok": true,
+      "seconds": 4.36,
+      "summary": {
+        "n_items": 7,
+        "format": "sdf",
+        "curation_contracts_validated": 7,
+        "requires_charge_mask": 4,
+        "requires_donor_mask": 2,
+        "with_metal": 7,
+        "by_source": {
+          "finetune": 7
+        },
+        "by_tier": {}
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+# local pixi environment and package cache (~11 GB) - rebuild with install_env.sbatch
+.pixi/
+.pixi-cache/
+bin/pixi
+# parsed-item cache, job logs and run outputs
+cache/
+logs/
+runs/
+__pycache__/
+*.pyc

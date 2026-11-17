@@ -1,0 +1,12 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+# Database payloads and run outputs are never committed.
+db/
+structures/
+foldseek/
+foldseek_tmp/
+*.m8
+*.pdb.gz
+*.tar
+rankings/

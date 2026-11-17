@@ -15,9 +15,15 @@ WHAT IT PENALISES, AND WHAT IT DELIBERATELY DOES NOT
 For each metal, the distance to its nearest candidate protein donor is pulled towards a target
 appropriate to that metal/donor pair. Two design choices matter:
 
-  * It is HINGED, not symmetric. Pulling a donor inwards from 6 A is the whole point; pushing
-    one outwards from 1.9 A is the clash term's job, and double-penalising short contacts
-    would fight it. Below the target the loss is zero.
+  * It is a TWO-SIDED BAND, not a one-sided hinge. It was a hinge, on the argument that
+    pushing a donor outwards is the clash term's job. That argument was wrong and the error
+    was measured: the clash term acts on atom-atom overlap near 2 A, but a haem ring needs the
+    backbone held off at 5.5 A, so nothing in the objective opposed crowding. Aimed at 4.75 A
+    with a free floor, the model drove C-beta to 3.58 A against a measured real-haem value of
+    5.54 A (n=128 sites), and the generated backbone sat 3.41 A from the iron where sperm-whale
+    myoglobin (1A6M) sits at 6.86 A. The band penalises both directions outside
+    [target - band, target + band] and is flat inside it, so a site that is already correct is
+    not pushed anywhere.
 
   * It grades only against the site's OWN expectation. Of five sampled Tier A organometallic
     sites, four have zero metal-protein contacts with nearest protein atoms 4.45-5.67 A away;
@@ -38,7 +44,8 @@ __all__ = ["coordination_loss"]
 
 
 def coordination_loss(pred_pos, metal_rows, donor_rows, target_dist,
-                      expect_contact=True, temperature=1.0, max_consider=12.0):
+                      expect_contact=True, temperature=1.0, max_consider=12.0,
+                      band=None):
     """Pull each metal's nearest candidate donors towards their target distance.
 
     pred_pos     : [n_tokens, 3] predicted token positions (C-alpha for protein tokens).
@@ -48,6 +55,9 @@ def coordination_loss(pred_pos, metal_rows, donor_rows, target_dist,
     expect_contact: False for sites where the metal is genuinely not protein-coordinated.
     temperature  : softmin temperature in Angstrom.
     max_consider : donors beyond this are ignored, so a distant chain cannot dilute the softmin.
+    band         : half-width of the flat-bottomed tolerance band in Angstrom. None reproduces
+                   the original one-sided hinge and is kept only so the pre-existing parity
+                   test still describes the thing it was written against.
 
     Returns (loss, diagnostics). The diagnostics are detached and named to match the m4
     coordination checks, so a training curve and a test report describe the same quantity.
@@ -87,13 +97,20 @@ def coordination_loss(pred_pos, metal_rows, donor_rows, target_dist,
     w = torch.softmax(-masked / temperature, dim=1)
     soft_min = (w * torch.where(torch.isinf(masked), dist, masked)).sum(dim=1)
 
-    # Hinge: penalise only being too FAR. Too close is the clash term's responsibility.
-    excess = torch.clamp(soft_min - target_dist, min=0.0)
+    # Two-sided band. `deviation` is signed; both tails are penalised once outside the band.
+    # A one-sided hinge here let the model crowd the metal for free -- see module docstring.
+    deviation = soft_min - target_dist
+    if band is None:
+        excess = torch.clamp(deviation, min=0.0)
+    else:
+        excess = torch.clamp(deviation.abs() - float(band), min=0.0)
     loss = torch.nn.functional.huber_loss(excess, torch.zeros_like(excess), delta=1.0)
     diag["graded"] = True
     with torch.no_grad():
         diag["soft_min_distance"] = soft_min
         diag["mean_excess_over_target"] = float(excess.mean())
         diag["max_excess_over_target"] = float(excess.max())
+        diag["mean_signed_deviation"] = float(deviation.mean())
+        diag["n_too_close"] = int((deviation < -(float(band) if band is not None else 0.0)).sum())
     return loss, diag
 

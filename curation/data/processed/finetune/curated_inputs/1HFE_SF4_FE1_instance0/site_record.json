@@ -1,0 +1,409 @@
+{
+  "schema_version": "SiteRecord/2",
+  "record_id": "1HFE_SF4_FE1_instance0",
+  "status": "curated_unreviewed",
+  "pdb_id": "1HFE",
+  "comp_id": "SF4",
+  "assembly": 1,
+  "altloc": "A",
+  "metal_index": 0,
+  "atoms": [
+    {
+      "chain": "L",
+      "resname": "SF4",
+      "resid": 422,
+      "icode": "",
+      "atom": "FE1",
+      "element": "FE",
+      "is_metal": true,
+      "xyz": [
+        23.183,
+        26.293,
+        34.021
+      ],
+      "occupancy": 1.0,
+      "b_iso": 11.029999732971191,
+      "donor_role": "not_donor",
+      "formal_charge": null,
+      "formal_charge_reliable": false,
+      "oxidation_state": null
+    },
+    {
+      "chain": "L",
+      "resname": "SF4",
+      "resid": 422,
+      "icode": "",
+      "atom": "FE2",
+      "element": "FE",
+      "is_metal": true,
+      "xyz": [
+        25.103,
+        28.099,
+        34.446
+      ],
+      "occupancy": 1.0,
+      "b_iso": 12.569999694824219,
+      "donor_role": "not_donor",
+      "formal_charge": null,
+      "formal_charge_reliable": false,
+      "oxidation_state": null
+    },
+    {
+      "chain": "L",
+      "resname": "SF4",
+      "resid": 422,
+      "icode": "",
+      "atom": "FE3",
+      "element": "FE",
+      "is_metal": true,
+      "xyz": [
+        25.561,
+        25.814,
+        33.083
+      ],
+      "occupancy": 1.0,
+      "b_iso": 11.529999732971191,
+      "donor_role": "not_donor",
+      "formal_charge": null,
+      "formal_charge_reliable": false,
+      "oxidation_state": null
+    },
+    {
+      "chain": "L",
+      "resname": "SF4",
+      "resid": 422,
+      "icode": "",
+      "atom": "FE4",
+      "element": "FE",
+      "is_metal": true,
+      "xyz": [
+        24.095,
+        27.767,
+        31.987
+      ],
+      "occupancy": 1.0,
+      "b_iso": 10.239999771118164,
+      "donor_role": "not_donor",
+      "formal_charge": null,
+      "formal_charge_reliable": false,
+      "oxidation_state": null
+    },
+    {
+      "chain": "L",
+      "resname": "SF4",
+      "resid": 422,
+      "icode": "",
+      "atom": "S1",
+      "element": "S",
+      "is_metal": false,
+      "xyz": [
+        26.356,
+        27.9,
+        32.549
+      ],
+      "occupancy": 1.0,
+      "b_iso": 13.949999809265137,
+      "donor_role": "not_donor",
+      "formal_charge": -2,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:SF4:S1:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "L",
+      "resname": "SF4",
+      "resid": 422,
+      "icode": "",
+      "atom": "S2",
+      "element": "S",
+      "is_metal": false,
+      "xyz": [
+        23.598,
+        25.532,
+        31.923
+      ],
+      "occupancy": 1.0,
+      "b_iso": 12.289999961853027,
+      "donor_role": "ligand_donor",
+      "formal_charge": -2,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:SF4:S2:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "L",
+      "resname": "SF4",
+      "resid": 422,
+      "icode": "",
+      "atom": "S3",
+      "element": "S",
+      "is_metal": false,
+      "xyz": [
+        22.974,
+        28.551,
+        33.809
+      ],
+      "occupancy": 1.0,
+      "b_iso": 11.510000228881836,
+      "donor_role": "ligand_donor",
+      "formal_charge": -2,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:SF4:S3:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "L",
+      "resname": "SF4",
+      "resid": 422,
+      "icode": "",
+      "atom": "S4",
+      "element": "S",
+      "is_metal": false,
+      "xyz": [
+        25.035,
+        25.967,
+        35.328
+      ],
+      "occupancy": 1.0,
+      "b_iso": 13.100000381469727,
+      "donor_role": "ligand_donor",
+      "formal_charge": -2,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:SF4:S4:_chem_comp_atom.charge"
+    }
+  ],
+  "edges": [
+    {
+      "i": 0,
+      "j": 5,
+      "order": 1,
+      "type": "coord_ligand",
+      "provenance": "declared"
+    },
+    {
+      "i": 0,
+      "j": 6,
+      "order": 1,
+      "type": "coord_ligand",
+      "provenance": "declared"
+    },
+    {
+      "i": 0,
+      "j": 7,
+      "order": 1,
+      "type": "coord_ligand",
+      "provenance": "declared"
+    },
+    {
+      "i": 1,
+      "j": 4,
+      "order": 1,
+      "type": "coord_ligand",
+      "provenance": "declared"
+    },
+    {
+      "i": 1,
+      "j": 6,
+      "order": 1,
+      "type": "coord_ligand",
+      "provenance": "declared"
+    },
+    {
+      "i": 1,
+      "j": 7,
+      "order": 1,
+      "type": "coord_ligand",
+      "provenance": "declared"
+    },
+    {
+      "i": 2,
+      "j": 4,
+      "order": 1,
+      "type": "coord_ligand",
+      "provenance": "declared"
+    },
+    {
+      "i": 2,
+      "j": 5,
+      "order": 1,
+      "type": "coord_ligand",
+      "provenance": "declared"
+    },
+    {
+      "i": 2,
+      "j": 7,
+      "order": 1,
+      "type": "coord_ligand",
+      "provenance": "declared"
+    },
+    {
+      "i": 3,
+      "j": 4,
+      "order": 1,
+      "type": "coord_ligand",
+      "provenance": "declared"
+    },
+    {
+      "i": 3,
+      "j": 5,
+      "order": 1,
+      "type": "coord_ligand",
+      "provenance": "declared"
+    },
+    {
+      "i": 3,
+      "j": 6,
+      "order": 1,
+      "type": "coord_ligand",
+      "provenance": "declared"
+    }
+  ],
+  "geometry": {
+    "coordination_number": 3,
+    "best_shape": "trigonal_pyramidal",
+    "best_cshm": 0.254,
+    "cshm_scores": {
+      "trigonal_planar": 14.711,
+      "trigonal_pyramidal": 0.254
+    },
+    "angles_deg": [
+      105.3,
+      105.6,
+      109.4
+    ],
+    "donor_distances": {
+      "S2": 2.27,
+      "S3": 2.278,
+      "S4": 2.29
+    },
+    "basis": "ligand_internal_donors_only"
+  },
+  "geometry_full_shell": {
+    "coordination_number": 4,
+    "best_shape": "tetrahedral",
+    "best_cshm": 0.551,
+    "cshm_scores": {
+      "tetrahedral": 0.551,
+      "square_planar": 33.984,
+      "seesaw": 14.529
+    },
+    "angles_deg": [
+      104.4,
+      105.3,
+      105.6,
+      109.4,
+      111.7,
+      119.7
+    ],
+    "donors": [
+      {
+        "label": "S2",
+        "element": "S",
+        "source": "ligand",
+        "distance_A": 2.27
+      },
+      {
+        "label": "S3",
+        "element": "S",
+        "source": "ligand",
+        "distance_A": 2.278
+      },
+      {
+        "label": "S4",
+        "element": "S",
+        "source": "ligand",
+        "distance_A": 2.29
+      },
+      {
+        "label": "CYS41.SG",
+        "element": "S",
+        "source": "protein",
+        "distance_A": 2.252
+      }
+    ],
+    "basis": "all donors within 2.8 A, ligand + protein + water",
+    "provisional": true,
+    "note": "protein donors here are still candidate_only; this geometry is a measurement for review, never a training target."
+  },
+  "protein_candidates": [
+    {
+      "chain": "L",
+      "resname": "CYS",
+      "resid": 41,
+      "icode": "",
+      "atom": "SG",
+      "xyz": [
+        21.491,
+        25.408,
+        35.215
+      ],
+      "element": "S",
+      "residue_class": "polymer",
+      "is_water": false,
+      "distance_A": 2.252,
+      "status": "candidate_only"
+    }
+  ],
+  "counts": {
+    "atoms": 8,
+    "ligand_internal_donors": 3,
+    "protein_candidates": 1,
+    "water_candidates": 0
+  },
+  "cluster": {
+    "cluster_id": "1HFE_SF4",
+    "size": 4,
+    "members": [
+      {
+        "index": 0,
+        "element": "FE",
+        "atom": "FE1"
+      },
+      {
+        "index": 1,
+        "element": "FE",
+        "atom": "FE2"
+      },
+      {
+        "index": 2,
+        "element": "FE",
+        "atom": "FE3"
+      },
+      {
+        "index": 3,
+        "element": "FE",
+        "atom": "FE4"
+      }
+    ],
+    "this_metal_index": 0,
+    "note": "one record per metal; bridging donors appear in more than one record, linked by cluster_id."
+  },
+  "qc_flags": [
+    "MULTIPLE_INSTANCES(3)_used_index_0",
+    "POLYNUCLEAR_CLUSTER(4_metals)"
+  ],
+  "provenance": {
+    "structure": {
+      "url": "https://files.rcsb.org/download/1HFE-assembly1.cif",
+      "path": "/mnt/c/Users/ChenL/Documents/ChatGPT/Crick challenge/metalprep_recovery_20261112/Curation_Reproducible_20261112/raw_sources/1HFE-assembly1.cif",
+      "sha256": "7c4dba1e5dc85180af65c02a1321aad059b7c21f1f0a0e3dd6e4232e2a94d6f7",
+      "bytes": 525863,
+      "downloaded_utc": "2026-11-12T16:16:32.033642+00:00"
+    },
+    "ccd": {
+      "url": "https://files.rcsb.org/ligands/download/SF4.cif",
+      "path": "/mnt/c/Users/ChenL/Documents/ChatGPT/Crick challenge/metalprep_recovery_20261112/Curation_Reproducible_20261112/raw_sources/SF4.cif",
+      "sha256": "c15afc27c7405e2ccd1fefe50e92e38360ea63ba43a443b5ceccb1d1f7a3db48",
+      "bytes": 17360,
+      "downloaded_utc": "2026-11-12T16:16:32.119363+00:00"
+    },
+    "fragments": []
+  },
+  "review": {
+    "reviewed": false,
+    "reviewer": null,
+    "coordination_labels": [],
+    "note": "protein_candidates are distances only; a human must review before any becomes a coordination label."
+  }
+}
