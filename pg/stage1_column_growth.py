@@ -2,7 +2,8 @@
 """Are the new organometallic columns actually moving away from zero?
 
 The Stage 1 training loss is a single-batch value at batch size 1 and cannot resolve what
-86.7 K parameters are doing. This measures the thing directly instead: the surgery
+10,752 masked parameters are doing (86,656 sit in the four widened tensors, but the
+gradient mask holds all but 10,752 of them bit-identical). This measures the thing directly instead: the surgery
 zero-initialises the new input columns, so ||new columns|| is exactly 0 at step 0 and its
 growth is an unambiguous measure of whether the warm-up is learning anything at all --
 independent of the loss, and immune to its noise.

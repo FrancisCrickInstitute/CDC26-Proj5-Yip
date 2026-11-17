@@ -82,7 +82,11 @@ outside the new slice. The ranges are derived from the surgery's own change log
 the wrong columns fails silently in both directions.
 
 Resolved at runtime (measured): slices `[144:164]` on the three seq projections and `[5:9]`
-on the pair projection; **86.7 K trainable of 5.7 M parameters (1.5 %)**.
+on the pair projection. The four widened tensors hold 86,656 parameters in total, but the
+backward hook zeroes every gradient column outside the new slice, so the **effective
+trainable count is 10,752 of 5,736,024 (0.187 %)** -- 20*(256+128+128) + 4*128 -- and
+`verify_only_new_columns_moved()` asserts the other 75,904 stay bit-identical. Do not quote
+86.7 K / 1.5 % as the trainable count: that is tensor numel, not maskable parameters.
 
 ### 2.2 Feature population — checked, not assumed
 

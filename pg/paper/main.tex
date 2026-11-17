@@ -70,9 +70,14 @@ $1.5$, and it inverts with noise level, so at the high-noise region where sampli
 fine-tuned model is $\sim3\times$ worse than baseline while the summed loss still improves.
 Raising the steric weight tenfold restores physical plausibility ($131\to4.2$ mean clashes);
 an ablation attributes most of the recovery to that reweighting and a further $2$--$3\times$
-to blanking the coordination hint during training. The objective itself remains unmet: no arm
-places more than two protein donors within \SI{2.65}{\angstrom} of the metal, against $3$--$10$
-for the collapsed model. We release the extension, the diagnosis and all negative results.
+to blanking the coordination hint during training. Finally we show that the fine-tune's own
+objective is, on this generator's output, \emph{unmeasurable}: the model emits backbone and
+C$\beta$ only, so ten of the twelve atom types a metal-coordination metric counts can never be
+produced, and the two that can --- backbone N and O --- register only once the chain has collapsed
+onto the cofactor. Across every run, donor counts $\ge3$ co-occur with $14$--$278$ severe clashes,
+while every sterically corrected arm records $0$--$2$. Apparent coordination and structural sanity
+are anti-correlated by construction. We release the extension, the diagnosis and all negative
+results.
 \end{abstract}
 
 \vspace{0.5em}
@@ -121,7 +126,8 @@ are:
   \item \textbf{A documented negative capability result} (Section~\ref{sec:cannot}): the
     released AtomFlow featurisation cannot express metal identity or metal--protein
     coordination, established from its configuration and tensor shapes rather than from
-    benchmark performance.
+    benchmark performance. The claim itself originates in this project's planning document; what
+    we add is the verification.
   \item \textbf{A coordination-aware extension} (Section~\ref{sec:surgery}) that adds $20$
     token descriptors and $4$ pair channels by widening four weight matrices and zero-filling,
     with bit-exact day-zero parity against the upstream checkpoint.
@@ -133,10 +139,13 @@ are:
     decomposition, and the steric weight at which the ranking flips is located empirically.
   \item \textbf{A fix and its ablation} (Section~\ref{sec:fix}), with every arm sampled on
     identical sites and seeds.
-  \item \textbf{A methodological warning} (Section~\ref{sec:discussion}): on this model,
-    checkpoint selection by validation loss is anti-correlated with generation quality, which
-    is the concrete structural-biology instance of a long-standing caution about evaluating
-    generative models by likelihood \citep{theis2016note,nichol2021improved}.
+  \item \textbf{Two methodological warnings} (Sections~\ref{sec:ceiling}
+    and~\ref{sec:discussion}): on this model, checkpoint selection by validation loss is
+    anti-correlated with generation quality --- the concrete structural-biology instance of a
+    long-standing caution about evaluating generative models by likelihood
+    \citep{theis2016note,nichol2021improved} --- and the coordination metric we adopted from the
+    structural-biology literature is, on a backbone-only generator, anti-correlated with success
+    over most of its range.
 \end{enumerate}
 
 % =====================================================================
@@ -153,10 +162,12 @@ as follows.
 
 \begin{itemize}\itemsep2pt
   \item \textbf{Feature embedder.} Builds the single representation as
-    $\mathrm{concat}[\,t_{\mathrm{emb}}(64),\ \mathrm{extra\_feat}(80),\
-    \mathrm{entity\_type}(2),\ \mathrm{fixed\_mask}(1)\,]$, i.e.\ $147$ input channels
-    projected to $c_s=256$; and a pair input of $5$ channels projected to $c_z=128$, plus
-    relative-position encoding with $65$ bins.
+    \[
+      \mathrm{concat}\bigl[\,t_{\mathrm{emb}}(64),\ \mathrm{extra\_feat}(80),\
+      \mathrm{entity\_type}(2),\ \mathrm{fixed\_mask}(1)\,\bigr],
+    \]
+    i.e.\ $147$ input channels projected to $c_s=256$; and a pair input of $5$ channels
+    projected to $c_z=128$, plus relative-position encoding with $65$ bins.
   \item \textbf{Input stack.} A distogram of the noisy coordinates is embedded to $c_t=64$ and
     refined by a $2$-block pair stack, then pooled by pointwise attention.
   \item \textbf{Core.} A $16$-block pair stack at $c_z=128$ with $4$ heads. Each block applies
@@ -403,6 +414,16 @@ channel is set for every protein-token/metal pair whose closest donor atom lies 
 
 A held-out tier of cofactor sites, \textbf{Tier A} ($111$ test sites in $25$ clusters), is
 excluded from Stage 2 entirely and used only for zero-shot evaluation.
+
+\paragraph{The split was audited, not assumed.} The shared data package carries two split columns
+that are not interchangeable: one holds out every site sharing an MMseqs2 cluster with a Tier A
+site, the other keeps them in training and lets the model see Tier A homologues. Training under
+the wrong one cannot be repaired afterwards, because the contamination is already in the weights.
+We therefore audited our indices against the manifest rather than trusting them. All $6{,}271$
+training sites carry \code{split = train} under \emph{both} columns; the $641$ training and $35$
+validation clusters share none; the $111$ Tier A test sites are all \code{split = test}; and the
+number of training sites sharing a cluster with any Tier A site is \textbf{zero}. The Tier A
+results in Section~\ref{sec:results} are therefore genuinely zero-shot.
 
 \subsection{Generation and evaluation}
 \label{sec:eval}
@@ -667,17 +688,75 @@ Stage 2 corrected, 2750& 4.289 \,($-1.898$)\checkmark & 0.649 \,($-1.114$)\check
 Figure~\ref{fig:struct} shows the structures themselves. The honest reading is that the corrected
 arms build a plausible cavity around the cofactor --- pockets of $19$--$46$ residues against
 base's $5$--$11$ --- without the crowding that produced the original's $65$--$100$-residue
-collapse. What they do not build is a coordination shell.
+collapse. Whether they build a coordination shell cannot be read off these structures at all, for
+the reason given in Section~\ref{sec:ceiling}.
 
-\subsection{The objective is still not met}
+\subsection{The objective is not unmet --- it is unmeasurable}
+\label{sec:ceiling}
 
 Across all three corrected arms, no generated structure places more than two protein donors
-within \SI{2.65}{\angstrom} of the metal, against $3$--$10$ for the collapsed model and $0$--$1$
-for base. There is one movement worth recording: at step \num{10000}, five of six structures
-place exactly one such donor, against one of six at step $5000$. That is a real shift in the
-intended direction, achieved without collapse --- but a single contact is not a coordination
-sphere, and the base model reaches one unaided on the iron--sulfur site. We report it as a hint,
-not a result.
+within \SI{2.65}{\angstrom} of the metal, against $3$--$10$ for the collapsed model. Read naively
+that says the fine-tune failed at its own objective. It does not, and the reason is a ceiling in
+the generator that we should have identified before adopting the metric.
+
+\paragraph{The model cannot emit a side-chain donor.} \code{compute\_backbone} fills five of the
+$37$ atom slots per protein token --- N, CA, C, O and C$\beta$ --- and leaves the remaining $32$
+exactly zero; the writer masks zero coordinates away, and the residue type defaults to zero, so
+every residue is emitted as alanine. This is structural, not incidental: the side-chain angle head
+is disabled and $\psi$ is fixed (Section~\ref{sec:arch}), and sequence design exists only as a
+separate downstream step we did not run. We verified it across all $52$ generated structures in
+this work, spanning twelve run directories: the union of all ATOM names is exactly
+$\{\text{N},\text{CA},\text{C},\text{O},\text{C}\beta\}$ and the union of all residue names is
+$\{\text{ALA}\}$.
+
+\paragraph{So ten of the twelve atom types the metric counts can never appear.} The donor
+criterion (Section~\ref{sec:eval}) counts ND1, NE2, SG, OD1, OD2, OE1, OE2, SD, OG, OG1, O and N.
+Only the backbone O and N are reachable. Every side-chain donor that actually performs metal
+coordination in real metalloproteins --- histidine, cysteine, aspartate, glutamate, methionine,
+serine, threonine --- is outside the output space.
+
+\paragraph{And the two reachable atoms register only under collapse.} A backbone N or O reaches
+\SI{2.65}{\angstrom} of a metal when the chain wraps it. Across every generation run in this work
+the association is monotone (Table~\ref{tab:ceiling}): every structure with three or more donors
+carries $14$--$278$ severe clashes and sampler violation $7.9$--$54.0$, while every sterically
+corrected arm records $0$--$2$ donors with violation $1.2$--$3.7$.
+
+\begin{table}[t]
+\centering
+\caption{Donor count against structural quality, pooled over all $52$ generated structures. The
+metric rewards exactly the collapse the correction removes.}
+\label{tab:ceiling}
+\small
+\begin{tabular}{cccl}
+\toprule
+donors $<\SI{2.65}{\angstrom}$ & severe clashes & sampler violation & arm \\
+\midrule
+$9$--$10$ & 58--85  & 18.3--51.4 & original fine-tune \\
+$3$--$4$  & 135--278 & 29.1--54.0 & original fine-tune \\
+$2$       & 689      & 56.5       & original + coordination hints \\
+$0$--$2$  & 0--39    & 1.2--3.7   & corrected arms (all three) \\
+$0$--$1$  & 0--3     & 2.8--3.7   & base \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The corrected arms therefore score low on this metric \emph{because} their sterics improved, not
+as evidence against coordination. The step-\num{10000} observation we would otherwise have
+reported as encouraging --- five of six structures placing one donor, against one of six at step
+$5000$ --- is a backbone atom moving closer to the metal, which on this evidence is a mild warning
+rather than progress.
+
+\paragraph{What follows.} Whether the extension learned coordination is \emph{not determined} by
+this work, in either direction. Settling it requires side-chain placement --- a sequence-design
+step such as \citet{dauparas2022proteinmpnn} followed by repacking --- and a metric defined over
+side-chain donors and realised coordination geometry rather than over whatever atoms the generator
+happens to emit. We state this as a defect in our evaluation design, not as a result.
+
+\paragraph{A related reading artefact.} Several rows of our uncorrected results carry sampler
+violation far above the rejection loop's threshold of $20.0$ ($29.1$ to $56.5$). By
+Section~\ref{sec:flow} that means the loop ran all three permitted attempts, failed each time, and
+emitted the last structure regardless. Those rows are structures the sampler's own acceptance
+criterion rejected. The corrected arms ($1.2$--$3.7$) pass on the first attempt.
 
 % =====================================================================
 \section{Discussion}
@@ -689,7 +768,16 @@ $d$-electron count, donor preference and ideal geometry per atom, and dative, or
 haptic bonds as distinct pair channels rather than as ``unspecified''. The warm-up learns those
 columns while provably disturbing nothing else, and the resulting model is indistinguishable from
 upstream AtomFlow until it is fine-tuned. Having a representation is a precondition for learning
-coordination; it did not by itself produce coordination.
+coordination. Whether it produced coordination we cannot say, because the generator's output space
+does not contain the atoms that would show it (Section~\ref{sec:ceiling}).
+
+\paragraph{Measure what the generator can emit.} The ceiling we hit is a general trap and it is
+worth stating as a rule. We adopted a donor-distance criterion from the structural-biology
+literature, where it is the right measurement, without checking it against the generator's output
+space. Ten of its twelve atom types were unreachable, and the two that remained were reachable
+only through the failure mode we were trying to remove --- so the metric was anti-correlated with
+success over most of its range. A metric for a generative model has to be defined over what that
+model actually produces; otherwise, as here, a genuine improvement reads as a regression.
 
 \paragraph{The failure is a specification failure, not an optimisation failure.} Stage 2 did not
 fail to minimise its objective --- it minimised it very effectively. A flat-bottomed distance
@@ -723,6 +811,29 @@ that matters for generation was the one region where the fine-tune was worse. An
 flow or diffusion model intended for generation should be resolved by noise level, not averaged
 over it.
 
+\paragraph{Concurrent work within the same project.} This extension was built alongside three
+other efforts in the same team, and several of its components were arrived at independently
+elsewhere. We record that here rather than claim priority. The premise of
+Section~\ref{sec:cannot} --- that AtomFlow's network never sees which element a ligand atom is,
+because the token-type one-hot is dropped and the $80$ RDKit descriptors make Zn$^{2+}$,
+Mg$^{2+}$ and Ca$^{2+}$ bit-identical --- was stated in the project's own planning document before
+this work began; our contribution is to verify it from the released configuration and tensor
+shapes. The donor-distance criterion we adopt was likewise proposed there. A parallel effort within the team applies the same
+zero-initialisation technique to the input projections, with an $18$-dimensional metal descriptor
+that overlaps ours on roughly half its fields. A second colleague built an adapter-based
+alternative --- a separate zero-initialised
+module summed into both tracks, which leaves every upstream tensor untouched and is cleanly
+revertible --- together with a geometry loss scoring metal--donor distances, L--M--L angle cosines
+and square-planar planarity, and a continuous-shape-measure labeller over sixteen ideal polyhedra.
+That geometry loss is close to what we propose above as future work; it has not been trained on
+experimental sites. Independently, a colleague's analysis of the \emph{base} code found that its
+clash term keys every ligand atom's radius on the first letter of its atom name, giving a uniform
+\SI{1.5}{\angstrom} placeholder that penalises genuine coordination below
+\SI{2.55}{\angstrom} --- the same protein--cofactor tension we diagnose, from the opposite sign. We
+confirmed that the archive used here supersedes that path whenever a metal token is present, via
+per-element radii and a \SI{1.80}{\angstrom} metal floor, so our weighting analysis is not
+confounded by it.
+
 \paragraph{Relation to existing metal-aware design.} RoseTTAFold All-Atom
 \citep{krishna2024rfaa} and AlphaFold3 \citep{abramson2024alphafold3} represent metals natively
 rather than by extension, and recent designed metalloenzymes
@@ -740,9 +851,11 @@ failure mode that a restraint-driven approach to metal sites will encounter.
     with one or two draws each. The direction is consistent across every structure, which is what
     the reading rests on, but no effect size here is measured. Heme, which carries the
     ``more training does not help'' conclusion, is a single draw.
-  \item \textbf{The objective was not achieved.} No corrected arm builds a coordination shell.
-    The paper reports a representational extension and a diagnosis, not a working design method
-    for metalloproteins.
+  \item \textbf{Whether the objective was achieved is undetermined, in either direction.} The
+    generator emits backbone and C$\beta$ only, so the coordination metric we adopted cannot see
+    a side-chain donor (Section~\ref{sec:ceiling}). This paper reports a representational
+    extension and a diagnosis, not a working design method for metalloproteins, and not a
+    demonstration that the extension fails to learn coordination.
   \item \textbf{Stage 1 model selection rests on a biased subset.} The validation subset is the
     first $200$ records of the tmQM validation file, which are early transition metals
     (groups $3$--$7$) only. Fe, Ni, Pd, Pt and Ru are absent from it, while several appear in the
@@ -759,7 +872,9 @@ failure mode that a restraint-driven approach to metal sites will encounter.
     geometrically. We do not design sequences for them \citep{dauparas2022proteinmpnn} or test
     whether a structure predictor refolds those sequences onto the designed backbone, which is
     the standard designability criterion in this literature \citep{lin2023genie}. A structure
-    with zero clashes is not thereby a designable protein.
+    with zero clashes is not thereby a designable protein. This omission is also what caps the
+    coordination metric (Section~\ref{sec:ceiling}), so running the design step is the single
+    change that would most improve this evaluation.
   \item \textbf{Stage 2 was compute-bound.} The original run reached step $2750$ of \num{10000};
     the corrected arm reached \num{10000} only by chaining four $12$-hour jobs. The original
     fine-tune was never trained to completion, so comparisons against it are at unequal steps.
@@ -783,12 +898,18 @@ recovers physical plausibility --- mean severe clashes fall from $131$ to $4.2$ 
 ablation attributes most of that to the reweighting, with a further $2$--$3\times$ from blanking
 the coordination hint during training.
 
-The coordination shell itself remains unbuilt. We think the next step is to replace the
-flat-bottomed pairwise restraint with a term that scores the \emph{geometry} of the realised
-coordination sphere --- donor count and polyhedron angles against the ideal geometry the model is
-now told about --- so that a single close contact is not rewarded the same as a correct
-octahedron, and to select checkpoints on generated-structure metrics rather than on validation
-loss.
+Whether the coordination shell was built, we cannot say. The generator emits backbone and
+C$\beta$ only, so the metric we adopted could never register a side-chain donor, and the backbone
+atoms it could register appear at coordinating distance only when the chain has collapsed. That is
+a defect in our evaluation design rather than a result, and it leaves the central question open.
+
+Three things follow for the next attempt. Replace the flat-bottomed pairwise restraint with a term
+that scores the \emph{geometry} of the realised coordination sphere --- donor count and polyhedron
+angles against the ideal geometry the model is now told about --- so that one close contact is not
+rewarded like a correct octahedron. Run a side-chain placement step before scoring, so that the
+metric has side-chain donors to find. And select checkpoints on a physical-plausibility metric
+computed on generated structures rather than on validation loss, which on this model has now
+failed to track generation quality three separate times.
 
 % =====================================================================
 \section*{Data and code availability}

@@ -449,19 +449,20 @@
 }
 
 % CHECK: replace with the Zenodo DOI of the PyTorch Lightning version actually used.
-@software{falcon2019lightning,
-  title     = {{PyTorch Lightning}},
-  author    = {Falcon, William and {The PyTorch Lightning team}},
-  publisher = {Zenodo},
-  year      = {2019},
-  doi       = {10.5281/zenodo.3828935},
-  url       = {https://github.com/Lightning-AI/pytorch-lightning}
+@misc{falcon2019lightning,
+  title        = {{PyTorch Lightning}},
+  author       = {Falcon, William and {The PyTorch Lightning team}},
+  howpublished = {Zenodo},
+  year         = {2019},
+  doi          = {10.5281/zenodo.3828935},
+  note         = {\url{https://github.com/Lightning-AI/pytorch-lightning}}
 }
 
 % CHECK: RDKit has no canonical paper. Add the Zenodo DOI of the release used.
-@software{rdkit,
-  title  = {{RDKit}: Open-source cheminformatics},
-  author = {Landrum, Greg and {RDKit contributors}},
-  url    = {https://www.rdkit.org},
-  year   = {2026}
+@misc{rdkit,
+  title        = {{RDKit}: Open-source cheminformatics},
+  author       = {Landrum, Greg and {RDKit contributors}},
+  howpublished = {\url{https://www.rdkit.org}},
+  note         = {No canonical publication; cite the Zenodo DOI of the release used},
+  year         = {2026}
 }
