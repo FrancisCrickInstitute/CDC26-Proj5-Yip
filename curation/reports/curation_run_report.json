@@ -1,0 +1,139 @@
+{
+  "samples": [
+    {
+      "sample_id": "1A6M_HEM",
+      "generated_site_id": "1A6M_HEM_instance0",
+      "selection": {
+        "sample_id": "1A6M_HEM",
+        "pdb_id": "1A6M",
+        "comp_id": "HEM",
+        "assembly": 1,
+        "instance": 0,
+        "expand_assembly": false
+      },
+      "source": {
+        "kind": "RCSB",
+        "source_sha256": "58842d57a0c67a88fb8674f81ad9ed0d1eac949bc3d8f250806ef52d41bfdc00"
+      }
+    },
+    {
+      "sample_id": "1CA2_ZN",
+      "generated_site_id": "1CA2_ZN_instance0",
+      "selection": {
+        "sample_id": "1CA2_ZN",
+        "pdb_id": "1CA2",
+        "comp_id": "ZN",
+        "assembly": 1,
+        "instance": 0,
+        "expand_assembly": false
+      },
+      "source": {
+        "kind": "RCSB",
+        "source_sha256": "aa65f8f8085a595cbc5eb11c4632d9247e401650bf364010677bfbacbcc30e4f"
+      }
+    },
+    {
+      "sample_id": "1CYO_HEM",
+      "generated_site_id": "1CYO_HEM_instance0",
+      "selection": {
+        "sample_id": "1CYO_HEM",
+        "pdb_id": "1CYO",
+        "comp_id": "HEM",
+        "assembly": 1,
+        "instance": 0,
+        "expand_assembly": false
+      },
+      "source": {
+        "kind": "RCSB",
+        "source_sha256": "0459b943c53593f38956b3089a7665f298132fadd429649aef8f1fea94c27dcd"
+      }
+    },
+    {
+      "sample_id": "1HFE_SF4_FE1",
+      "generated_site_id": "1HFE_SF4_FE1_instance0",
+      "selection": {
+        "sample_id": "1HFE_SF4_FE1",
+        "pdb_id": "1HFE",
+        "comp_id": "SF4",
+        "assembly": 1,
+        "instance": 0,
+        "expand_assembly": false
+      },
+      "source": {
+        "kind": "RCSB",
+        "source_sha256": "7c4dba1e5dc85180af65c02a1321aad059b7c21f1f0a0e3dd6e4232e2a94d6f7"
+      }
+    },
+    {
+      "sample_id": "1HFE_ZN",
+      "generated_site_id": "1HFE_ZN_instance0",
+      "selection": {
+        "sample_id": "1HFE_ZN",
+        "pdb_id": "1HFE",
+        "comp_id": "ZN",
+        "assembly": 1,
+        "instance": 0,
+        "expand_assembly": false
+      },
+      "source": {
+        "kind": "RCSB",
+        "source_sha256": "7c4dba1e5dc85180af65c02a1321aad059b7c21f1f0a0e3dd6e4232e2a94d6f7"
+      }
+    },
+    {
+      "sample_id": "4INS_ZN_assembly3_instance0",
+      "generated_site_id": "4INS_ZN_assembly3_instance0",
+      "selection": {
+        "sample_id": "4INS_ZN_assembly3_instance0",
+        "pdb_id": "4INS",
+        "comp_id": "ZN",
+        "assembly": 3,
+        "instance": 0,
+        "expand_assembly": true,
+        "selection_reason": "Deposited assembly 3 operators preserve three declared His-Zn contacts; retained explicit site instance 0 from the audited earlier sample."
+      },
+      "source": {
+        "kind": "RCSB",
+        "source_sha256": "a38822fbe13297b9663e01cb3dcfb0f748c7bb432e49365f232fc165cd41fa9b"
+      }
+    },
+    {
+      "sample_id": "1MBN_HEM",
+      "generated_site_id": "1MBN_HEM_instance0",
+      "selection": {
+        "sample_id": "1MBN_HEM",
+        "pdb_id": "1MBN",
+        "comp_id": "HEM",
+        "assembly": 1,
+        "instance": 0,
+        "expand_assembly": false
+      },
+      "source": {
+        "kind": "RCSB",
+        "source_sha256": "0bedc536c61dd36d27ee877fb8e0fead8345a58a1964fe6f190af0ed3290e09e"
+      }
+    }
+  ],
+  "unique_complexes": 7,
+  "config_sha256": "3a785f2db1c01bb6cbb8a5d28c0d674fe7bd6b34164b028002db8c1008855128",
+  "versions": {
+    "numpy": "2.2.6",
+    "gemmi": "0.7.5",
+    "rdkit": "2026.9.1"
+  },
+  "code_sha256": {
+    "adapt_to_infrastructure.py": "fa21336805d17e3e96fdbf8293b2ef196207fe38a58dee217640dc060d2edae9",
+    "compare_curation.py": "e91bd9cc6e756d82c3a0c39efbb4eb3500f7cb373fc9b6ab2674ca3b07e3da87",
+    "curate_dataset.py": "c4bc762eb4c6ec57ca92ba7206ea87e3111081d216d0b2f8d6dac57d9ea2c72a",
+    "export_curated_data.py": "cd3ecc9d135ba125adbc9e62a9ec7dedef1d46205f96ec026befb694c8428bc8",
+    "handoff_qc.py": "d9c8c6185a54f18bc23101efabf04e1ae7ac269d227b7e8f4ff37be019ba6e04",
+    "metal_geometry.py": "3fd0c31c48084199e2f010d956877a10c8853987ef1cd5d5638d800861a95d8c",
+    "metalprep/curate.py": "07fc28d0b1bd676348710ce26a71f83c84dd453f1810732a3ca24b180f87b522",
+    "metalprep/export_curated_mmcif.py": "3e67c6ff59278afc50c4bd10e226189cab7d1bb50dbe24881b423494f0c33ff1",
+    "metalprep/__init__.py": "5d5a74913ce78e9b180ff27115117c049f6845fdb37a90ae5117eebd95fe6573"
+  },
+  "offline": true,
+  "raw_source_files": 16,
+  "featurization_performed": false,
+  "training_performed": false
+}

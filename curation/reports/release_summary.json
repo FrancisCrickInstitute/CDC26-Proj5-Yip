@@ -1,0 +1,30 @@
+{
+  "unique_complexes": 7,
+  "raw_input_files": 16,
+  "raw_input_config": "configs/seven_samples.json",
+  "source_lock": "configs/sources.lock.json",
+  "tested_environment": {
+    "numpy": "2.2.6",
+    "gemmi": "0.7.5",
+    "rdkit": "2026.9.1"
+  },
+  "exact_old_comparison": 4,
+  "old_samples_with_documented_changes": [
+    "1A6M_HEM",
+    "1CYO_HEM",
+    "1HFE_SF4_FE1"
+  ],
+  "all_seven_coordinates_connectivity_charges_H_counts_masks_match": true,
+  "final_script_offline_replay_exact": 7,
+  "byte_identical_handoff_file_checks": 35,
+  "curation_tests": 9,
+  "m1_tests": 8,
+  "m1_items": 7,
+  "m1_adapter_required": true,
+  "final_data": "final_run/m1_input/data",
+  "infrastructure_base_commit": "2d07ed2a6309b915fe07d0ce326dd8b040b04359",
+  "split_tier": "unassigned",
+  "featurization_performed": false,
+  "training_performed": false,
+  "github_modified": false
+}

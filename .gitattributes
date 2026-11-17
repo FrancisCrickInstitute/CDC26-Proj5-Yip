@@ -1,0 +1,7 @@
+# Preserve the exact bytes of the curation handoff and its pinned input files.
+# Disabling newline conversion keeps source locks and QC SHA-256 checks valid.
+# Text diffs remain enabled; unrelated repository files keep their current rules.
+/curation/** -text
+/infrastructure/pipeline/contracts.py -text
+/infrastructure/pipeline/m1_preprocess.py -text
+/infrastructure/pipeline/curation_contract.py -text

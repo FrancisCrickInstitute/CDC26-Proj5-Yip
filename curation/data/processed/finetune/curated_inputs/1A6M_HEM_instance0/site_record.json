@@ -1,0 +1,1480 @@
+{
+  "schema_version": "SiteRecord/2",
+  "record_id": "1A6M_HEM_instance0",
+  "status": "curated_unreviewed",
+  "pdb_id": "1A6M",
+  "comp_id": "HEM",
+  "assembly": 1,
+  "altloc": "A",
+  "metal_index": 42,
+  "atoms": [
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "CHA",
+      "element": "C",
+      "is_metal": false,
+      "xyz": [
+        15.904,
+        31.066,
+        5.05
+      ],
+      "occupancy": 1.0,
+      "b_iso": 7.929999828338623,
+      "donor_role": "not_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:CHA:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "CHB",
+      "element": "C",
+      "is_metal": false,
+      "xyz": [
+        13.782,
+        28.006,
+        8.099
+      ],
+      "occupancy": 1.0,
+      "b_iso": 7.269999980926514,
+      "donor_role": "not_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:CHB:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "CHC",
+      "element": "C",
+      "is_metal": false,
+      "xyz": [
+        13.251,
+        24.817,
+        4.509
+      ],
+      "occupancy": 1.0,
+      "b_iso": 6.920000076293945,
+      "donor_role": "not_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:CHC:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "CHD",
+      "element": "C",
+      "is_metal": false,
+      "xyz": [
+        15.381,
+        27.908,
+        1.499
+      ],
+      "occupancy": 1.0,
+      "b_iso": 7.590000152587891,
+      "donor_role": "not_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:CHD:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "C1A",
+      "element": "C",
+      "is_metal": false,
+      "xyz": [
+        15.32,
+        30.527,
+        6.185
+      ],
+      "occupancy": 1.0,
+      "b_iso": 7.940000057220459,
+      "donor_role": "not_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:C1A:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "C2A",
+      "element": "C",
+      "is_metal": false,
+      "xyz": [
+        15.292,
+        31.177,
+        7.5
+      ],
+      "occupancy": 1.0,
+      "b_iso": 8.100000381469727,
+      "donor_role": "not_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:C2A:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "C3A",
+      "element": "C",
+      "is_metal": false,
+      "xyz": [
+        14.744,
+        30.264,
+        8.355
+      ],
+      "occupancy": 1.0,
+      "b_iso": 8.260000228881836,
+      "donor_role": "not_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:C3A:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "C4A",
+      "element": "C",
+      "is_metal": false,
+      "xyz": [
+        14.411,
+        29.112,
+        7.593
+      ],
+      "occupancy": 1.0,
+      "b_iso": 7.53000020980835,
+      "donor_role": "not_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:C4A:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "CMA",
+      "element": "C",
+      "is_metal": false,
+      "xyz": [
+        14.477,
+        30.428,
+        9.835
+      ],
+      "occupancy": 1.0,
+      "b_iso": 8.760000228881836,
+      "donor_role": "not_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:CMA:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "CAA",
+      "element": "C",
+      "is_metal": false,
+      "xyz": [
+        15.687,
+        32.583,
+        7.757
+      ],
+      "occupancy": 1.0,
+      "b_iso": 9.579999923706055,
+      "donor_role": "not_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:CAA:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "CBA",
+      "element": "C",
+      "is_metal": false,
+      "xyz": [
+        14.458,
+        33.524,
+        7.976
+      ],
+      "occupancy": 1.0,
+      "b_iso": 9.5,
+      "donor_role": "not_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:CBA:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "CGA",
+      "element": "C",
+      "is_metal": false,
+      "xyz": [
+        13.561,
+        33.534,
+        6.775
+      ],
+      "occupancy": 1.0,
+      "b_iso": 9.5600004196167,
+      "donor_role": "not_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:CGA:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "O1A",
+      "element": "O",
+      "is_metal": false,
+      "xyz": [
+        12.4,
+        33.104,
+        6.842
+      ],
+      "occupancy": 1.0,
+      "b_iso": 12.789999961853027,
+      "donor_role": "not_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:O1A:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "O2A",
+      "element": "O",
+      "is_metal": false,
+      "xyz": [
+        14.05,
+        33.975,
+        5.683
+      ],
+      "occupancy": 1.0,
+      "b_iso": 10.59000015258789,
+      "donor_role": "not_donor",
+      "formal_charge": -1,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:O2A:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "C1B",
+      "element": "C",
+      "is_metal": false,
+      "xyz": [
+        13.423,
+        26.879,
+        7.368
+      ],
+      "occupancy": 1.0,
+      "b_iso": 7.0,
+      "donor_role": "not_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:C1B:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "C2B",
+      "element": "C",
+      "is_metal": false,
+      "xyz": [
+        12.776,
+        25.68,
+        7.928
+      ],
+      "occupancy": 1.0,
+      "b_iso": 6.909999847412109,
+      "donor_role": "not_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:C2B:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "C3B",
+      "element": "C",
+      "is_metal": false,
+      "xyz": [
+        12.644,
+        24.8,
+        6.938
+      ],
+      "occupancy": 1.0,
+      "b_iso": 6.880000114440918,
+      "donor_role": "not_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:C3B:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "C4B",
+      "element": "C",
+      "is_metal": false,
+      "xyz": [
+        13.185,
+        25.434,
+        5.76
+      ],
+      "occupancy": 1.0,
+      "b_iso": 6.730000019073486,
+      "donor_role": "not_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:C4B:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "CMB",
+      "element": "C",
+      "is_metal": false,
+      "xyz": [
+        12.364,
+        25.564,
+        9.367
+      ],
+      "occupancy": 1.0,
+      "b_iso": 7.980000019073486,
+      "donor_role": "not_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:CMB:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "CAB",
+      "element": "C",
+      "is_metal": false,
+      "xyz": [
+        12.101,
+        23.393,
+        6.989
+      ],
+      "occupancy": 1.0,
+      "b_iso": 7.550000190734863,
+      "donor_role": "not_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:CAB:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "CBB",
+      "element": "C",
+      "is_metal": false,
+      "xyz": [
+        12.295,
+        22.586,
+        8.017
+      ],
+      "occupancy": 1.0,
+      "b_iso": 9.84000015258789,
+      "donor_role": "not_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:CBB:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "C1C",
+      "element": "C",
+      "is_metal": false,
+      "xyz": [
+        13.834,
+        25.344,
+        3.365
+      ],
+      "occupancy": 1.0,
+      "b_iso": 6.960000038146973,
+      "donor_role": "not_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:C1C:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "C2C",
+      "element": "C",
+      "is_metal": false,
+      "xyz": [
+        14.05,
+        24.629,
+        2.134
+      ],
+      "occupancy": 1.0,
+      "b_iso": 7.230000019073486,
+      "donor_role": "not_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:C2C:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "C3C",
+      "element": "C",
+      "is_metal": false,
+      "xyz": [
+        14.671,
+        25.493,
+        1.316
+      ],
+      "occupancy": 1.0,
+      "b_iso": 7.340000152587891,
+      "donor_role": "not_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:C3C:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "C4C",
+      "element": "C",
+      "is_metal": false,
+      "xyz": [
+        14.805,
+        26.752,
+        2.018
+      ],
+      "occupancy": 1.0,
+      "b_iso": 6.869999885559082,
+      "donor_role": "not_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:C4C:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "CMC",
+      "element": "C",
+      "is_metal": false,
+      "xyz": [
+        13.686,
+        23.193,
+        1.908
+      ],
+      "occupancy": 1.0,
+      "b_iso": 8.350000381469727,
+      "donor_role": "not_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:CMC:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "CAC",
+      "element": "C",
+      "is_metal": false,
+      "xyz": [
+        15.24,
+        25.293,
+        -0.044
+      ],
+      "occupancy": 1.0,
+      "b_iso": 8.479999542236328,
+      "donor_role": "not_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:CAC:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "CBC",
+      "element": "C",
+      "is_metal": false,
+      "xyz": [
+        15.157,
+        24.199,
+        -0.766
+      ],
+      "occupancy": 1.0,
+      "b_iso": 10.279999732971191,
+      "donor_role": "not_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:CBC:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "C1D",
+      "element": "C",
+      "is_metal": false,
+      "xyz": [
+        15.682,
+        29.076,
+        2.164
+      ],
+      "occupancy": 1.0,
+      "b_iso": 7.650000095367432,
+      "donor_role": "not_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:C1D:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "C2D",
+      "element": "C",
+      "is_metal": false,
+      "xyz": [
+        16.362,
+        30.195,
+        1.608
+      ],
+      "occupancy": 1.0,
+      "b_iso": 8.539999961853027,
+      "donor_role": "not_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:C2D:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "C3D",
+      "element": "C",
+      "is_metal": false,
+      "xyz": [
+        16.57,
+        31.069,
+        2.646
+      ],
+      "occupancy": 1.0,
+      "b_iso": 8.65999984741211,
+      "donor_role": "not_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:C3D:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "C4D",
+      "element": "C",
+      "is_metal": false,
+      "xyz": [
+        15.937,
+        30.499,
+        3.808
+      ],
+      "occupancy": 1.0,
+      "b_iso": 8.039999961853027,
+      "donor_role": "not_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:C4D:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "CMD",
+      "element": "C",
+      "is_metal": false,
+      "xyz": [
+        16.872,
+        30.306,
+        0.198
+      ],
+      "occupancy": 1.0,
+      "b_iso": 9.239999771118164,
+      "donor_role": "not_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:CMD:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "CAD",
+      "element": "C",
+      "is_metal": false,
+      "xyz": [
+        17.387,
+        32.329,
+        2.587
+      ],
+      "occupancy": 1.0,
+      "b_iso": 10.109999656677246,
+      "donor_role": "not_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:CAD:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "CBD",
+      "element": "C",
+      "is_metal": false,
+      "xyz": [
+        18.889,
+        32.017,
+        2.859
+      ],
+      "occupancy": 1.0,
+      "b_iso": 13.0,
+      "donor_role": "not_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:CBD:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "CGD",
+      "element": "C",
+      "is_metal": false,
+      "xyz": [
+        19.762,
+        33.226,
+        2.747
+      ],
+      "occupancy": 1.0,
+      "b_iso": 15.0600004196167,
+      "donor_role": "not_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:CGD:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "O1D",
+      "element": "O",
+      "is_metal": false,
+      "xyz": [
+        20.186,
+        33.643,
+        1.646
+      ],
+      "occupancy": 1.0,
+      "b_iso": 20.479999542236328,
+      "donor_role": "not_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:O1D:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "O2D",
+      "element": "O",
+      "is_metal": false,
+      "xyz": [
+        20.149,
+        33.749,
+        3.83
+      ],
+      "occupancy": 1.0,
+      "b_iso": 18.290000915527344,
+      "donor_role": "not_donor",
+      "formal_charge": -1,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:O2D:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "NA",
+      "element": "N",
+      "is_metal": false,
+      "xyz": [
+        14.784,
+        29.263,
+        6.257
+      ],
+      "occupancy": 1.0,
+      "b_iso": 7.420000076293945,
+      "donor_role": "ligand_donor",
+      "formal_charge": -1,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:NA:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "NB",
+      "element": "N",
+      "is_metal": false,
+      "xyz": [
+        13.664,
+        26.679,
+        6.009
+      ],
+      "occupancy": 1.0,
+      "b_iso": 6.820000171661377,
+      "donor_role": "ligand_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:NB:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "NC",
+      "element": "N",
+      "is_metal": false,
+      "xyz": [
+        14.311,
+        26.644,
+        3.267
+      ],
+      "occupancy": 1.0,
+      "b_iso": 6.989999771118164,
+      "donor_role": "ligand_donor",
+      "formal_charge": -1,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:NC:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "ND",
+      "element": "N",
+      "is_metal": false,
+      "xyz": [
+        15.389,
+        29.28,
+        3.475
+      ],
+      "occupancy": 1.0,
+      "b_iso": 7.360000133514404,
+      "donor_role": "ligand_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:HEM:ND:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "HEM",
+      "resid": 154,
+      "icode": "",
+      "atom": "FE",
+      "element": "FE",
+      "is_metal": true,
+      "xyz": [
+        14.515,
+        27.975,
+        4.75
+      ],
+      "occupancy": 1.0,
+      "b_iso": 6.869999885559082,
+      "donor_role": "not_donor",
+      "formal_charge": null,
+      "formal_charge_reliable": false,
+      "oxidation_state": null
+    },
+    {
+      "chain": "A",
+      "resname": "OXY",
+      "resid": 157,
+      "icode": "",
+      "atom": "O1",
+      "element": "O",
+      "is_metal": false,
+      "xyz": [
+        16.131,
+        27.289,
+        5.175
+      ],
+      "occupancy": 1.0,
+      "b_iso": 8.680000305175781,
+      "donor_role": "ligand_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:OXY:O1:_chem_comp_atom.charge"
+    },
+    {
+      "chain": "A",
+      "resname": "OXY",
+      "resid": 157,
+      "icode": "",
+      "atom": "O2",
+      "element": "O",
+      "is_metal": false,
+      "xyz": [
+        16.805,
+        26.632,
+        4.375
+      ],
+      "occupancy": 1.0,
+      "b_iso": 13.829999923706055,
+      "donor_role": "not_donor",
+      "formal_charge": 0,
+      "formal_charge_reliable": true,
+      "oxidation_state": null,
+      "formal_charge_source": "CCD:OXY:O2:_chem_comp_atom.charge"
+    }
+  ],
+  "edges": [
+    {
+      "i": 0,
+      "j": 4,
+      "order": 1,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 0,
+      "j": 31,
+      "order": 2,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 1,
+      "j": 7,
+      "order": 1,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 1,
+      "j": 14,
+      "order": 2,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 2,
+      "j": 17,
+      "order": 1,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 2,
+      "j": 21,
+      "order": 2,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 3,
+      "j": 24,
+      "order": 2,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 3,
+      "j": 28,
+      "order": 1,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 4,
+      "j": 5,
+      "order": 2,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 4,
+      "j": 38,
+      "order": 1,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 5,
+      "j": 6,
+      "order": 1,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 5,
+      "j": 9,
+      "order": 1,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 6,
+      "j": 7,
+      "order": 2,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 6,
+      "j": 8,
+      "order": 1,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 7,
+      "j": 38,
+      "order": 1,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 9,
+      "j": 10,
+      "order": 1,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 10,
+      "j": 11,
+      "order": 1,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 11,
+      "j": 12,
+      "order": 2,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 11,
+      "j": 13,
+      "order": 1,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 14,
+      "j": 15,
+      "order": 1,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 14,
+      "j": 39,
+      "order": 1,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 15,
+      "j": 16,
+      "order": 2,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 15,
+      "j": 18,
+      "order": 1,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 16,
+      "j": 17,
+      "order": 1,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 16,
+      "j": 19,
+      "order": 1,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 17,
+      "j": 39,
+      "order": 2,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 19,
+      "j": 20,
+      "order": 2,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 21,
+      "j": 22,
+      "order": 1,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 21,
+      "j": 40,
+      "order": 1,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 22,
+      "j": 23,
+      "order": 2,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 22,
+      "j": 25,
+      "order": 1,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 23,
+      "j": 24,
+      "order": 1,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 23,
+      "j": 26,
+      "order": 1,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 24,
+      "j": 40,
+      "order": 1,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 26,
+      "j": 27,
+      "order": 2,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 28,
+      "j": 29,
+      "order": 1,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 28,
+      "j": 41,
+      "order": 2,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 29,
+      "j": 30,
+      "order": 2,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 29,
+      "j": 32,
+      "order": 1,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 30,
+      "j": 31,
+      "order": 1,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 30,
+      "j": 33,
+      "order": 1,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 31,
+      "j": 41,
+      "order": 1,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 33,
+      "j": 34,
+      "order": 1,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 34,
+      "j": 35,
+      "order": 1,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 35,
+      "j": 36,
+      "order": 2,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 35,
+      "j": 37,
+      "order": 1,
+      "type": "covalent",
+      "provenance": "declared"
+    },
+    {
+      "i": 42,
+      "j": 38,
+      "order": 1,
+      "type": "coord_ligand",
+      "provenance": "declared"
+    },
+    {
+      "i": 42,
+      "j": 39,
+      "order": 1,
+      "type": "coord_ligand",
+      "provenance": "declared"
+    },
+    {
+      "i": 42,
+      "j": 40,
+      "order": 1,
+      "type": "coord_ligand",
+      "provenance": "declared"
+    },
+    {
+      "i": 42,
+      "j": 41,
+      "order": 1,
+      "type": "coord_ligand",
+      "provenance": "declared"
+    },
+    {
+      "i": 43,
+      "j": 44,
+      "order": 2,
+      "type": "covalent",
+      "provenance": "declared",
+      "component": "OXY"
+    },
+    {
+      "i": 42,
+      "j": 43,
+      "order": 1,
+      "type": "coord_ligand",
+      "provenance": "inferred"
+    }
+  ],
+  "geometry": {
+    "coordination_number": 5,
+    "best_shape": "square_pyramidal",
+    "best_cshm": 0.033,
+    "cshm_scores": {
+      "trigonal_bipyramidal": 10.887,
+      "square_pyramidal": 0.033
+    },
+    "angles_deg": [
+      87.0,
+      89.2,
+      89.5,
+      90.0,
+      90.1,
+      90.3,
+      90.4,
+      90.7,
+      177.7,
+      179.6
+    ],
+    "donor_distances": {
+      "NA": 2.001,
+      "NB": 1.997,
+      "NC": 2.003,
+      "ND": 2.023,
+      "O1": 1.806
+    },
+    "basis": "ligand_internal_donors_only"
+  },
+  "geometry_full_shell": {
+    "coordination_number": 6,
+    "best_shape": "octahedral",
+    "best_cshm": 0.048,
+    "cshm_scores": {
+      "octahedral": 0.048,
+      "trigonal_prismatic": 17.0
+    },
+    "angles_deg": [
+      87.0,
+      89.2,
+      89.5,
+      89.5,
+      89.6,
+      90.0,
+      90.1,
+      90.3,
+      90.4,
+      90.7,
+      90.8,
+      92.8,
+      176.4,
+      177.7,
+      179.6
+    ],
+    "donors": [
+      {
+        "label": "NA",
+        "element": "N",
+        "source": "ligand",
+        "distance_A": 2.001
+      },
+      {
+        "label": "NB",
+        "element": "N",
+        "source": "ligand",
+        "distance_A": 1.997
+      },
+      {
+        "label": "NC",
+        "element": "N",
+        "source": "ligand",
+        "distance_A": 2.003
+      },
+      {
+        "label": "ND",
+        "element": "N",
+        "source": "ligand",
+        "distance_A": 2.023
+      },
+      {
+        "label": "O1",
+        "element": "O",
+        "source": "ligand",
+        "distance_A": 1.806
+      },
+      {
+        "label": "HIS93.NE2",
+        "element": "N",
+        "source": "protein",
+        "distance_A": 2.064
+      }
+    ],
+    "basis": "all donors within 2.8 A, ligand + protein + water",
+    "provisional": true,
+    "note": "protein donors here are still candidate_only; this geometry is a measurement for review, never a training target."
+  },
+  "protein_candidates": [
+    {
+      "chain": "A",
+      "resname": "HIS",
+      "resid": 93,
+      "icode": "",
+      "atom": "NE2",
+      "xyz": [
+        12.684,
+        28.843,
+        4.36
+      ],
+      "element": "N",
+      "residue_class": "polymer",
+      "is_water": false,
+      "distance_A": 2.064,
+      "status": "candidate_only"
+    }
+  ],
+  "counts": {
+    "atoms": 45,
+    "ligand_internal_donors": 5,
+    "protein_candidates": 1,
+    "water_candidates": 0
+  },
+  "cluster": null,
+  "qc_flags": [
+    "LIGAND_SPLIT_absorbed(OXY)",
+    "ETA1_DUPLICATES_dropped(O2@22.9deg)"
+  ],
+  "provenance": {
+    "structure": {
+      "url": "https://files.rcsb.org/download/1A6M-assembly1.cif",
+      "path": "/mnt/c/Users/ChenL/Documents/ChatGPT/Crick challenge/metalprep_recovery_20261112/Curation_Reproducible_20261112/raw_sources/1A6M-assembly1.cif",
+      "sha256": "58842d57a0c67a88fb8674f81ad9ed0d1eac949bc3d8f250806ef52d41bfdc00",
+      "bytes": 337138,
+      "downloaded_utc": "2026-11-12T16:16:18.969337+00:00"
+    },
+    "ccd": {
+      "url": "https://files.rcsb.org/ligands/download/HEM.cif",
+      "path": "/mnt/c/Users/ChenL/Documents/ChatGPT/Crick challenge/metalprep_recovery_20261112/Curation_Reproducible_20261112/raw_sources/HEM.cif",
+      "sha256": "80f4134bdc5b18dff8c31477ad8aabad7553a84fa4a5a1960677c733939d1429",
+      "bytes": 20740,
+      "downloaded_utc": "2026-11-12T16:16:19.023647+00:00"
+    },
+    "fragments": [
+      {
+        "url": "https://files.rcsb.org/ligands/download/OXY.cif",
+        "path": "/mnt/c/Users/ChenL/Documents/ChatGPT/Crick challenge/metalprep_recovery_20261112/Curation_Reproducible_20261112/raw_sources/OXY.cif",
+        "sha256": "a17b992972a62bc1e4bbc4294ac78c5a2d31a437e4ac0cabdbfa8a185f205f37",
+        "bytes": 3791,
+        "downloaded_utc": "2026-11-12T16:16:19.034686+00:00"
+      }
+    ]
+  },
+  "review": {
+    "reviewed": false,
+    "reviewer": null,
+    "coordination_labels": [],
+    "note": "protein_candidates are distances only; a human must review before any becomes a coordination label."
+  }
+}

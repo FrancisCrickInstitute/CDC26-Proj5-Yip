@@ -1,0 +1,14 @@
+{
+  "schema": "curation-batch/1",
+  "policy": {"altloc": "A", "model": 1, "split": "", "tier": ""},
+  "samples": [
+    {"sample_id": "1A6M_HEM", "pdb_id": "1A6M", "comp_id": "HEM", "assembly": 1, "instance": 0, "expand_assembly": false},
+    {"sample_id": "1CA2_ZN", "pdb_id": "1CA2", "comp_id": "ZN", "assembly": 1, "instance": 0, "expand_assembly": false},
+    {"sample_id": "1CYO_HEM", "pdb_id": "1CYO", "comp_id": "HEM", "assembly": 1, "instance": 0, "expand_assembly": false},
+    {"sample_id": "1HFE_SF4_FE1", "pdb_id": "1HFE", "comp_id": "SF4", "assembly": 1, "instance": 0, "expand_assembly": false},
+    {"sample_id": "1HFE_ZN", "pdb_id": "1HFE", "comp_id": "ZN", "assembly": 1, "instance": 0, "expand_assembly": false},
+    {"sample_id": "4INS_ZN_assembly3_instance0", "pdb_id": "4INS", "comp_id": "ZN", "assembly": 3, "instance": 0, "expand_assembly": true,
+      "selection_reason": "Deposited assembly 3 operators preserve three declared His-Zn contacts; retained explicit site instance 0 from the audited earlier sample."},
+    {"sample_id": "1MBN_HEM", "pdb_id": "1MBN", "comp_id": "HEM", "assembly": 1, "instance": 0, "expand_assembly": false}
+  ]
+}
