@@ -64,7 +64,7 @@ Progress goes to `logs/pg_train_<jobid>.out` and `runs/<name>/train_log.jsonl`
 
 ## The model
 
-A compact reimplementation of AtomFlow (there is no official code). Protein residues and
+A compact reimplementation of AtomFlow, written before the released code (`AtomFlow_ICLR2026/`, inference only, no training loop) was in use here. Protein residues and
 ligand atoms become one sequence of **biotokens**; a rectified flow on token positions is
 learned, conditioned on the ligand chemical graph.
 

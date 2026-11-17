@@ -34,3 +34,7 @@ Data cleaning / conversion
 
 
 
+
+## Naming note
+
+The directory `AtomFlow_ICLR2026/` holds the released code for "Design of Ligand-Binding Proteins with Atomic Flow Matching" (Liu, Li, Shi, Yang, Tang; arXiv:2409.12080, ICLR 2025 GEM workshop). No ICLR 2026 AtomFlow paper was found; the directory name is kept so existing scripts and paths keep working.
