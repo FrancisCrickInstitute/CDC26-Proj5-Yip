@@ -25,8 +25,9 @@ import ast, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
-WORK = "/nemo/project/proj-datachallenge/2026/proj5-yip/ruan_mar"
-AF = os.path.join(WORK, "CDC26-Proj5-Yip/AtomFlow_ICLR2026/AtomFlow")
+# WORK holds run outputs that are not in git (baseline PDBs). Override with AF_WORK.
+WORK = os.environ.get("AF_WORK", "/nemo/project/proj-datachallenge/2026/proj5-yip/ruan_mar")
+AF = os.path.join(HERE, "..", "..", "AtomFlow_ICLR2026", "AtomFlow")
 LIGDIR = "/nemo/project/proj-datachallenge/2026/proj5-yip/data/processed/ligands/ccd_metal"
 sys.path.insert(0, os.path.join(AF, "atomflow"))
 from pipeline.metal_features import METAL_TABLE

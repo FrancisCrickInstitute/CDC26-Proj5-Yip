@@ -7,7 +7,7 @@ molecule_processing.mol_from_file, i.e. the loader AtomFlow actually uses, then 
 four feature stages. Reports what each format retains, not what it could retain in theory.
 """
 import csv, os, sys, collections
-AF = "/nemo/project/proj-datachallenge/2026/proj5-yip/ruan_mar/CDC26-Proj5-Yip/AtomFlow_ICLR2026/AtomFlow"
+AF = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "AtomFlow_ICLR2026", "AtomFlow")
 sys.path.insert(0, os.path.join(AF, "atomflow"))
 os.chdir(AF)
 D = "/nemo/project/proj-datachallenge/2026/proj5-yip/data"
