@@ -1,2 +1,0 @@
-[console_scripts]
-atomflow-eval = atomflow_eval.cli:main
